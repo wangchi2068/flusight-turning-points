@@ -1,5 +1,6 @@
+from paths import P, F
 import pandas as pd, numpy as np, json
-d=pd.read_pickle('/workspace/study/out/recal.pkl')
+d=pd.read_pickle(P('out/recal.pkl'))
 rng=np.random.default_rng(20261211)
 
 def boot(sub, cols, B=2000):
@@ -47,6 +48,6 @@ p=pd.DataFrame(rows,columns=['model','n','wis0','wis1','cov0','cov1'])
 p['dWISpct']=100*(p.wis1-p.wis0)/p.wis0; p['dCOV']=p.cov1-p.cov0
 print("models:",len(p),"| WIS improved:",int((p.dWISpct<0).sum()),"| COV improved:",int((p.dCOV>0).sum()))
 print(p[['dWISpct','dCOV']].describe().round(3).to_string())
-p.to_csv('/workspace/study/out/per_model.csv',index=False)
-json.dump(R,open('/workspace/study/out/infer.json','w'),indent=1)
+p.to_csv(P('out/per_model.csv'),index=False)
+json.dump(R,open(P('out/infer.json'),'w'),indent=1)
 print("\naggregate effect of phase-blind recentering: WIS",round(e.orig_wis.mean(),1),"->",round(e.center_wis.mean(),1))

@@ -1,3 +1,4 @@
+from paths import P, F
 import pandas as pd, numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -7,8 +8,8 @@ for c in ["Noto Sans CJK SC","Noto Sans CJK JP","WenQuanYi Zen Hei"]:
 plt.rcParams["axes.unicode_minus"]=False
 NAVY="#1E3A5F"; RUST="#C85A32"; GREEN="#2E6F5E"; GREY="#64748B"; GOLD="#B08968"
 
-L=pd.read_csv('out/rev2_lambda.csv')
-H=pd.read_csv('out/rev2_horizon.csv')
+L=pd.read_csv(P('out/rev2_lambda.csv'))
+H=pd.read_csv(P('out/rev2_horizon.csv'))
 
 fig,ax=plt.subplots(1,2,figsize=(11,4.4),gridspec_kw={'width_ratios':[1,1.1]})
 
@@ -29,8 +30,8 @@ for j in range(2): ax[0].text(x[j],bot[j]+.012,f'{bot[j]:.3f}',ha='center',fonts
 ax[0].set_xticks(x); ax[0].set_xticklabels(['原始','对数位置校正'],fontsize=9.5)
 ax[0].set_ylabel('对数 WIS 分量',fontsize=9.5); ax[0].set_ylim(0,.62)
 ax[0].legend(frameon=False,fontsize=8.2,ncol=2,loc='upper right')
-ax[0].annotate('宽度项 0.1010 → 0.1010\n(相对宽度完全未变)',xy=(0.5,.115),xytext=(0.5,.30),
-    ha='center',fontsize=8.4,color=GREEN,arrowprops=dict(arrowstyle='->',color=GREEN,lw=.9))
+ax[0].annotate('宽度项 0.1010 → 0.1010\n(相对宽度完全未变)',xy=(0.5,.115),xytext=(0.40,.235),
+    ha='right',fontsize=8.2,color=GREEN,arrowprops=dict(arrowstyle='->',color=GREEN,lw=.9))
 ax[0].set_title('A  对数尺度上,降幅全部来自上界外惩罚',loc='left',fontsize=10.5,color=NAVY)
 
 # panel B: lambda profile
@@ -40,15 +41,15 @@ for ph,lab,c,mk in [('turn_peak','峰前转折',RUST,'o'),('post_peak','峰后�
     for _,r in s.iterrows():
         if r.lam in (1.0,1.4):
             ax[1].annotate(f"λ={r.lam:g}",(r['cov'],r['lwis']),textcoords='offset points',
-                xytext=(4,-11) if ph=='turn_peak' else (4,7),fontsize=8,color=c)
+                xytext=(4,-11) if ph=='turn_peak' else (-30,6),fontsize=8,color=c)
 ax[1].set_xlabel('95% 覆盖率',fontsize=9.5); ax[1].set_ylabel('对数 WIS',fontsize=9.5)
-ax[1].legend(frameon=False,fontsize=8.5,loc='upper left')
+ax[1].legend(frameon=False,fontsize=8.5,loc='lower left')
 ax[1].set_title('B  固定中心后改变相对宽度 λ',loc='left',fontsize=10.5,color=NAVY)
 for a in ax:
     a.spines['top'].set_visible(False); a.spines['right'].set_visible(False)
     a.tick_params(labelsize=8.5)
 fig.suptitle('中心解决大半,宽度补上剩余覆盖率',fontsize=12.5,x=.01,ha='left',y=1.02)
-fig.tight_layout(); fig.savefig('/workspace/out/fig3-decomp.png',dpi=220,facecolor='#FFFFFF',bbox_inches='tight')
+fig.tight_layout(); fig.savefig(F('fig3-decomp.png'),dpi=220,facecolor='#FFFFFF',bbox_inches='tight')
 plt.close(fig)
 
 # fig7 per horizon
@@ -69,5 +70,5 @@ ax[1].set_ylim(0,60)
 ax[1].set_title('B  单边失误在四个预测期上都在',loc='left',fontsize=10.5,color=NAVY)
 for a in ax:
     a.spines['top'].set_visible(False); a.spines['right'].set_visible(False); a.tick_params(labelsize=8.5)
-fig.tight_layout(); fig.savefig('/workspace/out/fig5-horizon.png',dpi=220,facecolor='#FFFFFF',bbox_inches='tight')
+fig.tight_layout(); fig.savefig(F('fig5-horizon.png'),dpi=220,facecolor='#FFFFFF',bbox_inches='tight')
 print('saved')

@@ -1,7 +1,8 @@
+from paths import P, F
 import pandas as pd, numpy as np, json
 LEV=np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC=[f"q{int(round(l*1000)):03d}" for l in LEV]; I={round(l,4):i for i,l in enumerate(LEV)}
-d=pd.read_pickle('/workspace/study/out/recal.pkl')
+d=pd.read_pickle(P('out/recal.pkl'))
 
 def met(Q,y):
     m=Q[:,11]; w=np.zeros(len(Q)); un=np.zeros(len(Q)); ov=np.zeros(len(Q)); K=0
@@ -32,4 +33,4 @@ for label,sub in [("turn_peak",d[(d.model=='FluSight-ensemble')&(d.phase=='turn'
 for label,rows in out.items():
     arr=np.array(rows); idx=np.argmin(np.abs(arr[:,2]-0.95))
     print(label,"nearest95: lam",round(arr[idx,0],2),"cov",round(arr[idx,2],3),"WIS",round(arr[idx,1],1))
-json.dump(out,open('/workspace/study/out/frontier.json','w'))
+json.dump(out,open(P('out/frontier.json'),'w'))

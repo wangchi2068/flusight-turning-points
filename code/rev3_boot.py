@@ -1,7 +1,8 @@
+from paths import P, F
 import pandas as pd, numpy as np, json
 LEV=np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC=[f"q{int(round(l*1000)):03d}" for l in LEV]; I={round(l,4):i for i,l in enumerate(LEV)}
-d=pd.read_pickle('/workspace/study/out/rev.pkl')
+d=pd.read_pickle(P('out/rev.pkl'))
 e=d[(d.model=='FluSight-ensemble')&(d.location!='US')&(d.season<2026)].copy().reset_index(drop=True)
 
 def wis_vec(Q,y):
@@ -70,5 +71,5 @@ for ph in ['turn_peak','post_peak','stable']:
     w,c=wis_vec(Qa,Y[msk])
     e.loc[msk,'aci_diff']=w-w0[msk]; e.loc[msk,'aci_cdiff']=c-c0[msk]
     R[f'{ph}_aci']=boot(e[msk],'aci_diff','aci_cdiff','aci')
-json.dump(R,open('/workspace/study/out/rev3_boot.json','w'),ensure_ascii=False,indent=1)
+json.dump(R,open(P('out/rev3_boot.json'),'w'),ensure_ascii=False,indent=1)
 for k,v in R.items(): print(k,v['point'],v['aci_diff'] if 'aci_diff' in v else '',v.get('add_hist_diff',''))

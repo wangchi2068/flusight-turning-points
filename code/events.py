@@ -1,5 +1,6 @@
 import pandas as pd, numpy as np
 from scipy.signal import find_peaks
+from paths import P
 
 def season_of(dt):
     y = dt.year if dt.month >= 8 else dt.year - 1
@@ -23,3 +24,12 @@ def build_events(truth, prominence=0.20, distance=4):
         for i in tr: rows.append((loc, se, dates[i], "trough", s[i]))
     ev = pd.DataFrame(rows, columns=["location","season","event_date","type","level"])
     return ev
+
+
+if __name__ == '__main__':
+    truth = pd.read_csv(P('hub/target-data/target-hospital-admissions.csv'),
+                        parse_dates=['date'])
+    truth['location'] = truth.location.astype(str)
+    ev = build_events(truth, prominence=0.20, distance=4)
+    ev.to_csv(P('out/events.csv'), index=False)
+    print('events', len(ev), '->', P('out/events.csv'))

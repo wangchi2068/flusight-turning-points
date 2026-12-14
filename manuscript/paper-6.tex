@@ -1,0 +1,1101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{extramarks}
+\newcommand{\topleftmark}{\TopMark{2e-left}}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage{flafter}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do.}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.2em}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\topleftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{firstmarkpage}{%
+\fancyhf{}%
+\fancyhead[L]{\small\nouppercase{\firstleftmark}}%
+\fancyhead[R]{\small\thepage}%
+\renewcommand{\headrulewidth}{0.4pt}}
+
+\title{\textbf{Turning-point coverage deficits in influenza hospital-admission forecasts:\\location, width and lag}}
+\author{Apevon Science}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Hub forecast intervals lose coverage around epidemic turning points, yet the direction and source of the loss are rarely separated. Using FluSight hospital-admission forecasts for 52 US subnational jurisdictions (50 states, the District of Columbia, and Puerto Rico; excluding the US national aggregate) over three seasons (180 events), we split the loss into location, width and lag. Before the peak the ensemble's 95\% interval covers 0.504 of outcomes; 49.6\% of observations fall above the upper bound and none below. On the log scale a location shift leaves relative width unchanged but raises coverage to 0.827 and cuts the weighted interval score (WIS) by 34.6\%. After the peak the same correction raises WIS from 108.9 to 413.3; shorter windows do not remove this, symmetric online scale adaptation reaches 0.738 pre-peak coverage at the fastest step size at the cost of a 13.0\% rise in post-peak WIS, and an unanchored per-quantile online tracker reaches 0.856 pre-peak coverage at the cost of a 174.5\% rise after the peak. A strictly causal lag-1 growth gate raises pooled WIS by 12.2 at $\tau = 0.20$ and shows inconsistent leave-one-season-out transfer ($+3.8$, $-4.1$, and $+16.9$ across the three seasons), locating real-time turning-point separation rather than threshold choice as the binding constraint. These findings hold across 55 real-time surveillance data vintages, 14-day reporting delays, fixed-distance horizon controls, and scale-free per-100,000 and log-WIS evaluations.
+
+\medskip
+\noindent\textbf{Keywords:} interval forecasts; turning points; weighted interval score; conformal prediction; influenza hospitalisations
+\end{abstract}
+
+\section{Introduction}
+
+Collaborative forecasting hubs combine many models into probabilistic forecasts of infectious-disease burden and score them against later observations~\cite{reich2019,cramer2022}. Evaluations of such hubs report that accuracy and interval coverage deteriorate when the epidemic changes direction or accelerates, with underprediction while admissions or cases rise and overprediction while they fall~\cite{cramer2022,mathis2024,lopez2024}. This is unsurprising: the turning point of an epidemic is by nature hard to forecast before it is reached~\cite{castro2020}. What these evaluations usually report, however, is coverage as one marginal number or as a function of the forecast horizon. A 95\% interval that is exceeded about 5\% of the time over a season can hide one that is exceeded about half of the time in the weeks before the peak.
+
+The standard remedy for undercoverage is recalibration, in particular conformal prediction and its online variants, which restore marginal or long-run coverage under weak assumptions~\cite{vovk2022,lei2018,angelopoulos2021,gibbs2021}. These guarantees are averages over time. They do not say in which direction the interval fails, and exact conditional coverage given a phase of the epidemic is not attainable in general~\cite{barber2021}. Three questions therefore remain open. The first is whether the failure is one-sided, which would make it a problem of the interval's location, or two-sided, which would make it a problem of its width. The second is how much of the available improvement is bought by moving the centre and how much by widening the interval. The third is whether the gain can be obtained without a cost after the peak: any correction is estimated from past errors, and a turning point is the moment at which the past stops predicting the future~\cite{castro2020,held2017}.
+
+We answer these questions for hospital-admission forecasts from the FluSight hub for influenza, using the 52 US subnational jurisdictions and three complete seasons. The forecasts are evaluated by the weighted interval score (WIS)~\cite{bracher2021}, which we decompose into a width term, two directional penalties and a median term, and by empirical interval coverage reported separately for observations above the upper and below the lower bound. Four families of simple corrections serve as probes and not as proposed methods. They are a fixed-width additive or multiplicative shift, a shift on the log scale, a rescaling of the log width, and online scale and quantile trackers in the spirit of adaptive conformal inference. We then ask whether a strictly causal lag-1 growth gate that switches the location correction on only during observed growth is worth adopting, and whether its behaviour transfers to a held-out season. The central finding is that before the peak the ensemble's 95\% interval misses almost exclusively from above, and that the gains from correcting this come from moving the centre.
+
+The paper makes three contributions, each of which is empirical and scoped to this target and period. It documents the direction of interval failure by epidemic phase and shows that the pre-peak failure is one-sided, with the sign reversing after the peak and at troughs, while ruling out horizon--distance confounding (via fixed-distance controls) and retrospective peak-selection artefacts. It separates location from width on the log scale, where a location shift leaves the relative width unchanged, and shows through a fixed-centre width profile and a coverage--WIS frontier that the WIS gain is carried by the centre while coverage can be completed with width. It then measures the lag ceiling of location-corrected recalibration over calibration windows, horizons and both symmetric and asymmetric online updates, and tests whether strictly causal lag-1 growth gates lift that ceiling or transfer across held-out seasons, alongside real-time vintage, reporting-delay and scale-free robustness checks. We do not claim priority for the diagnosis of one-sided error or for a new method. Conformalised quantile regression with separate tails and conformal PID control with asymmetric scores already allow asymmetric corrections~\cite{romano2019,angelopoulos2023}. We do not re-implement either; Sec.~\ref{sec:aci} adds both a median-anchored per-quantile scale adaptation and an unanchored additive log-space pinball tracker as asymmetric variants, so the comparison covers symmetric construction and asymmetric adaptations side by side (Sec.~\ref{sec:related}).
+
+The remainder of the paper is organised as follows. Section~\ref{sec:related} places the work in the conformal-prediction and epidemic-forecast-evaluation literature. Section~\ref{sec:data} describes the data, the event rule and the phase definitions, and Sec.~\ref{sec:methods} the scoring, the correction families and the inference procedure. Section~\ref{sec:results} reports the results: the one-sided failure (Sec.~\ref{sec:onesided}), the log-scale decomposition (Sec.~\ref{sec:decomp}), the coverage--WIS frontier (Sec.~\ref{sec:frontier}), the lag ceiling and fixed-distance/null controls (Sec.~\ref{sec:lag}), online scale and quantile adaptation (Sec.~\ref{sec:aci}), the causal lag-1 growth gate and cross-season transfer (Sec.~\ref{sec:gate}), and sensitivity analyses covering models, seasons, real-time vintages and scale-free metrics (Sec.~\ref{sec:sens}). Section~\ref{sec:discussion} discusses the implications for conformal methods and hub practice, and Sec.~\ref{sec:limits} states the limitations.
+
+\subsection{Related work}\label{sec:related}
+
+Split and full conformal prediction give finite-sample marginal coverage for any point predictor under exchangeability~\cite{vovk2022,lei2018,angelopoulos2021}. The guarantee is marginal over the calibration and test draw; it is not conditional on a phase of the epidemic or on the direction of the error, and exact distribution-free conditional coverage is impossible in general~\cite{barber2021}. Conditional guarantees can be obtained for pre-specified classes of covariate shifts~\cite{gibbs2025}, and exchangeability can be relaxed at the price of a bound on the coverage gap~\cite{barber2023}. Weighted conformal prediction handles covariate shift with a known or estimable likelihood ratio~\cite{tibshirani2019}; a forecast origin that moves into a turning point is a shift in the conditional distribution of the target given recent history, for which no such ratio is available, so the weighted form does not apply directly (our interpretation).
+
+Adaptive conformal inference (ACI) updates the miscoverage level online and guarantees long-run average coverage for any data-generating process~\cite{gibbs2021}; its adaptation acts on the nominal level and therefore on the interval width. Later work chooses or aggregates the step size, addresses time series, or adapts to unknown rates of change~\cite{gibbs2024,zaffran2022,xu2023,bhatnagar2023}, and software implements the original procedure for forecasting practice~\cite{susmann2024}. Our online scale update (Sec.~\ref{sec:methods}) is an approximate relative of ACI, not the full procedure; we call it symmetric scale adaptation because it moves both bounds of the interval by the same factor around the median.
+
+Conformalised quantile regression conformalises estimated quantiles; in its basic form one margin is added to both ends, and a variant treats the two tails separately~\cite{romano2019}. Conformal PID control applies the quantile score separately to the lower and the upper quantile levels, was demonstrated on a hub ensemble, and adds a forward-looking scorecaster to correct systematic underprediction~\cite{angelopoulos2023}. Asymmetric corrections therefore exist in the conformal literature. We do not re-implement CQR or the PID controller; the median-anchored per-quantile scale adaptation and unanchored additive log-space pinball tracker of Sec.~\ref{sec:aci} are the asymmetric variants we test, and they are compared directly with the symmetric update.
+
+Calibration and sharpness are the two properties of a probabilistic forecast~\cite{gneiting2007calib}, and proper scoring rules reward both~\cite{gneiting2007proper}. The interval score and its quantile-based aggregate, the WIS, are the standard measure for epidemic forecasts in interval format, splitting the score of an equal-tailed interval into a width term and two penalties for observations outside the interval~\cite{bracher2021,gneiting2007proper,brehmer2021}. Scoring on a log scale evaluates relative rather than absolute error and changes how forecasts at different incidence levels are weighted~\cite{bosse2023}. We use these properties to separate location from width (Sec.~\ref{sec:methods}). Reviews of probabilistic forecasting in infectious-disease epidemiology stress the use of proper scores and of calibration diagnostics~\cite{held2017}.
+
+Multi-year evaluations of seasonal influenza forecasts, of COVID-19 mortality forecasts and of FluSight hospital-admission forecasts document the performance of ensembles and individual models and the difficulty of forecasting near rapid change~\cite{reich2019,cramer2022,mathis2024,lopez2024}. Trained and untrained ensembles have been compared for COVID-19 in the United States, for COVID-19 in Europe, and retrospectively for influenza~\cite{ray2023,sherratt2023,frutos2026}. Recalibration of epidemic forecasts maps forecast probabilities through past probability-integral-transform values from other seasons at the same calendar weeks~\cite{rumack2022}; the corrections studied here use only recent residuals, so the two approaches use different information and are not compared empirically. Accuracy around epidemic peaks has also been addressed by augmenting empirical forecasting models with epidemiological principles~\cite{gibson2025}, which we do not compare against either.
+
+Whether a correction can be switched on only while an epidemic accelerates depends on identifying the turning point in time. Sequential change detection such as the CUSUM scheme reacts after a change has occurred~\cite{page1954}, and offline change-point methods use the whole series~\cite{truong2020}; neither is forward-looking, which matters for the causal gate studied in Sec.~\ref{sec:gate}. The event labels used here are of the offline kind (Sec.~\ref{sec:data}).
+
+Surveillance data are revised after first release, and forecast evaluations in real time differ from evaluations against final data~\cite{rosenfeld2021,croushore2001,croushore2011,tang2025}. Our main truth series uses final revised values, which we supplement with a 55-snapshot real-time data-vintage sensitivity analysis and a 14-day reporting-delay check (Sec.~\ref{sec:sens}, Sec.~\ref{sec:limits}).
+
+\section{Data, events and phases}\label{sec:data}
+
+\subsection{Forecasts, truth data and panel}
+
+The forecasts come from the public FluSight forecast hub: 4,810 submission files from 144 models. The target is weekly incident influenza hospital admissions at horizons of 0--3 weeks, and each forecast is a set of 23 quantile levels. The truth data are the hub's hospital-admission file for 53 jurisdictions, covering 2022-02-05 to 2026-12-05; they are the final revised values in the main analysis, supplemented by 55 historical truth snapshots covering \mbox{2024--26} in Sec.~\ref{sec:sens} (see also Sec.~\ref{sec:limits}). The retrospective evaluation is organised along the items of the EPIFORGE 2020 reporting guideline where they apply~\cite{pollett2021} (Appendix~\ref{app:epiforge}).
+
+The main panel excludes the US national aggregate and comprises the 52 US subnational jurisdictions (50 states, the District of Columbia, and Puerto Rico), hereafter the \emph{subnational panel}. The national series makes up 1.9\% of the ensemble rows (340 of 18,014) but 44.9\% of the ensemble total WIS, with a mean WIS of 2,755 against 65.2 for the subnational panel, so pooling it would let one series dominate every average. All pooled results in this paper therefore refer to the subnational panel; the national series is reported separately in Sec.~\ref{sec:sens}. Unless stated otherwise, the forecasts analysed are those of the hub ensemble; 71 qualifying models (including hub ensembles and the baseline) enter the cross-model comparison.
+
+The scoring window covers the three complete seasons \mbox{2023--24}, \mbox{2024--25} and \mbox{2025--26}. It contains 180 events in the subnational panel (168 peaks and 12 troughs; 183 events across all 53 jurisdictions, of which 3 peaks belong to the US national series) and 681,552 forecasts with a known outcome across all 144 models, of which 668,633 are for the 52 subnational jurisdictions and 17,674 belong to the hub ensemble. A further 8,943 forecasts (1.3\%) from the partial \mbox{2026--27} season are not part of the main summary and appear only in Sec.~\ref{sec:sens}.
+
+\begin{table}[tbp]
+\centering
+\caption{Turning-point phases and the number of ensemble forecasts in each phase of the subnational panel.}
+\label{tab:phases}
+\small
+\begin{tabular}{l>{\raggedright\arraybackslash}p{0.33\linewidth}r}
+\toprule
+Phase & Definition & $n$ \\
+\midrule
+Pre-peak turning point & target within 1 week of a peak; issued $\ge 7$ days before it & 1,399 \\
+Post-peak reversal & target 1--3 weeks after a peak; issued no earlier than 7 days before it (excluding pre-peak rows) & 1,578 \\
+Trough turning point & target within 1 week of a trough; issued $\ge 7$ days before it & 91 \\
+Stable phase & target $\ge 4$ weeks from any event & 13,188 \\
+Shoulder (gating only) & within 4 weeks of an event; outside the three event classes & 1,418 \\
+\midrule
+Total scored ensemble forecasts, subnational & & 17,674 \\
+Scored forecasts, all 144 models, subnational & & 668,633 \\
+Events detected, subnational (peaks / troughs) & & 180 (168 / 12) \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Events are extrema of the 3-week centred moving average of weekly hospital admissions, with topographic prominence (SciPy \texttt{find\_peaks}) at least 20\% of the seasonal range and at least 4 weeks between extrema of the same type. Across all 53 jurisdictions 183 events are detected, of which 3 peaks belong to the US national series. Together the five phase classes partition all 17,674 scored ensemble forecasts of the subnational panel; shoulder forecasts enter only the all-phase gating evaluation (Sec.~\ref{sec:gate}). The US national series is excluded from the main panel (Sec.~\ref{sec:data}).
+\end{minipage}
+\end{table}
+
+\subsection{Events and phases}
+
+Events are detected for each jurisdiction and season (counted from 1 August). The weekly admission series is smoothed with a 3-week centred moving average and extrema are located with the peak-finding routine of SciPy (\texttt{find\_peaks}); an extremum counts as an event if its topographic prominence is at least 20\% of the seasonal range and it is at least 4 weeks from any other extremum of the same type. Every forecast is attached to the nearest event of the same jurisdiction and season by target date (breaking equidistant ties in favour of peaks); $d$ denotes the signed distance in weeks between the target date and the event, and the lead is the number of days from the forecast origin to the event. Table~\ref{tab:phases} defines the phases and gives their sizes.
+
+The pre-peak turning point is the phase of main interest: the target is within one week of a peak ($|d| \le 1$), and the forecast was issued at least 7 days before it; this assignment takes precedence over post-peak reversal whenever a forecast targeting $d = +1$ at lead $\ge 7$ days satisfies both rules ($n = 156$ rows at $h = 2$). The post-peak reversal collects remaining targets 1--3 weeks after a peak, for forecasts issued no earlier than 7 days before the peak; the trough turning point applies the pre-peak rule to troughs; the stable phase has targets at least four weeks from any event. A shoulder class contains forecasts within four weeks of an event that fall into none of the three event classes, for example forecasts issued less than 7 days before a peak; it is the default class and is used in the gating and all-phase evaluations (Sec.~\ref{sec:gate}). Together these five classes partition all 17,674 scored ensemble forecasts of the subnational panel. The event labels use the complete series and are therefore retrospective: they are not available at the time a forecast is issued.
+
+\section{Methods}\label{sec:methods}
+
+\subsection{Scoring and directional diagnostics}
+
+For a forecast with median $m$ and $K = 11$ central prediction intervals $[l_k, u_k]$ at levels $1 - \alpha_k$, defined by the 23 quantile levels, and an observation $y$, the WIS is
+\begin{equation}\label{eq:wis}
+\mathrm{WIS} = \frac{1}{K + 1/2}\left(\frac{|y - m|}{2} + \sum_{k=1}^{K}\frac{\alpha_k}{2}\,\mathrm{IS}_{\alpha_k}\right),
+\qquad
+\mathrm{IS}_{\alpha} = (u - l) + \frac{2}{\alpha}(l - y)_+ + \frac{2}{\alpha}(y - u)_+,
+\end{equation}
+where $(x)_+ = \max(x, 0)$~\cite{bracher2021,gneiting2007proper,brehmer2021}. Multiplying the interval score by $\alpha/2$ gives the identity of Eq.~\eqref{eq:wis_split}:
+\begin{equation}\label{eq:wis_split}
+\frac{\alpha}{2}\,\mathrm{IS}_{\alpha} = \frac{\alpha}{2}(u - l) + (l - y)_+ + (y - u)_+.
+\end{equation}
+Hence Eq.~\eqref{eq:wis} is the sum of four terms: a width term, a penalty for observations below the lower bound, a penalty for observations above the upper bound, and the median term. We name the directions after the position of the observation relative to the interval: an observation above the upper bound ($y > u$) is an \emph{underprediction}, and an observation below the lower bound ($y < l$) is an \emph{overprediction}. The share of a component is its contribution divided by the WIS. Coverage is evaluated for the 50\%, 90\% and 95\% central intervals, and the share of observations above the upper and below the lower bound is reported separately, so that a coverage deficit can be read as one-sided or two-sided. Scores on the log scale are computed on $\log(1 + \cdot)$ of the quantiles and the observation; they measure relative rather than absolute error~\cite{bosse2023}. To check scale-free robustness across jurisdictions of widely varying population size (Sec.~\ref{sec:sens}), we also score WIS per 100,000 residents using CDC Census populations for all 52 subnational jurisdictions alongside log WIS.
+
+\subsection{Correction families}
+
+Every correction is applied to the forecast of a given model and jurisdiction using only residuals whose target date precedes the forecast origin, so that no future outcome is used. The calibration window is the past 56 days unless stated otherwise (Sec.~\ref{sec:win_method}), requiring at least $n_{\min} = 6$ past residuals in the window and otherwise leaving the forecast unchanged ($b = 0$, $s = 1$, $\Delta = 0$). Before scoring, all transformed quantiles are clamped to $[0, 10^6]$ and made non-decreasing across quantile levels via cumulative maximum.
+
+\subsubsection{Fixed-width shift}
+The additive version sets $\Delta = \mathrm{median}(y - m)$ over the window and replaces each quantile $q$ by $q' = \max(0, q + \Delta)$. The width is unchanged wherever $q + \Delta \ge 0$, so this is a pure location intervention up to boundary truncation at zero. A multiplicative variant keeps the absolute width (up to zero-truncation) but shifts every quantile by the displacement that the log-location shift below applies to the median, $(e^b - 1)(1 + m)$.
+
+\subsubsection{Log-location shift}
+Let $r = \log(1 + y) - \log(1 + m)$ be the log error of the median and $b = \mathrm{median}(r)$ over the window, clipped to $[-1.5, 1.5]$. Each quantile is replaced by
+\begin{equation}\label{eq:logshift}
+q' = \max\bigl(0,\, \exp\bigl(\log(1 + q) + b\bigr) - 1\bigr).
+\end{equation}
+Equation~\eqref{eq:logshift} is a translation by $b$ on the log scale and a multiplication of $1 + q$ by $e^b$ on the count scale, so the count-scale width grows in proportion to the level. The relative width on the log scale is unchanged by construction away from zero.
+
+\subsubsection{Log-scale rescaling}
+As a control, the log distances of the quantiles from the median are multiplied by a factor $s$, the ratio of the median past $|r|$ to the median past 50\% log half-width $w_{50} = (\log(1 + q_{0.75}) - \log(1 + q_{0.25}))/2$ over the same window, clipped to $[0.5, 3]$ (skipped when $m \le 0$). A combination applies the log-location shift and this scale correction together.
+
+\subsubsection{Online scale and quantile updates}
+For each model, jurisdiction and horizon $h$ a scale factor $s_h$ is initialised at 1. Forecast quantiles are rescaled around the median as follows:
+\begin{equation}\label{eq:aci}
+q' = m + s_h\,(q - m).
+\end{equation}
+The median does not move, and both bounds move by the same factor. When the outcome of a target week is realised, an error indicator $\mathrm{err} \in \{0, 1\}$ records whether the rescaled 95\% interval $[q'_{0.025}, q'_{0.975}]$ of that week and horizon missed the observation, and the scale is updated as $s_h \leftarrow s_h \exp\{\gamma(\mathrm{err} - \alpha)\}$ with $\alpha = 0.05$ and $s_h$ clipped to $[0.5, 3]$. If the forecast median $m$ is non-positive, both rescaling and pending-queue updates are skipped because a zero median collapses the lower half-width to zero and leaves no interior centre to scale symmetrically around. The scale is advanced once per forecast origin on the real timeline. An outcome enters the update only when its target week is at least one week old; the state is not reset at phase or season boundaries, and phases are used only when scored rows are aggregated. This is a multiplicative scale analogue of the update of ACI~\cite{gibbs2021}, calibrated at a single level; it is not the full procedure. The main results use $\gamma = 0.05$ and the sensitivity analysis $\gamma \in \{0.05, 0.15, 0.30\}$, and a variant that updates one shared scale from the horizon-0 outcomes only serves as a comparison. We refer to this update as symmetric scale adaptation.
+
+Section~\ref{sec:aci} also evaluates two asymmetric online variants on the identical timeline: (i) a median-anchored per-quantile scale adaptation (\texttt{quant}), which sets $q'_\tau = m + s_{h,\tau}(q_\tau - m)$ with $s_{h,0.5} \equiv 1$, updating lower tails ($\tau < 0.5$) via $s_{h,\tau} \leftarrow \mathrm{clip}\bigl(s_{h,\tau}\exp\{\gamma(\mathbb{I}\{y < q'_\tau\} - \tau)\},\, 0.5,\, 3\bigr)$ and upper tails ($\tau > 0.5$) via $s_{h,\tau} \leftarrow \mathrm{clip}\bigl(s_{h,\tau}\exp\{\gamma(\mathbb{I}\{y > q'_\tau\} - (1 - \tau))\},\, 0.5,\, 3\bigr)$ (with the same $m \le 0$ guard); and (ii) an unanchored additive log-space pinball tracker (\texttt{add\_quant}), which shifts every quantile $\tau$ (including the median $\tau = 0.5$) via $q'_\tau = \max\bigl(0, \exp\{\log(1 + q_\tau) + b_{h,\tau}\} - 1\bigr)$ (enforced non-decreasing across $\tau$ via cumulative maximum and capped at $10^6$, without the $m \le 0$ skip), with $b_{h,\tau} \leftarrow \mathrm{clip}\bigl(b_{h,\tau} + \gamma\,(\mathbb{I}\{y > q'_\tau\} - (1 - \tau)),\, -1.5,\, 1.5\bigr)$ (equivalently $b_{h,\tau} - \gamma\,(\mathbb{I}\{y \le q'_\tau\} - \tau)$). Comparing these three variants isolates how much of the online trade-off comes from asymmetry versus unanchored location tracking.
+
+\subsubsection{Diagnostic widening}
+Two views of the same relative log-width multiplier $\lambda$ around the log-location-shifted median ($q' = \exp\{m_0 + b + \lambda(\log(1 + q) - m_0)\} - 1$, where $m_0 = \log(1 + m)$) value width separately from location. In Sec.~\ref{sec:decomp}, $\lambda \in \{1.0, 1.4, 1.6\}$ is evaluated using log WIS; in Sec.~\ref{sec:frontier}, $\lambda$ is scanned over a 25-point grid from 0.4 to 4.0 in steps of 0.15 and evaluated using empirical 95\% coverage and count-scale WIS, tracing the coverage--WIS frontier. At $\lambda = 1$ this reduces to the log-location shift of Eq.~\eqref{eq:logshift}.
+
+\subsection{Calibration windows and horizons}\label{sec:win_method}
+
+The main window is 56 days; the sensitivity analysis uses 14 and 28 days. A further variant estimates a separate shift $b_h$ for each horizon $h$ from the residuals of forecasts of that horizon, which avoids correcting a horizon-0 forecast with the bias of horizon-3 forecasts at the price of fewer residuals per group. Residuals enter an estimate only if their target date precedes the forecast origin; Sec.~\ref{sec:lag} discusses what this implies for the horizon-specific estimates.
+
+\subsection{Growth signal and causal gate}\label{sec:gate_method}
+
+To ensure strict causality at forecast origin $t$, the observable lag-1 growth signal is defined solely from completed surveillance weeks strictly preceding $t$:
+\begin{equation}\label{eq:g0}
+g_0(t) = \log(1 + y_{t-7}) - \log(1 + y_{t-14}),
+\end{equation}
+so that neither the horizon-0 target $y_t$ nor any future target $y_{t+7h}$ ($h \ge 0$) ever enters the trigger rule. Four causal gate architectures are evaluated in Sec.~\ref{sec:gate}:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+\item \emph{Hard 1-week trigger} (\texttt{hard\_1wk}): applies the log-location shift when $g_0(t) > \tau$, and keeps the original forecast otherwise;
+\item \emph{2-week smoothed trigger} (\texttt{smooth\_2wk}): triggers on the two-week average $\bar{g}_0(t) = \tfrac{1}{2}[g_0(t) + g_0(t-7)] > \tau$;
+\item \emph{Non-decelerating trigger} (\texttt{non\_decel}): triggers only when $g_0(t) > \tau$ and growth is not slowing ($g_0(t) \ge g_0(t-7)$);
+\item \emph{Soft linear ramp} (\texttt{soft\_linear}): interpolates log quantiles between the original and log-location-shifted forecasts with weight $w(t) = \mathrm{clip}(g_0(t)/\tau, 0, 1)$.
+\end{enumerate}
+The threshold $\tau$ is scanned over $\{0.05, 0.10, \dots, 0.45\}$ (and $\{0.20, 0.30, 0.40, 0.50, 0.60, 0.80\}$ for \texttt{soft\_linear}) both pooled in-sample and via leave-one-season-out (LOSO) cross-validation, a blocked cross-season transfer check in which $\tau^*$ is chosen to minimise all-phase WIS on two seasons and evaluated on the held-out third season~\cite{bergmeir2012}.
+
+\subsection{Inference}
+
+Differences between a corrected and the original forecast are computed pairwise forecast by forecast. Their uncertainty is quantified by a cluster bootstrap that resamples $(\text{season}, \text{jurisdiction})$ clusters with 10,000 replicates under a fixed seed and reports 95\% intervals for the paired difference. Clustering is meant to accommodate dependence between forecasts of the same series and season and is an approximation when the number of seasons is small~\cite{cameron2008,cameron2015}. Wild-bootstrap variants exist for few or unevenly sized clusters~\cite{mackinnon2017,canay2021}, but we use the plain cluster bootstrap and report held-out-season validation where transfer matters. The cross-model analysis includes the 71 qualifying models (including hub ensembles and the baseline) with at least 200 subnational pre-peak forecasts. Unless stated otherwise, the sample for each result is the set of ensemble forecasts of the subnational panel in the phase concerned (Table~\ref{tab:phases}).
+
+\section{Results}\label{sec:results}
+
+Unless stated otherwise, the results refer to the hub ensemble in the subnational panel, with the phases and sample sizes of Table~\ref{tab:phases}; coverage is the empirical coverage of the 95\% interval, and WIS is on the count scale.
+
+\subsection{The pre-peak failure is one-sided}\label{sec:onesided}
+
+At pre-peak turning points ($n = 1,399$) the ensemble's 95\% interval covers the observation in 0.504 of the cases. Of the observations, 49.6\% fall above the upper bound and 0.0\% below the lower bound (Fig.~\ref{fig:failure}). The same asymmetry appears in the WIS: 82.5\% of the pre-peak WIS stems from the penalty for observations above the upper bound (underprediction), 11.5\% from the width, 0.1\% from overprediction on inner intervals and 6.0\% from the median term (shares sum to 100.1\% by rounding).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../figures/en/fig1-failure.png}
+\caption{Direction of the interval failure. (A) Weekly hospital admissions of the US national series with the peaks found by the event rule (triangles, placed on the 3-week smoothed series). The national series is shown for illustration only, because the analysis panel excludes it. (B) Share of the WIS of the ensemble forecasts that comes from the width, from underprediction (observation above the upper bound), from overprediction (observation below the lower bound) and from the median term. The shares are given for pre-peak turning points ($n = 1,399$), trough turning points ($n = 91$) and the stable phase ($n = 13,188$) of the subnational panel. Before the peak, 82.5\% of the WIS is underprediction; at troughs, overprediction accounts for 49.6\%.}
+\label{fig:failure}
+\end{figure}
+
+The direction of the failure depends on the phase. In the stable phase the coverage is 0.936, with 5.2\% of the observations above the upper bound and 1.3\% below it, and underprediction and overprediction account for 45.1\% and 14.3\% of the WIS. After the peak, the coverage is 0.915 with 5.9\% of the observations below the lower bound and 2.6\% above it, and the overprediction share rises to 40.7\%. At trough turning points the coverage is 0.945 and overprediction accounts for 49.6\% of the WIS ($n = 91$). The same symmetric interval is thus broken from above before the peak and from below after the peak and at troughs: the direction flips with the phase. The one-sidedness before the peak is not specific to a horizon: at each of the four horizons the pre-peak coverage lies below 0.57 and at least 44\% of the observations fall above the upper bound (Sec.~\ref{sec:lag}). It also appears in every season, with pre-peak coverage of 0.695, 0.245 and 0.511 in \mbox{2023--24}, \mbox{2024--25} and \mbox{2025--26} (Sec.~\ref{sec:sens}). Table~\ref{tab:main} collects the coverage and WIS of the original forecasts and of the corrections discussed below.
+
+\begin{table}[tbp]
+\centering
+\caption{Empirical 95\% interval coverage and mean WIS of the original ensemble forecasts and of the corrections, subnational panel. Panel A: pre-peak turning points with all correction variants; panel B: all four event/baseline phases for the main variants.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\emph{A. Pre-peak turning points ($n = 1,399$)}} \\
+Correction & 95\% coverage & Mean WIS & $\Delta$WIS (\%) & 90\% width & Log WIS \\
+\midrule
+Original & 0.504 & 253.1 & --- & 444 & 0.559 \\
+Fixed-width shift, additive & 0.598 & 205.9 & $-18.7\%$ & 444 & 0.454 \\
+Fixed-width shift, multiplicative & 0.639 & 179.1 & $-29.3\%$ & 444 & 0.358 \\
+Log-location shift & 0.827 & 165.4 & $-34.6\%$ & 757 & 0.342 \\
+Log-scale rescaling & 0.764 & 217.4 & $-14.1\%$ & 914 & 0.520 \\
+Log-location + scale & 0.874 & 189.6 & $-25.1\%$ & 1,725 & 0.360 \\
+Online scale (ACI-style, $\gamma = 0.05$) & 0.578 & 241.8 & $-4.5\%$ & 531 & 0.550 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{9}{l}{\emph{B. Coverage (Cov.) and mean WIS by phase}} \\
+& \multicolumn{2}{c}{Original} & \multicolumn{2}{c}{Fixed-width (add.)} & \multicolumn{2}{c}{Log-location} & \multicolumn{2}{c}{Online scale} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Phase & Cov. & WIS & Cov. & WIS & Cov. & WIS & Cov. & WIS \\
+\midrule
+Pre-peak & 0.504 & 253.1 & 0.598 & 205.9 & 0.827 & 165.4 & 0.578 & 241.8 \\
+Post-peak & 0.915 & 108.9 & 0.706 & 169.7 & 0.520 & 413.3 & 0.969 & 108.0 \\
+Trough & 0.945 & 81.2 & 0.725 & 129.3 & 0.484 & 267.8 & 0.967 & 81.0 \\
+Stable & 0.936 & 34.5 & 0.830 & 49.5 & 0.913 & 50.4 & 0.944 & 35.2 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Samples are those of Table~\ref{tab:phases} (subnational panel, ensemble); the pre-peak row of panel B repeats panel A for comparison. Mean WIS is on the count scale (lower is better); $\Delta$WIS is the change relative to the original forecast computed from unrounded means; 90\% width is the mean width of the 90\% interval; log WIS is the mean WIS on the $\log(1+\mathrm{count})$ scale. Online scale: causal per-horizon online scale update (ACI-style) with step size $\gamma = 0.05$ advanced along the real timeline without resetting across phases or seasons. The nominal coverage is 0.95.
+\end{minipage}
+\end{table}
+
+\subsection{Location versus width: an orthogonal decomposition on the log scale}\label{sec:decomp}
+
+Table~\ref{tab:main}A lists seven treatments of the pre-peak forecasts, and Fig.~\ref{fig:recal} shows coverage and paired WIS changes by phase. A fixed-width additive shift raises the pre-peak coverage from 0.504 to 0.598 and lowers the WIS by 18.7\%; the log-location shift reaches coverage 0.827 and a 34.6\% lower WIS. Rescaling the log width alone gives coverage 0.764 at a 14.1\% lower WIS, the combination of location and scale gives 0.874 and $-25.1\%$, and the online scale update at $\gamma = 0.05$ changes pre-peak coverage to 0.578 (WIS $-4.5\%$).
+
+Coverage is invariant under monotone transformations of the target, and on the log scale the log-location shift translates every quantile by the same amount $b$. The log width of the 90\% interval therefore stays at 1.5662. The 70\% larger count-scale width in Table~\ref{tab:main}A (444 to 757) is the arithmetic consequence of a higher level, not a separate widening, so crediting the coverage gain to wider intervals is not justified. The log-scale decomposition of the WIS gives the same answer (Table~\ref{tab:decomp}A and Fig.~\ref{fig:decomp}A): the median term falls from 0.035 to 0.022, the width term stays at 0.101 and the penalty below the lower bound rises from 0.001 to 0.029, while the penalty above the upper bound falls from 0.423 to 0.189. The drop in the total log WIS from 0.559 to 0.342 ($-38.9\%$) comes almost entirely from the penalty above the upper bound, whose own reduction is larger than the net reduction because a small penalty below the lower bound appears.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/en/fig2-calibration.png}
+\caption{Coverage and cost of the corrections by phase (subnational panel; sample sizes as in Table~\ref{tab:phases}). (A) Empirical coverage of the 95\% interval of the original forecasts, the fixed-width (additive) shift, the log-location shift and the causal online scale update (ACI-style, $\gamma = 0.05$); the dashed line marks the nominal level. (B) Change in mean WIS relative to the original forecast (\%) in the pre-peak and post-peak phases, with clustered-bootstrap intervals taken from the unified run of Table~\ref{tab:boot} ($B = 10,000$). The location corrections raise coverage and lower WIS before the peak and do the opposite after it; the causal online scale update lowers pre-peak WIS modestly and is close to neutral after the peak at $\gamma = 0.05$.}
+\label{fig:recal}
+\end{figure}
+
+To value width separately, the centre is held at the shifted median and the relative log width is multiplied by $\lambda$ (Sec.~\ref{sec:methods}). With $\lambda = 1$, the log-location shift, the pre-peak coverage is 0.827 and the log WIS 0.342. With $\lambda = 1.4$ the coverage reaches 0.941 and the log WIS falls by a further 2.9\% to 0.332; with $\lambda = 1.6$ the coverage is 0.961 and the log WIS 0.333 (Table~\ref{tab:decomp}B and Fig.~\ref{fig:decomp}B). The improvement in both coverage and WIS comes mainly from the centre; width completes the coverage and adds almost no WIS.
+
+The median additive historical residual is 22.5, whereas the median multiplicative displacement $(e^b - 1)(1 + m)$ is 99.5: under exponential growth, past residuals systematically understate the displacement. This is why the additive shift gains only 9.4 percentage points of coverage and 18.7\% of WIS. Replacing it by the multiplicative displacement while keeping the absolute width fixed gains 13.5 percentage points and 29.3\%, which is 84\% of the WIS gain of the log-location shift ($-74.1$ of $-87.7$), but only 13.5 percentage points of coverage compared with 32.3 for the log-location shift. A plausible reading is that the level rises while the absolute width stays fixed, so the relative width narrows; to let coverage follow the shift, the width has to scale with the level, which the log-location shift does.
+
+Table~\ref{tab:boot} gives the paired differences with cluster-bootstrap intervals for all pre-peak treatments and main phase comparisons. Before the peak, the log-location shift lowers the WIS by 87.7 (95\% interval $-112.6$ to $-65.7$) and raises coverage by 0.323 (0.281 to 0.368). The multiplicative fixed-width shift lowers WIS by 74.1 ($-98.6$ to $-52.0$) and raises coverage by 0.135; the additive one lowers it by 47.3 ($-60.4$ to $-35.7$) and raises coverage by 0.094. Pure log-scale rescaling lowers WIS by 35.8 ($-47.6$ to $-25.8$, $+0.260$ coverage), combining log location and scale yields $-63.6$ ($-83.5$ to $-45.2$, $+0.370$ coverage), and the online scale update at $\gamma = 0.05$ lowers WIS by 11.3 ($-14.7$ to $-8.3$). The gains from location are confined to the phase before the peak. After the peak, the log-location shift raises the WIS by 304.4 (244.8 to 373.7) and lowers the coverage by 0.395. At troughs it raises the WIS by 186.7 (67.6 to 337.7) and lowers the coverage by 0.462. In the stable phase it raises the WIS by 15.8 (12.1 to 20.6) and lowers the coverage by 0.023 ($-0.030$ to $-0.017$). The online scale update at $\gamma = 0.05$ is close to neutral after the peak ($\Delta$WIS $-0.9$, interval $-2.5$ to $+0.6$). The cost of the location corrections is therefore concentrated after the peak, at troughs and in the stable phase; Sec.~\ref{sec:lag} examines the post-peak cost.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/en/fig3-decomposition.png}
+\caption{Orthogonal decomposition of the pre-peak log WIS. (A) Components of the log-scale WIS at pre-peak turning points ($n = 1,399$) for the original forecasts and the log-location-shifted forecasts. The width term is the same in both (0.101), and the reduction comes from the penalty above the upper bound. (B) Coverage and log WIS when the relative log width around the shifted centre is multiplied by $\lambda$ ($\lambda = 1$ is the log-location shift), for pre-peak ($n = 1,399$) and post-peak ($n = 1,578$) forecasts. Before the peak the curve is almost flat between $\lambda = 1$ and $\lambda = 1.4$ while coverage rises to 0.941.}
+\label{fig:decomp}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Orthogonal decomposition of the pre-peak WIS on the log scale (panel A) and the effect of widening around the shifted centre (panel B).}
+\label{tab:decomp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{lrr}
+\toprule
+\multicolumn{3}{l}{\emph{A. Log-scale WIS components}} \\
+Component & Original & Log-location \\
+\midrule
+Median term & 0.035 & 0.022 \\
+Width & 0.101 & 0.101 \\
+Below lower bound & 0.001 & 0.029 \\
+Above upper bound & 0.423 & 0.189 \\
+\midrule
+Total log WIS & 0.559 & 0.342 \\
+\bottomrule
+\end{tabular}
+\hfill
+\begin{tabular}[t]{lrr}
+\toprule
+\multicolumn{3}{l}{\emph{B. Fixed centre, log-width multiplier $\lambda$}} \\
+$\lambda$ & 95\% cov. & Log WIS \\
+\midrule
+1.0 (log-location shift) & 0.827 & 0.342 \\
+1.4 & 0.941 & 0.332 \\
+1.6 & 0.961 & 0.333 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Pre-peak turning points, subnational panel, $n = 1,399$. Log WIS is WIS computed on $\log(1+\mathrm{count})$; the four components in panel A sum to it up to rounding. Log-location shift leaves the width term unchanged (relative log width). In panel B the centre stays at the log-location-shifted median and the log half-widths are multiplied by $\lambda$. The additional reduction of log WIS from $\lambda = 1$ to $\lambda = 1.4$ is 2.9\%.
+\end{minipage}
+\end{table}
+
+\subsection{The coverage--WIS frontier}\label{sec:frontier}
+
+Starting from the log-location shift, multiplying the relative log width around the shifted median by $\lambda$ over a 25-point grid (Sec.~\ref{sec:methods}) traces a frontier between coverage and count-scale WIS (Fig.~\ref{fig:frontier} and Table~\ref{tab:frontier}). Before the peak the frontier is flat. At $\lambda = 1$, coverage is 0.827 and WIS 165.4; at $\lambda = 1.45$ coverage reaches 0.950 (to three decimals; 1,329 of 1,399 outcomes) and WIS is 162.8. Reaching nominal coverage after the centre has been moved thus costs essentially nothing in WIS, and the WIS at nominal coverage is far below that of the original forecasts (253.1) and slightly below the WIS at $\lambda = 1$. By contrast, the fixed-width shift (0.598, 205.9) and the causal online scale update (0.578, 241.8) lie above and to the left of the frontier.
+
+In the stable phase the picture needs two baselines. The unshifted original has coverage 0.936 and WIS 34.5. The log-location shift ($\lambda = 1$) gives 0.913 and 50.4, and $\lambda = 1.15$ gives 0.942 and 49.9. The increase of the stable-phase WIS from 34.5 to about 50 is thus caused by the location shift itself (Table~\ref{tab:boot}: $+15.8$), not by the widening, which lowers the WIS slightly between $\lambda = 1$ and $\lambda = 1.15$. Only large factors become costly: at $\lambda = 4.0$ the WIS is 125.0 at coverage 0.9998. Whether nominal coverage is expensive thus depends on whether the forecast is at a turning point and on whether the centre has already been moved. It is cheap before the peak once the centre is right, and the price of moving the centre in a phase that does not need it is paid in the stable phase and after the peak.
+
+\begin{table}[tbp]
+\centering
+\caption{Paired differences from the original forecast (corrected minus original) in mean WIS and in 95\% coverage, by phase and correction, with cluster-bootstrap intervals.}
+\label{tab:boot}
+\small
+\begin{tabular}{llrlrl}
+\toprule
+Phase & Correction & $\Delta$WIS & 95\% CI & $\Delta$coverage & 95\% CI \\
+\midrule
+Pre-peak & Fixed-width, additive & $-47.3$ & $[-60.4, -35.7]$ & $+0.094$ & $[+0.076, +0.113]$ \\
+ & Fixed-width, multiplicative & $-74.1$ & $[-98.6, -52.0]$ & $+0.135$ & $[+0.097, +0.175]$ \\
+ & Log-location & $-87.7$ & $[-112.6, -65.7]$ & $+0.323$ & $[+0.281, +0.368]$ \\
+ & Log-scale rescaling & $-35.8$ & $[-47.6, -25.8]$ & $+0.260$ & $[+0.209, +0.313]$ \\
+ & Log-location + scale & $-63.6$ & $[-83.5, -45.2]$ & $+0.370$ & $[+0.319, +0.424]$ \\
+ & Online scale (ACI-style) & $-11.3$ & $[-14.7, -8.3]$ & $+0.074$ & $[+0.057, +0.091]$ \\
+\midrule
+Post-peak & Fixed-width, additive & $+60.8$ & $[+45.5, +78.9]$ & $-0.209$ & $[-0.242, -0.176]$ \\
+ & Fixed-width, multiplicative & $+394.4$ & $[+316.9, +484.6]$ & $-0.658$ & $[-0.702, -0.614]$ \\
+ & Log-location & $+304.4$ & $[+244.8, +373.7]$ & $-0.395$ & $[-0.439, -0.354]$ \\
+ & Online scale (ACI-style) & $-0.9$ & $[-2.5, +0.6]$ & $+0.054$ & $[+0.038, +0.071]$ \\
+\midrule
+Stable & Log-location & $+15.8$ & $[+12.1, +20.6]$ & $-0.023$ & $[-0.030, -0.017]$ \\
+ & Online scale (ACI-style) & $+0.6$ & $[+0.4, +0.9]$ & $+0.008$ & $[+0.006, +0.011]$ \\
+\midrule
+Trough & Log-location & $+186.7$ & $[+67.6, +337.7]$ & $-0.462$ & $[-0.573, -0.326]$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Samples are those of Table~\ref{tab:phases} (subnational panel, ensemble). Intervals are 95\% cluster-bootstrap intervals (resampling $\text{season} \times \text{jurisdiction}$ clusters, $B = 10,000$ resamples under one fixed seed). Negative $\Delta$WIS is an improvement; $\Delta$coverage is in absolute coverage ($0.01 = 1$ percentage point). Online scale uses the causal per-horizon update ($\gamma = 0.05$).
+\end{minipage}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{../figures/en/fig4-frontier.png}
+\caption{Coverage--WIS frontier (subnational panel). Curves: log-location shift with relative log-width multiplier $\lambda$ (25 values from 0.4 to 4.0) for pre-peak turning points ($n = 1,399$) and the stable phase ($n = 13,188$); open circles mark $\lambda = 1$ (the log-location shift), stars mark the scanned $\lambda$ closest to target coverage 0.95 (pre-peak, $\lambda = 1.45$, 0.950) or the original stable-phase coverage (stable, $\lambda = 1.15$, 0.942). Points: original forecasts (pre-peak and stable), fixed-width additive shift and causal online scale update (ACI-style, $\gamma = 0.05$). Before the peak the curve stays at about the same WIS between coverage 0.83 and 0.95; in the stable phase it lies above the unshifted original.}
+\label{fig:frontier}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{Points on the coverage--WIS frontier of the log-location shift with relative log-width multiplier $\lambda$, against the unshifted original and the alternative corrections.}
+\label{tab:frontier}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Phase & Forecast & $\lambda$ & 95\% coverage & Mean WIS \\
+\midrule
+Pre-peak & Original & --- & 0.504 & 253.1 \\
+ & Fixed-width shift (additive) & --- & 0.598 & 205.9 \\
+ & Online scale (ACI-style, $\gamma = 0.05$) & --- & 0.578 & 241.8 \\
+ & Frontier: log-location shift & 1.00 & 0.827 & 165.4 \\
+ & Frontier: log-location + widening & 1.45 & 0.950 & 162.8 \\
+\midrule
+Stable & Original & --- & 0.936 & 34.5 \\
+ & Frontier: log-location shift & 1.00 & 0.913 & 50.4 \\
+ & Frontier: log-location + widening & 1.15 & 0.942 & 49.9 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Samples are those of Table~\ref{tab:phases} (subnational panel, ensemble). Frontier rows come from the 25-point scan of the relative log-width multiplier $\lambda$ (0.4 to 4.0 in steps of 0.15) around the log-location-shifted median, using the same parameterisation as Table~\ref{tab:decomp}B; $\lambda = 1.00$ is the log-location shift itself, and $\lambda = 1.45$ (pre-peak) and $\lambda = 1.15$ (stable) are the smallest scanned multipliers reaching coverage 0.950 (to three decimals) and the original stable-phase coverage of 0.936, respectively.
+\end{minipage}
+\end{table}
+
+\subsection{The lag ceiling: post-peak reversal, window length, horizon and null controls}\label{sec:lag}
+
+The log-location shift is estimated from outcomes that have already been realised, so it carries the bias of the rising phase into the forecasts that follow it. After the peak ($n = 1,578$) the original forecasts have a mean WIS of 108.9 and coverage 0.915; after the log-location shift the WIS is 413.3 and coverage 0.520. The same multiplicative displacement with a fixed absolute width is worse still, with coverage 0.257 and WIS 503.3. The displacement estimated while the level was rising is added in full to a level that is already falling, and a fixed absolute width neither shrinks with the level nor widens with it as the log-location shift does. After the shift, 47.8\% of the observations lie below the lower bound and overprediction accounts for 73.7\% of the post-peak WIS, against 40.7\% for the original forecasts. On the log scale the same comparison reads 78.3\% against 44.1\%. The direction of the failure has flipped, as it does between phases for the original forecasts (Sec.~\ref{sec:onesided}), and Table~\ref{tab:lag}A shows that a shorter calibration window does not repair it.
+
+Shortening the window to 28 or 14 days raises the pre-peak coverage less than the main window does (0.782 and 0.708 against 0.827) and leaves the post-peak coverage at 0.523 and 0.507. The 14-day window is worse after the peak than the 56-day window (WIS 479.9 against 413.3), which a faster response to recent growth would not predict. After the peak the median of the 14-day bias estimate is 0.602, against 0.591 for the 56-day window, so the centre is almost the same, but its standard deviation is 0.410 against 0.275, 49\% larger. The post-peak damage is convex in the bias estimate: ordered by quintile of the 56-day estimate, the corrected WIS is 96, 269, 480, 494 and 727, and the highest quintile is 7.6 times the lowest. A larger variance combined with a slightly higher median is enough to account for the poorer 14-day result.
+
+Before the peak the realised log error $r$ of the median has a mean of 0.787 (Table~\ref{tab:lag}C). The mean bias estimates for windows of 56, 28 and 14 days are 0.456, 0.485 and 0.463, which underestimate the realised error by 0.30--0.33 whatever the window length: the shortfall does not depend on how recent the data are. The window length changes the dispersion, not the level: the standard deviations of the estimates are 0.302, 0.390 and 0.466 and their root mean squared errors against $r$ are 0.685, 0.730 and 0.830. The correlation of the estimate with the realised error is $-0.221$ for the 14-day window, $-0.072$ for the 28-day window and $-0.026$ for the 56-day window, so the additional variance of the short window does not follow the error it is meant to track. A shorter window therefore buys no information about the coming turning point and only inflates the variance of the estimate.
+
+The failure before the peak is present at every horizon (Table~\ref{tab:lag}B and Fig.~\ref{fig:horizon}). The pre-peak coverage of the original forecasts is below 0.57 at all four horizons, and at least 44\% of the observations lie above the upper bound. The one-sidedness does not depend on the horizon, but the quality of the correction does. The median 56-day estimate $b_{56}$ falls from 0.532 at $h = 0$ to 0.382 at $h = 3$, while the median realised error rises from 0.434 to 0.957, and the corrected coverage falls from 0.897 to 0.750, the lowest of the four horizons. The correction input is thus smallest where the error is largest. This is what an $h$-week lag built into the estimate would produce: the window is cut at the forecast date by target date, so for horizon $h$ only forecasts issued at least $h$ weeks earlier contribute residuals, and the estimate describes the bias of the series $h$ weeks before the target week while the series keeps accelerating. Estimating $b_h$ separately for each horizon removes the mismatch between horizons but not this lag: the post-peak coverage rises from 0.520 to 0.674 and the post-peak WIS falls from 413.3 to 307.5, the harm is reduced and not removed, and the pre-peak coverage is lower (0.659) than with the common window (0.827).
+
+Two structural controls rule out mechanical artefacts in the pre-peak lag pattern. First, the pre-peak window spans $d \in \{-1, 0, +1\}$ weeks around the smoothed peak, which could confound horizon $h$ with distance $d$. Conditioning strictly on exact peak week $d = 0$ isolates pure lead time ($h \ge 1$): raw coverage drops monotonically with horizon from $0.583$ ($h = 1$, $n = 156$; $41.7\%$ above upper, WIS $198.9$) to $0.411$ ($h = 2$, $n = 151$; $58.9\%$ above upper, WIS $328.1$) and $0.389$ ($h = 3$, $n = 157$; $61.1\%$ above upper, WIS $369.0$), while median $b_{56}$ narrows ($0.532 \to 0.465 \to 0.432$) and median realised error $r$ rises ($0.554 \to 0.911 \to 1.108$). Restricting strictly to $d \le 0$ ($n = 1,092$) yields raw coverage $0.431$ ($56.9\%$ above upper, $0.0\%$ below) and log-location WIS improvement from $272.2$ to $170.7$ (coverage $0.798$). Second, to test whether retrospective SciPy peak selection mechanically creates undercoverage even for a well-calibrated model, we simulated 100 null ensembles by adding i.i.d.\ log-normal noise $\varepsilon_{j,t} \sim \mathcal{N}(0, \sigma_{\log}^2)$ around each jurisdiction--season 3-week smoothed trajectory $\mu_{j,t}$ ($y^{\mathrm{sim}}_{j,t} = \max\{0, \exp(\log(1+\mu_{j,t}) + \varepsilon_{j,t}) - 1\}$), with $\sigma_{\log} = 0.606$ implied by the ensemble's median stable-phase 90\% log-interval width, paired with exact conditional 95\% intervals, and applied the identical peak-detection and phase-labelling rule. Across 100 replications, simulated pre-peak coverage averages $0.922 \pm 0.010$ ($7.4\%$ above upper, $0.4\%$ below) against $0.950$ post-peak and $0.956$ stable: retrospective conditioning introduces a selection tilt of roughly $2.8$ percentage points, accounting for less than one-fifteenth of the empirical $44.6$-percentage-point deficit ($0.504$ vs.\ $0.950$).
+
+No variant of the window or of the horizon moves both phases in the desired direction. Over the variants of Table~\ref{tab:lag}A, pre-peak coverage between 0.659 and 0.827 comes with post-peak coverage between 0.507 and 0.674, against 0.915 for the original forecasts. The cost lies in the information structure of the correction, which uses realised outcomes to correct forecasts of a turning point that has not happened, and window length is not the cause. We call this the lag ceiling of location-corrected recalibration.
+
+\begin{table}[tbp]
+\centering
+\caption{Lag ceiling of the location correction: calibration window and horizon-specific estimation (A), horizon breakdown of the pre-peak failure (B), and bias estimates against the realised log error (C).}
+\label{tab:lag}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+\multicolumn{5}{l}{\emph{A. Calibration window and horizon-specific estimation}} \\
+& \multicolumn{2}{c}{Pre-peak} & \multicolumn{2}{c}{Post-peak} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Variant & Coverage & WIS & Coverage & WIS \\
+\midrule
+Original & 0.504 & 253.1 & 0.915 & 108.9 \\
+14-day window & 0.708 & 216.8 & 0.507 & 479.9 \\
+28-day window & 0.782 & 180.9 & 0.523 & 421.5 \\
+56-day window (main) & 0.827 & 165.4 & 0.520 & 413.3 \\
+Horizon-specific $b_h$ (56-day) & 0.659 & 213.8 & 0.674 & 307.5 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multicolumn{8}{l}{\emph{B. Pre-peak failure by horizon ($n = 156, 307, 464, 472$)}} \\
+Horizon & Raw cov. & Above upper & Raw WIS & Corr.\ cov. & Corr.\ WIS & Median $b_{56}$ & Median $r$ \\
+\midrule
+0 weeks & 0.506 & 0.494 & 145.9 & 0.897 & 116.0 & 0.532 & 0.434 \\
+1 week & 0.479 & 0.521 & 223.4 & 0.886 & 123.5 & 0.488 & 0.641 \\
+2 weeks & 0.556 & 0.444 & 248.6 & 0.843 & 168.4 & 0.479 & 0.725 \\
+3 weeks & 0.468 & 0.532 & 312.4 & 0.750 & 206.1 & 0.382 & 0.957 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrr}
+\toprule
+\multicolumn{5}{l}{\emph{C. Bias estimates across windows, pre-peak}} \\
+Window & Mean $b$ & SD of $b$ & RMSE vs.\ $r$ & Corr.\ with $r$ \\
+\midrule
+56 days & 0.456 & 0.302 & 0.685 & $-0.026$ \\
+28 days & 0.485 & 0.390 & 0.730 & $-0.072$ \\
+14 days & 0.463 & 0.466 & 0.830 & $-0.221$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Samples are those of Table~\ref{tab:phases} (subnational panel, ensemble). Panel A applies the log-location shift; coverage targets 0.95, WIS on the count scale, and $b_h$ is the bias estimated separately for each forecast horizon. Panel B: Raw = original forecasts, Corr. = log-location shift with the 56-day window; Above upper = share of observations above the upper 95\% bound; $b_{56}$ = estimated log bias, $r$ = realised log error (medians). Panel C: mean realised log error $r$ is 0.787; SD uses $n-1$ denominator; RMSE and Pearson correlation are against $r$.
+\end{minipage}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../figures/en/fig5-horizon.png}
+\caption{Pre-peak failure by forecast horizon (subnational panel, ensemble; $n = 156$, 307, 464 and 472 at $h = 0$ to 3 weeks). (A) Coverage of the 95\% interval for the original forecasts and for the log-location shift with the 56-day window; the dashed line marks the nominal level. (B) Share of observations above the upper bound for the original forecasts. The deficit is one-sided at every horizon, and the corrected coverage falls from 0.897 at $h = 0$ to 0.750 at $h = 3$.}
+\label{fig:horizon}
+\end{figure}
+
+\subsection{Online scale and quantile adaptation: informative, but priced after the peak}\label{sec:aci}
+
+Table~\ref{tab:aci}A reports the symmetric online scale update on the real timeline: the scale is advanced once per forecast origin, an outcome enters the update only when its target week is at least one week old, and the state is not reset at phase or season boundaries. The update is therefore no longer free after the peak. At $\gamma = 0.05$ the post-peak WIS is 108.0 against 108.9 for the original forecasts; at $\gamma = 0.15$ it is 114.1 and at $\gamma = 0.30$ it is 123.1, 13.0\% above the original. Post-peak coverage rises to 0.969, 0.986 and 0.987, so the interval becomes wider than the phase requires. Before the peak the same sweep lifts coverage from 0.578 to 0.738 and lowers the WIS from 241.8 to 218.7, 13.6\% below the original 253.1. At $\gamma = 0.30$ this is 72.3\% of the coverage gain of the location shift and 39.3\% of its WIS gain; on the log scale the symmetric update is slightly worse than the original (0.580 against 0.559), because the width it adds is paid in relative terms. The price of speed also appears in the stable phase, where the WIS rises from 34.5 to 39.0 (12.9\%) at $\gamma = 0.30$.
+
+Table~\ref{tab:aci}B compares the symmetric update against two asymmetric online variants. Median-anchored per-quantile scaling (\texttt{quant}) moves partway toward a location correction: at $\gamma = 0.15$ it gives pre-peak coverage 0.701 and WIS 211.2 (against 0.678 and 227.2 for symmetric scaling), and at $\gamma = 0.30$ it reaches 0.777 and 205.7, recovering 84.5\% of the coverage gap and 54.1\% of the WIS gap to the log-location shift with a pre-peak log WIS of 0.479, while raising post-peak WIS to 141.6 (29.9\% above the original 108.9). Unanchoring the median through the additive log-space pinball tracker (\texttt{add\_quant}) completes the continuum between scale adaptation and location tracking: at $\gamma = 0.15$ it reaches pre-peak coverage 0.770 and WIS 184.0 (log WIS 0.425) with post-peak WIS 217.2 and stable WIS 45.8, and at $\gamma = 0.30$ it reaches pre-peak coverage 0.856 and WIS 188.7 (log WIS 0.417, covering 108.8\% of the log-shift coverage gap and 73.5\% of its WIS gap) while incurring a post-peak WIS surge to 299.0 ($+174.5\%$, $\Delta = +190.1$; stable WIS 54.9, $\Delta = +20.4$). Thus, freeing an online tracker to shift location closes the pre-peak gap but directly inherits the post-peak lag cost.
+
+Updating one shared symmetric scale from the horizon-0 outcomes only gives lower pre-peak coverage and higher WIS than the per-horizon update at all three step sizes: 0.548 and 247.4 against 0.578 and 241.8 at $\gamma = 0.05$, 0.605 and 239.3 against 0.678 and 227.2 at $\gamma = 0.15$, and 0.649 and 233.3 against 0.738 and 218.7 at $\gamma = 0.30$, while its post-peak WIS rises more modestly (108.3 to 113.5). Because horizon-0 forecasts miss less often than longer-horizon forecasts ($h = 1, 2, 3$), a single shared scale calibrated only on horizon-0 misses adapts more slowly than separate per-horizon states.
+
+Online adaptation therefore establishes three facts. Adaptive symmetric scale limits lag damage rather than removing it: post-peak cost rises with step size from $-0.9$ WIS at $\gamma = 0.05$ to $+14.2$ at $\gamma = 0.30$. It cannot match the location shift, because it changes width and not the centre (count WIS 218.7 vs.\ 165.4, log WIS 0.580 vs.\ 0.342). And asymmetric per-quantile rules interpolate continuously toward a location shift---median-anchored scaling recovers 84.5\% of the coverage gap at $+29.9\%$ post-peak WIS, whereas unanchored log-space quantile tracking recovers 108.8\% of the coverage gap while paying $+174.5\%$ after the peak.
+
+\begin{table}[tbp]
+\centering
+\caption{Causal online adaptation on the real timeline: step-size sweep for symmetric scale adaptation (A) and side-by-side comparison of symmetric, median-anchored per-quantile, and unanchored additive log-space pinball variants (B).}
+\label{tab:aci}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\emph{A. Symmetric online scale adaptation (ACI-style), step-size sweep}} \\
+& \multicolumn{2}{c}{Pre-peak} & \multicolumn{2}{c}{Post-peak} & \multicolumn{2}{c}{Stable} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & Cov. & WIS & Cov. & WIS & Cov. & WIS \\
+\midrule
+Original & 0.504 & 253.1 & 0.915 & 108.9 & 0.936 & 34.5 \\
+$\gamma = 0.05$ & 0.578 & 241.8 & 0.969 & 108.0 & 0.944 & 35.2 \\
+$\gamma = 0.15$ & 0.678 & 227.2 & 0.986 & 114.1 & 0.950 & 37.3 \\
+$\gamma = 0.30$ & 0.738 & 218.7 & 0.987 & 123.1 & 0.954 & 39.0 \\
+Log-location shift & 0.827 & 165.4 & 0.520 & 413.3 & 0.913 & 50.4 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{10}{l}{\emph{B. Symmetric vs.\ asymmetric online variants ($\gamma \in \{0.15, 0.30\}$)}} \\
+& & \multicolumn{4}{c}{Pre-peak} & \multicolumn{2}{c}{Post-peak} & \multicolumn{2}{c}{Stable} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Variant & $\gamma$ & Cov. & WIS & Log WIS & \% cov.\ gap & Cov. & WIS & Cov. & WIS \\
+\midrule
+Symmetric scale & 0.15 & 0.678 & 227.2 & 0.558 & 53.8\% & 0.986 & 114.1 & 0.950 & 37.3 \\
+Symmetric scale & 0.30 & 0.738 & 218.7 & 0.580 & 72.3\% & 0.987 & 123.1 & 0.954 & 39.0 \\
+Per-quantile (\texttt{quant}) & 0.15 & 0.701 & 211.2 & 0.485 & 61.1\% & 0.911 & 131.9 & 0.936 & 37.8 \\
+Per-quantile (\texttt{quant}) & 0.30 & 0.777 & 205.7 & 0.479 & 84.5\% & 0.906 & 141.6 & 0.937 & 38.6 \\
+Additive log (\texttt{add\_quant}) & 0.15 & 0.770 & 184.0 & 0.425 & 82.3\% & 0.911 & 217.2 & 0.943 & 45.8 \\
+Additive log (\texttt{add\_quant}) & 0.30 & 0.856 & 188.7 & 0.417 & 108.8\% & 0.898 & 299.0 & 0.948 & 54.9 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Samples are those of Table~\ref{tab:phases} (subnational panel, ensemble). Panel A: per-horizon symmetric scale updated on the real timeline (outcomes available 7 days after their target week, no state reset at phase or season boundaries, target miscoverage 0.05, scale clipped to $[0.5, 3]$ with $m \le 0$ guard); log-location shift repeated from Table~\ref{tab:main}. Panel B: \% cov.\ gap is $(C_{\text{variant}} - C_{\text{orig}})/(C_{\text{log-loc.}} - C_{\text{orig}})$, and all gap percentages and changes are computed from unrounded means. Per-quantile (\texttt{quant}) keeps the median fixed; at $\gamma = 0.30$ it recovers 84.5\% of the coverage gap and 54.1\% of the WIS gap with $+29.9\%$ post-peak WIS. Unanchored additive log (\texttt{add\_quant}) updates all 23 quantiles (including the median) on the log scale with offsets clipped to $[-1.5, 1.5]$, closing 108.8\% of the coverage gap and 73.5\% of the WIS gap at $+174.5\%$ post-peak WIS.
+\end{minipage}
+\end{table}
+
+\subsection{Growth rate as a causal gating signal: why lag-1 triggers fail to transfer}\label{sec:gate}
+
+Whereas Fig.~\ref{fig:growth} stratifies all phases ($n = 17,674$) by retrospective target-week growth $g_w = \log(1 + y_{t+7h}) - \log(1 + y_{t+7h-7})$, realised coverage declines steeply in the steepest bin (0.958, 0.967, 0.925, 0.936 and 0.726 from falling to steep rise) and remains 0.793 even after excluding pre-peak turning points ($n = 4,617$, with 20.5\% above the upper bound). While $g_w$ relies on the target outcome $y_{t+7h}$ and is unknown when forecasting, the lag-1 growth rate $g_0(t) = \log(1 + y_{t-7}) - \log(1 + y_{t-14})$ is strictly observable at origin $t$. Table~\ref{tab:growth} restricts attention to pre-peak turning points ($n = 1,399$) stratified by this causal signal $g_0(t)$: coverage is 0.500 in the falling group ($g_0(t) < -0.15$, $n = 146$, WIS 314.3, reflecting multi-wave or post-holiday dips prior to rebound peaks as well as $h = 2, 3$ forecasts issued before the final surge began), 0.621 and 0.607 in the moderate groups, 0.500 in $[0.05, 0.15]$, and 0.487 in the steepest group ($> 0.15$, holding 70.3\% of the pre-peak sample, $n = 984$). Crucially, $g_0(t) > 0.15$ also fires in 50.6\% of post-peak forecasts, 46.2\% of trough forecasts, 24.5\% of stable forecasts and 70.5\% of shoulder forecasts, showing high sensitivity to recent momentum but poor separation between pre-peak rise and early post-peak plateau or reversal.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{../figures/en/fig6-growth.png}
+\caption{Coverage of the 95\% interval by the log growth rate of the series in the target week (subnational panel, ensemble, all phases; sample sizes in the bars; cut points $-0.15$, $-0.05$, $0.05$ and $0.15$). Coverage is lowest in the steepest-growth group (0.726) and not strictly monotone across the intermediate groups; even outside pre-peak turning points the steepest group covers only 0.793 ($n = 4,617$).}
+\label{fig:growth}
+\end{figure}
+
+Applying the log-location shift unconditionally across all 17,674 ensemble forecasts raises all-phase mean WIS from 65.2 to 100.1 ($+53.6\%$, $\Delta = +34.9$): pre-peak improvements ($-87.7$) are swamped by post-peak ($+304.4$), trough ($+186.7$), shoulder ($+23.6$) and stable ($+15.8$) losses (Table~\ref{tab:gate}). Switching to the strictly causal lag-1 gate fails to invert this sign at any threshold $\tau \in [0.05, 0.45]$: even at the top of the scanned grid ($\tau = 0.45$), all-phase mean WIS remains 70.8 ($\Delta = +5.6$). Across both arms in Table~\ref{tab:gate}, pooled WIS increases monotonically as $\tau$ decreases: on the log-location arm, $\tau = 0.20$ triggers on 30.6\% of forecasts with 65.3\% pre-peak recall and 16.9\% precision, cutting pre-peak WIS by $-45.8$ at the cost of $+140.9$ post-peak WIS, $+22.4$ shoulder WIS, $+1.4$ stable WIS and $+90.2$ trough WIS (39.6\% trigger rate), yielding all-phase mean WIS 77.4 ($+18.8\%$, paired difference $+12.2$, 95\% cluster-bootstrap CI $[+8.6, +15.9]$). Even at $\tau = 0.30$ all-phase WIS remains elevated at 74.9 ($+9.7$); the multiplicative fixed-width arm performs worse than the log-location arm at every threshold (mean $\Delta$ from $+30.3$ at $\tau = 0.05$ to $+15.3$ at $\tau = 0.30$).
+
+\begin{table}[tbp]
+\centering
+\caption{Pre-peak coverage by strictly causal lag-1 log growth $g_0(t)$ available at forecast origin.}
+\label{tab:growth}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Causal growth $g_0(t)$ at origin & $n$ & 95\% coverage & Above upper & WIS \\
+\midrule
+$< -0.15$ & 146 & 0.500 & 0.500 & 314.3 \\
+$-0.15$ to $-0.05$ & 58 & 0.621 & 0.379 & 213.4 \\
+$-0.05$ to $0.05$ & 107 & 0.607 & 0.393 & 240.5 \\
+$0.05$ to $0.15$ & 104 & 0.500 & 0.500 & 215.9 \\
+$> 0.15$ & 984 & 0.487 & 0.513 & 251.7 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Pre-peak turning points, subnational panel, $n = 1,399$; $g_0(t) = \log(1+y_{t-7}) - \log(1+y_{t-14})$ uses strictly completed weeks preceding forecast origin $t$; cut points $-0.15$, $-0.05$, $0.05$, $0.15$. The $> 0.15$ group holds 70.3\% of pre-peak forecasts, yet $g_0(t) > 0.15$ also fires in 50.6\% of post-peak and 70.5\% of shoulder forecasts.
+\end{minipage}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Strictly causal lag-1 growth gate across thresholds $\tau$: correction is applied only when $g_0(t) > \tau$, pooled over three complete seasons ($n = 17,674$), subnational panel.}
+\label{tab:gate}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+$\tau$ & \shortstack{Trigger\\rate} & Recall & Precision & \shortstack{$\Delta$\\pre-peak} & \shortstack{$\Delta$\\post-peak} & \shortstack{$\Delta$\\shoulder} & \shortstack{$\Delta$\\stable} & \shortstack{All-phase\\WIS} & \shortstack{Mean\\$\Delta$} \\
+\midrule
+\multicolumn{10}{l}{\emph{A. Log-location arm}} \\
+Original & --- & --- & --- & --- & --- & --- & --- & 65.2 & --- \\
+Unconditional & 100.0\% & --- & --- & $-87.7$ & $+304.4$ & $+23.6$ & $+15.8$ & 100.1 & $+34.9$ \\
+0.05 & 41.7\% & 77.8\% & 14.8\% & $-59.0$ & $+215.1$ & $+24.6$ & $+4.0$ & 85.3 & $+20.1$ \\
+0.10 & 37.8\% & 74.8\% & 15.7\% & $-57.7$ & $+198.9$ & $+24.2$ & $+3.2$ & 83.4 & $+18.2$ \\
+0.15 & 34.3\% & 70.3\% & 16.2\% & $-53.5$ & $+172.3$ & $+24.1$ & $+2.3$ & 80.6 & $+15.5$ \\
+0.20 & 30.6\% & 65.3\% & 16.9\% & $-45.8$ & $+140.9$ & $+22.4$ & $+1.4$ & 77.4 & $+12.2$ \\
+0.30 & 24.2\% & 55.5\% & 18.1\% & $-38.2$ & $+113.9$ & $+18.6$ & $+0.8$ & 74.9 & $+9.7$ \\
+\midrule
+\multicolumn{10}{l}{\emph{B. Multiplicative fixed-width arm (same causal gate)}} \\
+0.05 & 41.7\% & 77.8\% & 14.8\% & $-47.9$ & $+281.4$ & $+40.8$ & $+6.5$ & 95.4 & $+30.3$ \\
+0.10 & 37.8\% & 74.8\% & 15.7\% & $-46.9$ & $+261.0$ & $+40.2$ & $+5.5$ & 92.9 & $+27.7$ \\
+0.15 & 34.3\% & 70.3\% & 16.2\% & $-43.2$ & $+226.6$ & $+39.7$ & $+4.3$ & 89.1 & $+24.0$ \\
+0.20 & 30.6\% & 65.3\% & 16.9\% & $-36.5$ & $+185.4$ & $+36.5$ & $+2.9$ & 84.5 & $+19.4$ \\
+0.30 & 24.2\% & 55.5\% & 18.1\% & $-30.4$ & $+149.3$ & $+29.5$ & $+2.0$ & 80.5 & $+15.3$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Pooled over the three complete seasons, subnational panel, all phases ($n = 17,674$; shoulder included). Trigger rate = share of forecasts for which $g_0(t) > \tau$; recall and precision refer to pre-peak turning points. $\Delta$ columns: change in mean WIS relative to original forecasts by phase (negative = improvement); mean $\Delta$ = change in all-phase mean WIS relative to original 65.2, computed from unrounded means ($+14.9\%$ to $+53.6\%$ on the log-location arm). Trough $\Delta$WIS (not shown as a column; $n = 91$) is $+186.7$ unconditional and $+90.2$ at $\tau = 0.20$ on the log-location arm.
+\end{minipage}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Per-season effect of the strictly causal lag-1 growth gate at $\tau = 0.20$ and leave-one-season-out (LOSO) transfer of the threshold.}
+\label{tab:loso}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Season & Original WIS & Gated WIS ($\tau = 0.20$) & $\Delta$ & Trigger rate & Held-out $\Delta$ (LOSO) & Selected $\tau^*$ \\
+\midrule
+2023--24 & 34.9 & 42.5 & $+7.7$ & 30.8\% & $+3.8$ & 0.45 \\
+2024--25 & 100.0 & 105.1 & $+5.1$ & 31.1\% & $-4.1$ & 0.45 \\
+2025--26 & 63.9 & 88.0 & $+24.0$ & 29.9\% & $+16.9$ & 0.45 \\
+\midrule
+Pooled & 65.2 & 77.4 & $+12.2$ & 30.6\% & --- & --- \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Mean WIS over all phases, subnational panel (shoulder included). $\Delta$ = gated minus original mean WIS computed from unrounded means; the pooled 95\% cluster-bootstrap interval is $[+8.6, +15.9]$ ($\text{season} \times \text{jurisdiction}$, $B = 10,000$ resamples). LOSO: the threshold $\tau^* \in \{0.05, \dots, 0.45\}$ minimising training WIS on the other two seasons is applied to the held-out season. The best threshold within \mbox{2025--26} alone is $\tau = 0.40$ ($\Delta = +16.6$), still yielding a net loss.
+\end{minipage}
+\end{table}
+
+\subsubsection{Per-season decomposition and causal ablation rules}
+
+Per-season results at $\tau = 0.20$ (Table~\ref{tab:loso}) show net WIS losses in all three seasons: $+7.7$ in \mbox{2023--24} (34.9 to 42.5), $+5.1$ in \mbox{2024--25} (100.0 to 105.1) and $+24.0$ in \mbox{2025--26} (63.9 to 88.0). Table~\ref{tab:sdecomp} decomposes each season's change by phase. In \mbox{2024--25} the pre-peak gain ($-6.31$) is more than offset by the post-peak penalty ($+10.17$); in \mbox{2025--26} the post-peak penalty reaches $+21.41$ against $-3.37$ pre-peak, giving total $+24.05$. Critically, on forecasts issued 0--7 days immediately after a peak, the causal gate inflates WIS by 113.9 in \mbox{2023--24}, 160.7 in \mbox{2024--25} and 347.4 in \mbox{2025--26}. This post-peak damage occurs despite strong ROC-AUC discrimination between pre-peak and stable weeks (0.725, 0.735 and 0.862 across the three seasons): lag-1 growth separates rising from flat series well, but because $g_0(t)$ reflects the week \emph{before} forecast origin, it stays positive across the crest and misfires during early post-peak descent.
+
+Leave-one-season-out selection picks $\tau^* = 0.45$ (the upper edge of the scanned grid) on every training fold (Table~\ref{tab:loso}), trading trigger volume down to 14.2\%--16.6\%, yet still produces held-out WIS changes of $+3.8$ (\mbox{2023--24}), $-4.1$ (\mbox{2024--25}) and $+16.9$ (\mbox{2025--26}; in-season best $\tau = 0.40$ gives $+16.6$). Furthermore, across all four causal gate architectures defined in Sec.~\ref{sec:gate_method}, LOSO validation produces net WIS losses on average (positive mean $\Delta$) with inconsistent signs across seasons: \texttt{hard\_1wk} yields mean LOSO $\Delta = +5.5$, \texttt{smooth\_2wk} yields $+11.0$ ($+3.9, +1.3, +27.8$), \texttt{non\_decel} yields $+2.4$ ($+3.1, -3.9, +7.9$), and \texttt{soft\_linear} yields $+2.6$ ($+2.3, -8.7, +14.4$). No strictly causal univariate lag-1 gate therefore yields reliable net improvement across seasons; real-time separation of continued rise from imminent reversal---rather than threshold tuning---is the binding constraint.
+
+\begin{table}[tbp]
+\centering
+\caption{Season-by-phase decomposition of the strictly causal lag-1 growth gate at $\tau = 0.20$ (contribution to the change in season mean WIS).}
+\label{tab:sdecomp}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Season & Pre-peak & Post-peak & Shoulder & Trough & Stable & Total & AUC of $g_0$ \\
+\midrule
+2023--24 & $-1.46$ & $+6.51$ & $+0.67$ & $+0.03$ & $+1.90$ & $+7.66$ & 0.725 \\
+2024--25 & $-6.31$ & $+10.17$ & $+1.17$ & $+0.72$ & $-0.66$ & $+5.09$ & 0.735 \\
+2025--26 & $-3.37$ & $+21.41$ & $+3.60$ & $+0.68$ & $+1.72$ & $+24.05$ & 0.862 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Each entry is the phase-specific change in mean WIS multiplied by the phase's share of the season's forecasts, so that the five phase columns to the right of the season label add to the season total up to rounding (positive = gated WIS higher than original). Totals correspond to the per-season changes of Table~\ref{tab:loso}. AUC of $g_0$: separation of pre-peak turning points from the stable phase by strictly causal lag-1 growth $g_0(t)$. Subnational panel.
+\end{minipage}
+\end{table}
+
+\subsection{Sensitivity: models, seasons, real-time vintages and scale-free metrics}\label{sec:sens}
+
+Results across individual models point in the same direction (Table~\ref{tab:sens}A and Fig.~\ref{fig:models}). Among the 71 qualifying models with at least 200 pre-peak forecasts, the fixed-width shift improves the WIS of 68 and the coverage of 67; the log-location shift improves the WIS of 52 and the coverage of 67. The median WIS changes are $-14.6\%$ and $-14.2\%$. The fixed-width shift is therefore the more reliable correction for WIS, and the log-location shift moves coverage further for the ensemble; the cross-model evidence does not support claiming that it is more reliable for coverage across models.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.76\linewidth]{../figures/en/fig7-models.png}
+\caption{Change in pre-peak coverage (percentage points) and in WIS (\%) after the two location corrections for all 71 qualifying models (subnational panel; one point per model and correction; marker area scales with each model's pre-peak forecast count, clipped for legibility). The fixed-width shift improves WIS in 68 of 71 models and coverage in 67; the log-location shift improves WIS in 52 and coverage in 67. The log-location points scatter more widely in WIS than the fixed-width points, including outliers \texttt{NAU-epymorph} ($+103.5\%$) and \texttt{JHUAPL-DMD} ($+76.8\%$).}
+\label{fig:models}
+\end{figure}
+
+The three complete seasons agree in direction and differ in size (Table~\ref{tab:sens}B). The pre-peak coverage of the original ensemble forecasts is 0.695, 0.245 and 0.511 in \mbox{2023--24}, \mbox{2024--25} and \mbox{2025--26}, and the log-location shift raises it to 0.878, 0.820 and 0.782. The original pre-peak WIS in \mbox{2024--25} (418.6) is about four times that of \mbox{2023--24} (105.1), and the log-location shift lowers it most in absolute terms, to 215.8. The post-peak harm increases from season to season, with the original WIS at 66.6, 115.8 and 145.5 and the log-location WIS at 196.6, 510.0 and 541.4, so it is not specific to one season. The 30 pre-peak ensemble forecasts of the partial \mbox{2026--27} season (coverage 1.000, WIS 22.9) are too few to be informative and are excluded from all summary tables.
+
+The US national series is analysed separately because its scale is of a different order (Table~\ref{tab:sens}C). For its 24 pre-peak turning points coverage rises from 0.417 to 0.917 and mean WIS falls from 11,039 to 6,345 after the log-location shift, while on post-peak forecasts ($n = 30$) WIS rises from 4,773 to 16,943. Under an alternative event definition, with a 25\% topographic prominence threshold and a minimum separation of 6 weeks on the subnational panel, pre-peak coverage rises from 0.498 to 0.826 and pre-peak WIS falls from 252.8 to 164.3, while stable-phase WIS rises from 35.6 to 51.3. The direction and size of all effects are unchanged.
+
+\begin{table}[tbp]
+\centering
+\caption{Sensitivity of the location-correction results: across 71 qualifying models (A), across seasons (B), for the US national series, and under an alternative event definition (C).}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrr}
+\toprule
+\multicolumn{4}{l}{\emph{A. Across 71 qualifying models, pre-peak turning points}} \\
+Correction & WIS improved & Coverage improved & Median $\Delta$WIS (\%) \\
+\midrule
+Fixed-width shift & 68 of 71 & 67 of 71 & $-14.6$ \\
+Log-location shift & 52 of 71 & 67 of 71 & $-14.2$ \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrlrrr}
+\toprule
+\multicolumn{9}{l}{\emph{B. Per season, ensemble forecasts (subnational)}} \\
+& \multicolumn{5}{c}{Pre-peak} & \multicolumn{3}{c}{Post-peak} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-9}
+Season & $n$ & WIS orig. & WIS fixed & WIS log-loc. & Cov.\ orig.\ $\to$ log-loc. & $n$ & WIS orig. & WIS log-loc. \\
+\midrule
+2023--24 & 502 & 105.1 & 89.2 & 72.8 & $0.695 \to 0.878$ & 540 & 66.6 & 196.6 \\
+2024--25 & 384 & 418.6 & 313.3 & 215.8 & $0.245 \to 0.820$ & 508 & 115.8 & 510.0 \\
+2025--26 & 513 & 274.2 & 239.7 & 218.3 & $0.511 \to 0.782$ & 530 & 145.5 & 541.4 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.93\linewidth}}
+\toprule
+\emph{C. US national series and alternative event definition} \\
+\midrule
+US national: pre-peak ($n = 24$) cov.\ $0.417 \to 0.917$, WIS $11,039 \to 6,345$; post-peak ($n = 30$) WIS~$4,773 \to 16,943$. \\
+25\% prominence, 6-week spacing (subnational): pre-peak cov.\ $0.498 \to 0.826$, WIS $252.8 \to 164.3$; stable WIS $35.6 \to 51.3$. \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Panel A: 71 qualifying models (including hub ensembles and the baseline) with at least 200 subnational pre-peak predictions; improvement is counted per model against that model's own original forecasts. Panels B and C compare original forecasts against the log-location shift for the hub ensemble. The US national series is excluded from the subnational panel. The alternative event definition uses a 25\% prominence threshold and a 6-week minimum separation on the subnational panel (main: 20\%, 4 weeks). Forecasts from the incomplete \mbox{2026--27} season (including its 30 pre-peak ensemble rows) are excluded from all tables.
+\end{minipage}
+\end{table}
+
+Table~\ref{tab:robust} shows that the main conclusions persist under two further stress tests: real-time data revisions/reporting delays and scale-free population or log scoring. Across 55 historical truth snapshots covering \mbox{2024--26} ($n = 11,440$; Table~\ref{tab:robust}A), evaluating 56-day residuals and lag-1 growth signals using the archived vintage available on or before \texttt{reference\_date - 3d} (while scoring against final revised outcomes) slightly attenuates pre-peak log-location coverage ($0.750$ vs.\ $0.798$ on final data) and shifts pre-peak WIS ($221.6$ vs.\ $217.3$), while keeping post-peak reversal ($485.3$ vs.\ $526.0$) and leaving the causal gate at $\tau = 0.20$ with a net loss ($+12.8$ vs.\ $+14.7$ on final truth); imposing a 14-day reporting delay across all three seasons ($n = 17,674$, 42-day window $[t-56\text{d}, t-14\text{d}]$) similarly reduces pre-peak coverage from $0.827$ to $0.773$ (WIS $175.1$ vs.\ $165.4$) and nearly doubles the causal gate loss from $+12.2$ to $+23.7$. Normalising count WIS by jurisdiction population (per 100,000 residents) or scoring directly on log WIS preserves all qualitative conclusions (Table~\ref{tab:robust}B): log-location shifting still lowers pre-peak WIS ($4.40 \to 2.99$ per 100k; $0.559 \to 0.342$ log WIS) and reverses sharply after the peak ($1.80 \to 7.18$ per 100k; $0.226 \to 0.554$ log WIS), while the original ensemble dominates every unconditional and online variant on all-phase log WIS ($0.324$), even though count-space additive shifting ($0.429$) and symmetric scale widening ($0.402$) incur larger relative penalties than log-location shifting ($0.362$) on low-incidence weeks. Under leave-one-season-out validation of the causal gate, held-out season changes remain adverse or inconsistent on both scale-free metrics, at $+0.059$, $+0.004$ and $+0.366$ per 100,000 residents and $+0.009$, $-0.009$ and $+0.013$ on log WIS across \mbox{2023--24}, \mbox{2024--25} and \mbox{2025--26}.
+
+\begin{table}[tbp]
+\centering
+\caption{Robustness to real-time surveillance vintages, reporting delays (A), and scale-free scoring metrics (B), subnational panel, hub ensemble.}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\emph{A. Real-time truth vintages (2024--26, $n=11,440$) and 14-day reporting delay (2023--26, $n=17,674$)}} \\
+& \multicolumn{2}{c}{Pre-peak (log-loc.)} & \multicolumn{1}{c}{Post-peak} & \multicolumn{1}{c}{All-phase} & \multicolumn{2}{c}{Causal gate ($\tau=0.20$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){6-7}
+Truth / visibility regime & Cov. & WIS & \shortstack{WIS\\(log-loc.)} & \shortstack{orig.\ /\\log-loc.} & WIS ($\Delta$) & Trigger \\
+\midrule
+Final truth, 2024--26 (lag-7) & 0.798 & 217.3 & 526.0 & 81.6 / 127.7 & 96.4 ($+14.7$) & 30.5\% \\
+Real-time vintages, 2024--26 (55 snap.) & 0.750 & 221.6 & 485.3 & 81.6 / 122.5 & 94.4 ($+12.8$) & 26.6\% \\
+\midrule
+Final truth, 2023--26 (lag-7) & 0.827 & 165.4 & 413.3 & 65.2 / 100.1 & 77.4 ($+12.2$) & 30.6\% \\
+14-day reporting delay, 2023--26 (lag-14) & 0.773 & 175.1 & 418.3 & 65.2 / 104.0 & 88.8 ($+23.7$) & 32.3\% \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\emph{B. Scale-free scoring: WIS per 100,000 population and log WIS across correction arms (2023--26)}} \\
+& \multicolumn{2}{c}{Pre-peak ($n=1,399$)} & \multicolumn{2}{c}{Post-peak ($n=1,578$)} & \multicolumn{2}{c}{All phases ($n=17,674$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Treatment & Per-100k & Log WIS & Per-100k & Log WIS & Per-100k & Log WIS \\
+\midrule
+Original & 4.40 & 0.559 & 1.80 & 0.226 & 1.09 & 0.324 \\
+Fixed-width, additive & 3.67 & 0.454 & 2.61 & 0.297 & 1.26 & 0.429 \\
+Log-location shift & 2.99 & 0.342 & 7.18 & 0.554 & 1.75 & 0.362 \\
+Online scale (symmetric, $\gamma = 0.30$) & 3.84 & 0.580 & 2.04 & 0.286 & 1.11 & 0.402 \\
+Online per-quantile (\texttt{quant}, $\gamma = 0.30$) & 3.65 & 0.479 & 2.29 & 0.266 & 1.11 & 0.334 \\
+Unanchored \texttt{add\_quant} ($\gamma = 0.30$) & 3.33 & 0.417 & 4.69 & 0.410 & 1.53 & 0.371 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+Panel A: 55 archived FluSight truth snapshots covering 2024-11-23 to 2026-05-30 (selected on or before \texttt{reference\_date - 3d}, scored against final outcomes) test real-time visibility for \mbox{2024--26}; lag-14 shifts residual and lag-1 growth availability from $t - 7\text{d}$ to $t - 14\text{d}$ while retaining the $t - 56\text{d}$ window start (42-day residual span) over \mbox{2023--26}; $\Delta$ is computed from unrounded means. Panel B: CDC jurisdiction-population-normalised WIS (per 100k residents) and $\log(1+\mathrm{count})$ WIS across all 52 subnational jurisdictions. Under causal gate LOSO validation, per-100k WIS changes are $+0.059$ (\mbox{2023--24}), $+0.004$ (\mbox{2024--25}) and $+0.366$ (\mbox{2025--26}), and log-WIS changes are $+0.009$, $-0.009$ and $+0.013$.
+\end{minipage}
+\end{table}
+
+\FloatBarrier
+\clearpage
+\section{Discussion}\label{sec:discussion}
+\thispagestyle{firstmarkpage}
+
+The pre-peak coverage deficit of the hub ensemble decomposes into three parts that behave differently. The location error is one-sided: 49.6\% of the observations lie above the upper bound and none below it. Moving the centre on the log scale leaves the relative width unchanged and carries nearly all of the WIS gain; once the centre is in place, width completes the coverage at almost no cost. The lag limits the repair, because a correction estimated from realised outcomes is carried into the phase after the peak, where it costs more than it gained before it. The three parts are not independent, and describing them under the single heading of calibration leads to the conclusion that the intervals need only be wider. Separated, they show that widening can supply coverage but that the order matters: location first, then width.
+
+\subsection{Implications for conformal prediction and recalibration}
+
+Conformal constructions that add one symmetric margin to both ends of an interval, or that rescale both bounds around the median, treat the centre as approximately unbiased and repair the width~\cite{lei2018,gibbs2021}. The pre-peak evidence is that this premise fails for the hub ensemble: the interval is broken on one side only, so half of every symmetric increase in width is spent on a side where no observation falls. The sweep of Sec.~\ref{sec:aci} quantifies the consequence for symmetric scale adaptation, which reaches 0.738 pre-peak coverage at $\gamma = 0.30$, 72.3\% of the coverage gain of the location shift and 39.3\% of its WIS gain, while raising post-peak WIS by 13.0\%. We restrict this statement to symmetric constructions. Conformalised quantile regression with separate tails and conformal PID control with asymmetric scores already permit one-sided corrections~\cite{romano2019,angelopoulos2023}. We do not re-implement either. Testing both asymmetric online alternatives directly confirms the structural trade-off: median-anchored per-quantile scaling recovers 84.5\% of the coverage gap and 54.1\% of the WIS gap while raising post-peak WIS by 29.9\%, whereas an unanchored additive log-space tracker (\texttt{add\_quant}) closes 108.8\% of the coverage gap while paying $+174.5\%$ post-peak WIS. Asymmetrically adjusting tails without an explicit predictive turning-point signal therefore interpolates partway toward---or directly inherits---the post-peak lag cost.
+
+The guarantee of adaptive conformal inference is a long-run average coverage~\cite{gibbs2021}, and exact distribution-free conditional coverage is out of reach in general~\cite{barber2021}. A long-run guarantee is thus compatible with a coverage of 0.504 before the peak and 0.936 in the stable phase, and this paper does not show a violation of any guarantee. It shows what the marginal quantity leaves open. Conditional guarantees are available for classes of covariate shift that are specified in advance~\cite{gibbs2025}, and groups defined by strictly causal lag-1 growth at forecast origin (Table~\ref{tab:growth}) are known when the forecast is issued, in contrast to retrospective phase labels. Whether conditioning on this class improves conditional calibration without lag harm is not supported by our gating tests. The lag ceiling points the same way: a correction built from realised residuals reaches the turning point late, and the published analogue of a forward-looking component is the scorecaster of conformal PID control~\cite{angelopoulos2023}. Recalibration through the probability integral transform of other seasons~\cite{rumack2022} uses information that the recent-residual corrections studied here do not use, and we cannot say how the two compare.
+
+The relevant practice is to inspect the direction of the failure before tuning the width. The two shares, the observations above the upper bound and below the lower bound, are available for any interval forecast. A one-sided imbalance points to a location error, and a two-sided imbalance to a scale error. On the log scale the WIS is an error on relative terms~\cite{bosse2023}, which explains why a location shift leaves the width term unchanged and why a shift before the peak is rewarded: the apparent widening on the count scale (444 to 757) is the arithmetic consequence of a higher level.
+
+\subsection{Implications for hub practice}
+
+Coverage should be reported by epidemic phase and by direction as well as pooled over the season. The season-pooled number averages a pre-peak coverage of 0.504 with a stable-phase coverage of 0.936. Phase labels use the whole series and cannot be used in real time, so a real-time report can stratify by causal lag-1 growth at origin (Table~\ref{tab:growth}) alongside retrospective phase summaries at season end.
+
+A location correction needs an effective gate to be safe as a default. Applied unconditionally it raises the all-phase mean WIS from 65.2 to 100.1. The fixed-width additive shift is the lower-risk option: it lowers the WIS of 68 of 71 models, and its post-peak cost ($+60.8$) is far smaller than that of the log-location shift ($+304.4$), although its pre-peak gain is also smaller. Crucially, Sec.~\ref{sec:gate} resolves whether a simple univariate lag-1 growth gate can make log-location shifting safe: it cannot. Because lag-1 growth $g_0(t)$ only observes completed weeks prior to forecast origin, it triggers across the epidemic crest and inflates WIS in every season at pooled $\tau = 0.20$ ($+12.2$ overall; $+7.7, +5.1, +24.0$ by season) as well as across four causal gate variants under LOSO validation. Real-time data delays exacerbate this penalty further ($+23.7$ under lag-14; Table~\ref{tab:robust}A).
+
+Four directions follow from these results. The first is to move beyond univariate backward-looking admission growth toward earlier-leading multivariate indicators---such as emergency-department syndromic visits, outpatient influenza-like illness or wastewater viral concentration---that peak earlier than hospital admissions and separate continued expansion from imminent reversal before post-peak misfires accrue. The second is asymmetric upper-tail recalibration (CQR or conformal PID with a forward-looking scorecaster), mindful of the $+29.9\%$ to $+174.5\%$ post-peak WIS costs observed under online per-quantile adaptation when lag signals persist. The third is prospective evaluation of any candidate gate with pre-registered parameters on real-time submissions such as the \mbox{2026--27} season. The fourth is extension to other forecast hubs, to test whether one-sided pre-peak underprediction is a general property of surveillance targets.
+
+\subsection{Limitations}\label{sec:limits}
+
+\noindent\textbf{Truth data.} Real-time surveillance releases are frequently revised, altering both residual calibration and growth triggers~\cite{rosenfeld2021,croushore2001,croushore2011,tang2025}. While our main pipeline uses final revised hospital-admission values with a 7-day visibility lag, Sec.~\ref{sec:sens} explicitly tests 55 historical truth snapshots covering \mbox{2024--26} and a 14-day reporting delay over \mbox{2023--26}. Real-time data revisions slightly reduce pre-peak coverage recovery ($0.750$ vs.\ $0.798$) and leave the causal lag-1 gate unprofitable ($+12.8$ vs.\ $+14.7$), while a 14-day lag nearly doubles the causal gate loss ($+23.7$). Earlier surveillance series for \mbox{2023--24} lacked archived hub truth snapshots, so vintage coverage is limited to two of the three complete seasons.
+
+\noindent\textbf{Event labels.} Peaks and troughs are located retrospectively on the complete series and are not visible when a forecast is issued, so the phase labels contain information about the future~\cite{truong2020}. We use them strictly for retrospective conditional evaluation and never inside real-time triggers; our 100-simulation calibrated null check confirms that retrospective peak selection explains about $2.8$ percentage points of undercoverage.
+
+\noindent\textbf{Three seasons.} The panel has three complete seasons, the partial \mbox{2026--27} season is excluded, and the 52 jurisdictions of one season are strongly synchronised, so the seasons are not independent replicates of one another. The cluster bootstrap by season and jurisdiction answers whether a paired effect differs from zero within these seasons; it does not capture between-season transfer variability~\cite{cameron2008,cameron2015}. We did not use wild-bootstrap variants for few clusters~\cite{mackinnon2017,canay2021}.
+
+\noindent\textbf{Causal gating.} Our causal gate uses lag-1 log admission growth $g_0(t)$, chosen specifically to eliminate same-week look-ahead, and tests four univariate rule variations across $\tau \in [0.05, 0.45]$ under LOSO transfer. While all four fail to yield reliable cross-season gains, multivariate leading indicators outside FluSight admissions were not evaluated here.
+
+\noindent\textbf{Online adaptation.} The symmetric scale update is a single-level, per-horizon relative of ACI on the real timeline (outcomes available one week after their target week, no state reset across phase or season boundaries, scale clipped to $[0.5, 3]$ with a non-positive median guard). CQR and the full PID controller with a scorecaster~\cite{romano2019,angelopoulos2023} are outside this study; our median-anchored per-quantile and unanchored \texttt{add\_quant} variants test specific pinball-update configurations, and results are scoped to those configurations.
+
+\noindent\textbf{Measures and samples.} The log-location shift widens the interval on the count scale and is a pure location intervention on the log scale; log width, WIS decomposition and the fixed-centre profile separate the two. Population-normalised (per 100,000) and log-WIS robustness checks confirm that jurisdiction-size heterogeneity does not alter the qualitative conclusions. The 71 qualifying models differ in submission coverage across dates and jurisdictions, so cross-model results are descriptive without partial pooling, and findings concern US influenza hospital admissions over three seasons.
+
+\section{Conclusion}
+
+Before the peak, the 95\% intervals of the FluSight ensemble miss on one side only: coverage is 0.504, with 49.6\% of observations above the upper bound and none below, a pattern that persists at fixed peak distance ($d = 0$) and far exceeds the $2.8$-point tilt of retrospective peak selection. On the log scale, a location shift leaves relative width unchanged, raises coverage to 0.827 and lowers WIS by 34.6\%; width then completes coverage at no further WIS cost once the centre is right. Yet the same correction raises post-peak WIS from 108.9 to 413.3, and neither shorter windows nor horizon-specific estimates remove this lag ceiling. Symmetric online scale adaptation recovers 72.3\% of the coverage gap at $\gamma = 0.30$ while raising post-peak WIS by 13.0\%; median-anchored per-quantile scaling recovers 84.5\% of coverage and 54.1\% of WIS gaps at $+29.9\%$ post-peak WIS; and an unanchored log-space quantile tracker (\texttt{add\_quant}) recovers 108.8\% of the coverage gap while paying $+174.5\%$ after the peak. Finally, a strictly causal lag-1 growth gate increases pooled WIS by 12.2 at $\tau = 0.20$ and fails to transfer reliably across held-out seasons or across four univariate gate ablations, a conclusion unchanged across 55 real-time surveillance vintages, 14-day reporting delays and scale-free metrics. For forecast evaluation, practice requires checking failure direction before widening intervals, reporting directional coverage by phase and causal growth, and validating any adaptive trigger prospectively on held-out seasons.
+
+\section*{Data and code availability}
+
+The forecasts are public submissions to the CDC FluSight Forecast Hub (4,810 files from 144 models), and truth data are the hub's hospital-admission time series for 53 jurisdictions (\url{https://github.com/cdcepi/FluSight-forecast-hub}), pinned to commit \texttt{2eb3924} (\nolinkurl{2eb3924b079a4e4ea2a8efa920c26cce5933a634}); archived truth snapshots for \mbox{2024--26} are drawn from the same repository's commit history. All analysis scripts, configuration files, manuscript figure generators and summary JSON/CSV outputs are archived in the companion repository (\url{https://github.com/wangchi2068/flusight-turning-points}). The pipeline executes under Python 3.11 (\texttt{numpy}, \texttt{pandas}, \texttt{scipy}, \texttt{matplotlib}) via \texttt{code/run\_all.sh} with portable path resolution (\texttt{code/paths.py}), encompassing quantile scoring and phase labelling, causal-window recalibration, window/horizon sensitivity, strictly causal lag-1 gating and LOSO ablations (\texttt{code/gate.py}), cluster-bootstrap inference (\texttt{code/table4.py}), causal online adaptation (\texttt{code/causal\_aci.py}, \texttt{code/causal\_aci\_tables.py}), real-time vintage/delay checks (\texttt{code/vintage\_\-sensitivity.py}), $(h, d)$/null/scale-free robustness checks (\texttt{code/robustness\_\-extra.py}), in-text diagnostic checks (\texttt{code/prose\_\-diagnostics.py}), and figure generation (\texttt{code/figs\_manuscript.py}, plus \texttt{code/diag\_fig.py} for the supplementary repository diagnostic figure).
+
+\section*{Declarations}
+
+\noindent\textbf{Author contributions.} Apevon Science conceived the study, curated the FluSight hub archives, developed the analysis pipeline, verified the statistical and real-time vintage sensitivity experiments, and drafted and revised the manuscript.
+
+\noindent\textbf{Funding.} No external funding was received for this work.
+
+\noindent\textbf{Competing interests.} The authors declare no competing interests.
+
+\noindent\textbf{Ethics statement.} This study analyses aggregate, publicly released, de-identified jurisdictional influenza hospital-admission surveillance counts and public forecast hub submissions; no individual patient records were accessed, and institutional ethical review was not required.
+
+\FloatBarrier
+\markboth{References}{}
+\clearpage
+\begin{thebibliography}{99}
+\raggedright\sloppy
+
+\bibitem{reich2019}
+Nicholas G. Reich, Logan C. Brooks, Spencer J. Fox, Sasikiran Kandula, Craig J. McGowan, Evan Moore, Dave Osthus, Evan L. Ray, Abhinav Tushar, Teresa K. Yamana, et al.
+A collaborative multiyear, multimodel assessment of seasonal influenza forecasting in the United States.
+\emph{Proceedings of the National Academy of Sciences}, 116(8):3146--3154, 2019.
+\href{https://doi.org/10.1073/pnas.1812594116}{\nolinkurl{doi:10.1073/pnas.1812594116}}.
+
+\bibitem{cramer2022}
+Estee Y. Cramer, Evan L. Ray, Velma K. Lopez, Johannes Bracher, Andrea Brennen, Alvaro J. Castro Rivadeneira, Aaron Gerding, Tilmann Gneiting, Katie H. House, Yuxin Huang, et al.
+Evaluation of individual and ensemble probabilistic forecasts of COVID-19 mortality in the United States.
+\emph{Proceedings of the National Academy of Sciences}, 119(15):e2113561119, 2022.
+\href{https://doi.org/10.1073/pnas.2113561119}{\nolinkurl{doi:10.1073/pnas.2113561119}}.
+
+\bibitem{mathis2024}
+Sarabeth M. Mathis, Alexander E. Webber, Tom\'as M. Le\'on, Erin L. Murray, Monica Sun, Lauren A. White, Logan C. Brooks, Alden Green, Addison J. Hu, Roni Rosenfeld, et al.
+Evaluation of FluSight influenza forecasting in the 2021--22 and 2022--23 seasons with a new target laboratory-confirmed influenza hospitalizations.
+\emph{Nature Communications}, 15(1):6289, 2024.
+\href{https://doi.org/10.1038/s41467-024-50601-9}{\nolinkurl{doi:10.1038/s41467-024-50601-9}}.
+
+\bibitem{lopez2024}
+Velma K. Lopez, Estee Y. Cramer, Robert Pagano, John M. Drake, Eamon B. O'Dea, Madeline Adee, Turgay Ayer, Jagpreet Chhatwal, Ozden O. Dalgic, Mary A. Ladd, et al.
+Challenges of COVID-19 case forecasting in the US, 2020--2021.
+\emph{PLOS Computational Biology}, 20(5):e1011200, 2024.
+\href{https://doi.org/10.1371/journal.pcbi.1011200}{\nolinkurl{doi:10.1371/journal.pcbi.1011200}}.
+
+\bibitem{castro2020}
+Mario Castro, Sa\'ul Ares, Jos\'e A. Cuesta, and Susanna Manrubia.
+The turning point and end of an expanding epidemic cannot be precisely forecast.
+\emph{Proceedings of the National Academy of Sciences}, 117(42):26190--26196, 2020.
+\href{https://doi.org/10.1073/pnas.2007868117}{\nolinkurl{doi:10.1073/pnas.2007868117}}.
+
+\bibitem{vovk2022}
+Vladimir Vovk, Alexander Gammerman, and Glenn Shafer.
+\emph{Algorithmic Learning in a Random World} (2nd ed.).
+Springer International Publishing, Cham, 2022.
+\href{https://doi.org/10.1007/978-3-031-06649-8}{\nolinkurl{doi:10.1007/978-3-031-06649-8}}.
+
+\bibitem{lei2018}
+Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry Wasserman.
+Distribution-free predictive inference for regression.
+\emph{Journal of the American Statistical Association}, 113(523):1094--1111, 2018.
+\href{https://doi.org/10.1080/01621459.2017.1307116}{\nolinkurl{doi:10.1080/01621459.2017.1307116}}.
+
+\bibitem{angelopoulos2021}
+Anastasios N. Angelopoulos and Stephen Bates.
+Conformal prediction: A gentle introduction.
+\emph{Foundations and Trends in Machine Learning}, 16(4):494--591, 2023.
+\href{https://doi.org/10.1561/2200000101}{\nolinkurl{doi:10.1561/2200000101}} (\href{https://arxiv.org/abs/2107.07511}{\nolinkurl{arXiv:2107.07511}}).
+
+\bibitem{gibbs2021}
+Isaac Gibbs and Emmanuel J. Cand\`es.
+Adaptive conformal inference under distribution shift.
+\emph{Advances in Neural Information Processing Systems 34 (NeurIPS 2021)}, 1660--1672, 2021.
+\href{https://arxiv.org/abs/2106.00170}{\nolinkurl{arXiv:2106.00170}}.
+
+\bibitem{barber2021}
+Rina Foygel Barber, Emmanuel J. Cand\`es, Aaditya Ramdas, and Ryan J. Tibshirani.
+The limits of distribution-free conditional predictive inference.
+\emph{Information and Inference: A Journal of the IMA}, 10(2):455--482, 2021.
+\href{https://doi.org/10.1093/imaiai/iaaa017}{\nolinkurl{doi:10.1093/imaiai/iaaa017}}.
+
+\bibitem{held2017}
+Leonhard Held, Sebastian Meyer, and Johannes Bracher.
+Probabilistic forecasting in infectious disease epidemiology: The 13th Armitage lecture.
+\emph{Statistics in Medicine}, 36(22):3443--3460, 2017.
+\href{https://doi.org/10.1002/sim.7363}{\nolinkurl{doi:10.1002/sim.7363}}.
+
+\bibitem{bracher2021}
+Johannes Bracher, Evan L. Ray, Tilmann Gneiting, and Nicholas G. Reich.
+Evaluating epidemic forecasts in an interval format.
+\emph{PLOS Computational Biology}, 17(2):e1008618, 2021.
+\href{https://doi.org/10.1371/journal.pcbi.1008618}{\nolinkurl{doi:10.1371/journal.pcbi.1008618}}.
+
+\bibitem{romano2019}
+Yaniv Romano, Evan Patterson, and Emmanuel J. Cand\`es.
+Conformalized quantile regression.
+\emph{Advances in Neural Information Processing Systems 32 (NeurIPS 2019)}, 3538--3548, 2019.
+\href{https://arxiv.org/abs/1905.03222}{\nolinkurl{arXiv:1905.03222}}.
+
+\bibitem{angelopoulos2023}
+Anastasios N. Angelopoulos, Emmanuel J. Cand\`es, and Ryan J. Tibshirani.
+Conformal PID control for time series prediction.
+\emph{Advances in Neural Information Processing Systems 36 (NeurIPS 2023)}, 23047--23074, 2023.
+\href{https://doi.org/10.52202/075280-1000}{\nolinkurl{doi:10.52202/075280-1000}}.
+
+\bibitem{gibbs2025}
+Isaac Gibbs, John J. Cherian, and Emmanuel J. Cand\`es.
+Conformal prediction with conditional guarantees.
+\emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, 87(4):1100--1126, 2025.
+\href{https://doi.org/10.1093/jrsssb/qkaf008}{\nolinkurl{doi:10.1093/jrsssb/qkaf008}}.
+
+\bibitem{barber2023}
+Rina Foygel Barber, Emmanuel J. Cand\`es, Aaditya Ramdas, and Ryan J. Tibshirani.
+Conformal prediction beyond exchangeability.
+\emph{The Annals of Statistics}, 51(2):816--845, 2023.
+\href{https://doi.org/10.1214/23-aos2276}{\nolinkurl{doi:10.1214/23-aos2276}}.
+
+\bibitem{tibshirani2019}
+Ryan J. Tibshirani, Rina Foygel Barber, Emmanuel J. Cand\`es, and Aaditya Ramdas.
+Conformal prediction under covariate shift.
+\emph{Advances in Neural Information Processing Systems 32 (NeurIPS 2019)}, 2526--2536, 2019.
+\href{https://arxiv.org/abs/1904.06019}{\nolinkurl{arXiv:1904.06019}}.
+
+\bibitem{gibbs2024}
+Isaac Gibbs and Emmanuel J. Cand\`es.
+Conformal inference for online prediction with arbitrary distribution shifts.
+\emph{Journal of Machine Learning Research}, 25(162):1--36, 2024.
+\href{https://arxiv.org/abs/2208.08401}{\nolinkurl{arXiv:2208.08401}}.
+
+\bibitem{zaffran2022}
+Margaux Zaffran, Olivier F\'eron, Yannig Goude, Julie Josse, and Aymeric Dieuleveut.
+Adaptive conformal predictions for time series.
+\emph{Proceedings of the 39th International Conference on Machine Learning (ICML 2022)}, PMLR 162:25834--25866, 2022.
+\href{https://arxiv.org/abs/2202.07282}{\nolinkurl{arXiv:2202.07282}}.
+
+\bibitem{xu2023}
+Chen Xu and Yao Xie.
+Conformal prediction for time series.
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 45(10):11575--11587, 2023.
+\href{https://doi.org/10.1109/TPAMI.2023.3272339}{\nolinkurl{doi:10.1109/TPAMI.2023.3272339}}.
+
+\bibitem{bhatnagar2023}
+Aadyot Bhatnagar, Huan Wang, Caiming Xiong, and Yu Bai.
+Improved online conformal prediction via strongly adaptive online learning.
+\emph{Proceedings of the 40th International Conference on Machine Learning (ICML 2023)}, PMLR 202:2337--2363, 2023.
+\href{https://arxiv.org/abs/2302.07869}{\nolinkurl{arXiv:2302.07869}}.
+
+\bibitem{susmann2024}
+Herbert Susmann, Antoine Chambaz, and Julie Josse.
+AdaptiveConformal: An R package for adaptive conformal inference.
+\emph{Computo}, 2024.
+\href{https://doi.org/10.57750/edan-5f53}{\nolinkurl{doi:10.57750/edan-5f53}}.
+
+\bibitem{gneiting2007calib}
+Tilmann Gneiting, Fadoua Balabdaoui, and Adrian E. Raftery.
+Probabilistic forecasts, calibration and sharpness.
+\emph{Journal of the Royal Statistical Society Series B: Statistical Methodology}, 69(2):243--268, 2007.
+\href{https://doi.org/10.1111/j.1467-9868.2007.00587.x}{\nolinkurl{doi:10.1111/j.1467-9868.2007.00587.x}}.
+
+\bibitem{gneiting2007proper}
+Tilmann Gneiting and Adrian E. Raftery.
+Strictly proper scoring rules, prediction, and estimation.
+\emph{Journal of the American Statistical Association}, 102(477):359--378, 2007.
+\href{https://doi.org/10.1198/016214506000001437}{\nolinkurl{doi:10.1198/016214506000001437}}.
+
+\bibitem{brehmer2021}
+Jonas R. Brehmer and Tilmann Gneiting.
+Scoring interval forecasts: Equal-tailed, shortest, and modal interval.
+\emph{Bernoulli}, 27(3):1993--2010, 2021.
+\href{https://doi.org/10.3150/20-bej1298}{\nolinkurl{doi:10.3150/20-bej1298}}.
+
+\bibitem{bosse2023}
+Nikos I. Bosse, Sam Abbott, Anne Cori, Edwin van Leeuwen, Johannes Bracher, and Sebastian Funk.
+Scoring epidemiological forecasts on transformed scales.
+\emph{PLOS Computational Biology}, 19(8):e1011393, 2023.
+\href{https://doi.org/10.1371/journal.pcbi.1011393}{\nolinkurl{doi:10.1371/journal.pcbi.1011393}}.
+
+\bibitem{ray2023}
+Evan L. Ray, Logan C. Brooks, Jacob Bien, Matthew Biggerstaff, Nikos I. Bosse, Johannes Bracher, Estee Y. Cramer, Sebastian Funk, Aaron Gerding, Michael A. Johansson, et al.
+Comparing trained and untrained probabilistic ensemble forecasts of COVID-19 cases and deaths in the United States.
+\emph{International Journal of Forecasting}, 39(3):1366--1383, 2023.
+\href{https://doi.org/10.1016/j.ijforecast.2022.06.005}{\nolinkurl{doi:10.1016/j.ijforecast.2022.06.005}}.
+
+\bibitem{sherratt2023}
+Katharine Sherratt, Hugo Gruson, Rok Grah, Helen Johnson, Ren\'e Niehus, Bastian Prasse, Frank Sandmann, Jannik Deuschel, Daniel Wolffram, Sam Abbott, et al.
+Predictive performance of multi-model ensemble forecasts of COVID-19 across European nations.
+\emph{eLife}, 12:e81916, 2023.
+\href{https://doi.org/10.7554/eLife.81916}{\nolinkurl{doi:10.7554/eLife.81916}}.
+
+\bibitem{frutos2026}
+Aaron M. Frutos, Annabella Hines, Li Shandross, Evan L. Ray, Nicholas G. Reich, Rebecca K. Borchering, and Matthew Biggerstaff.
+Retrospective evaluation of trained and untrained probabilistic ensemble forecasts for influenza hospital admissions --- United States, 2022--2025.
+\emph{Infectious Disease Modelling}, 11(3):1227--1233, 2026.
+\href{https://doi.org/10.1016/j.idm.2026.04.002}{\nolinkurl{doi:10.1016/j.idm.2026.04.002}}.
+
+\bibitem{rumack2022}
+Aaron Rumack, Ryan J. Tibshirani, and Roni Rosenfeld.
+Recalibrating probabilistic forecasts of epidemics.
+\emph{PLOS Computational Biology}, 18(12):e1010771, 2022.
+\href{https://doi.org/10.1371/journal.pcbi.1010771}{\nolinkurl{doi:10.1371/journal.pcbi.1010771}}.
+
+\bibitem{gibson2025}
+Graham C. Gibson, Spencer J. Fox, Emily Javan, Susan E. Ptak, Oluwasegun M. Ibrahim, Michael Lachmann, and Lauren Ancel Meyers.
+Improving outbreak forecasts through model augmentation.
+\emph{Proceedings of the National Academy of Sciences}, 122(43):e2508575122, 2025.
+\href{https://doi.org/10.1073/pnas.2508575122}{\nolinkurl{doi:10.1073/pnas.2508575122}}.
+
+\bibitem{page1954}
+E. S. Page.
+Continuous inspection schemes.
+\emph{Biometrika}, 41(1--2):100--115, 1954.
+\href{https://doi.org/10.1093/biomet/41.1-2.100}{\nolinkurl{doi:10.1093/biomet/41.1-2.100}}.
+
+\bibitem{truong2020}
+Charles Truong, Laurent Oudre, and Nicolas Vayatis.
+Selective review of offline change point detection methods.
+\emph{Signal Processing}, 167:107299, 2020.
+\href{https://doi.org/10.1016/j.sigpro.2019.107299}{\nolinkurl{doi:10.1016/j.sigpro.2019.107299}}.
+
+\bibitem{rosenfeld2021}
+Roni Rosenfeld and Ryan J. Tibshirani.
+Epidemic tracking and forecasting: Lessons learned from a tumultuous year.
+\emph{Proceedings of the National Academy of Sciences}, 118(51):e2111456118, 2021.
+\href{https://doi.org/10.1073/pnas.2111456118}{\nolinkurl{doi:10.1073/pnas.2111456118}}.
+
+\bibitem{croushore2001}
+Dean Croushore and Tom Stark.
+A real-time data set for macroeconomists.
+\emph{Journal of Econometrics}, 105(1):111--130, 2001.
+\href{https://doi.org/10.1016/S0304-4076(01)00072-0}{\nolinkurl{doi:10.1016/S0304-4076(01)00072-0}}.
+
+\bibitem{croushore2011}
+Dean Croushore.
+Frontiers of real-time data analysis.
+\emph{Journal of Economic Literature}, 49(1):72--100, 2011.
+\href{https://doi.org/10.1257/jel.49.1.72}{\nolinkurl{doi:10.1257/jel.49.1.72}}.
+
+\bibitem{tang2025}
+Jingjing Tang, Aaron Rumack, Bryan Wilder, and Roni Rosenfeld.
+Real-time forecasting of data revisions in epidemic surveillance streams.
+\emph{PLOS Computational Biology}, 21(11):e1013709, 2025.
+\href{https://doi.org/10.1371/journal.pcbi.1013709}{\nolinkurl{doi:10.1371/journal.pcbi.1013709}}.
+
+\bibitem{pollett2021}
+Simon Pollett, Michael A. Johansson, Nicholas G. Reich, David Brett-Major, Sara Y. Del Valle, Srinivasan Venkatramanan, Rachel Lowe, Travis Porco, Irina Maljkovic Berry, Alina Deshpande, et al.
+Recommended reporting items for epidemic forecasting and prediction research: The EPIFORGE 2020 guidelines.
+\emph{PLOS Medicine}, 18(10):e1003793, 2021.
+\href{https://doi.org/10.1371/journal.pmed.1003793}{\nolinkurl{doi:10.1371/journal.pmed.1003793}}.
+
+\bibitem{bergmeir2012}
+Christoph Bergmeir and Jos\'e M. Ben\'itez.
+On the use of cross-validation for time series predictor evaluation.
+\emph{Information Sciences}, 191:192--213, 2012.
+\href{https://doi.org/10.1016/j.ins.2011.12.028}{\nolinkurl{doi:10.1016/j.ins.2011.12.028}}.
+
+\bibitem{cameron2008}
+A. Colin Cameron, Jonah B. Gelbach, and Douglas L. Miller.
+Bootstrap-based improvements for inference with clustered errors.
+\emph{The Review of Economics and Statistics}, 90(3):414--427, 2008.
+\href{https://doi.org/10.1162/rest.90.3.414}{\nolinkurl{doi:10.1162/rest.90.3.414}}.
+
+\bibitem{cameron2015}
+A. Colin Cameron and Douglas L. Miller.
+A practitioner's guide to cluster-robust inference.
+\emph{Journal of Human Resources}, 50(2):317--372, 2015.
+\href{https://doi.org/10.3368/jhr.50.2.317}{\nolinkurl{doi:10.3368/jhr.50.2.317}}.
+
+\bibitem{mackinnon2017}
+James G. MacKinnon and Matthew D. Webb.
+Wild bootstrap inference for wildly different cluster sizes.
+\emph{Journal of Applied Econometrics}, 32(2):233--254, 2017.
+\href{https://doi.org/10.1002/jae.2508}{\nolinkurl{doi:10.1002/jae.2508}}.
+
+\bibitem{canay2021}
+Ivan A. Canay, Andres Santos, and Azeem M. Shaikh.
+The wild bootstrap with a ``small'' number of ``large'' clusters.
+\emph{The Review of Economics and Statistics}, 103(2):346--363, 2021.
+\href{https://doi.org/10.1162/rest_a_00887}{\nolinkurl{doi:10.1162/rest_a_00887}}.
+
+\end{thebibliography}
+
+\FloatBarrier
+\markboth{A\quad EPIFORGE 2020 Reporting Checklist}{}
+\clearpage
+\appendix
+\section{EPIFORGE 2020 Reporting Checklist}\label{app:epiforge}
+
+Table~\ref{tab:epiforge} maps the 19 authentic reporting items of the EPIFORGE 2020 guideline (Pollett et al.~\cite{pollett2021}, Table~1) for epidemic forecasting and prediction research to their corresponding locations in this manuscript.
+
+\begin{table}[h!]
+\centering
+\caption{Compliance mapping against the 19-item EPIFORGE 2020 checklist.}
+\label{tab:epiforge}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}}
+\toprule
+\# & EPIFORGE 2020 item & Compliance summary & Location \\
+\midrule
+1 & Forecast/prediction research identified in title or abstract & Identifies influenza hospital-admission interval forecasts and turning points & Title, Abstract \\
+2 & Purpose of study and forecasting targets defined & Weekly incident influenza hospital admissions; turning-point coverage and lag & Sec.~1, Sec.~\ref{sec:data} \\
+3 & Methods fully documented & Scoring, phase rules, recalibration variants, causal ACI/gating, bootstrap & Sec.~\ref{sec:methods} \\
+4 & Prospective, real-time, and/or retrospective nature identified & Retrospective evaluation on historical submissions, plus 55 real-time vintages & Sec.~\ref{sec:data}, Sec.~\ref{sec:sens}--\ref{sec:limits} \\
+5 & Origin of input source data described with references & Public CDC FluSight Forecast Hub submissions (4,810 files, 144 models) & Sec.~\ref{sec:data}, Data avail. \\
+6 & Source data provided or availability documented & Pinned hub repository commit \texttt{2eb3924} and companion GitHub archive & Data avail. \\
+7 & Input data processing procedures described & Smoothing, SciPy prominence events, quantile clipping and monotonicity rules & Sec.~\ref{sec:data}--\ref{sec:methods} \\
+8 & Model type stated and assumptions documented & Hub ensemble and 71 qualifying models; conformal and recalibration baselines & Sec.~\ref{sec:related}, Sec.~\ref{sec:methods} \\
+9 & Model code made available & Full reproducible Python 3.11 pipeline (\texttt{code/run\_all.sh}) linked & Data avail. \\
+10 & Model validation described and justified & Strictly causal residual history, blocked LOSO cross-season checks, real-time vintages & Sec.~\ref{sec:methods}, Sec.~\ref{sec:gate}--\ref{sec:sens} \\
+11 & Forecast accuracy evaluation method described & Proper WIS decomposition, directional coverage, per-100k and log WIS & Sec.~\ref{sec:methods}, Sec.~\ref{sec:sens} \\
+12 & Benchmark/comparator comparison with justification & Fixed-width, log-location, scale, ACI/quantile trackers and gated arms compared & Sec.~\ref{sec:results}, Tables~\ref{tab:main}, \ref{tab:aci}, \ref{tab:sens}A \\
+13 & Forecast horizon described and justified & Short-term operational horizons 0--3 weeks; stratified by lead and fixed $d=0$ & Sec.~\ref{sec:data}, Sec.~\ref{sec:lag} \\
+14 & Uncertainty of forecasting results explained & 10,000-replicate cluster bootstrap CIs and 100-sim peak-selection null check & Sec.~\ref{sec:methods}, Table~\ref{tab:boot}, Fig.~\ref{fig:recal} \\
+15 & Nontechnical summary including uncertainty interpretation & Plain-language synthesis of location vs.\ width, lag cost and gating limits & Abstract, Sec.~\ref{sec:discussion}, Sec.~6 \\
+16 & Time-stamped version number for data/code object & Pinned FluSight commit \texttt{2eb3924}, 55 timestamped vintages, companion repo & Data avail. \\
+17 & Study limitations described (data quality \& methods) & Vintage gaps (\mbox{2023--24}), retrospective labels, 3 synchronised seasons & Sec.~\ref{sec:limits} \\
+18 & Public health / operational implications discussed & Directional phase reporting, leading multivariate indicators, prospective testing & Sec.~\ref{sec:discussion} \\
+19 & Generalisability across populations/contexts discussed & 52 subnational vs.\ US national aggregate; scope beyond three seasons noted & Sec.~\ref{sec:discussion} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

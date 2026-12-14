@@ -1,3 +1,4 @@
+from paths import P, F
 import pandas as pd, numpy as np, json, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -7,11 +8,11 @@ for c in ["Noto Sans CJK SC","Noto Sans CJK JP","WenQuanYi Zen Hei"]:
 plt.rcParams["axes.unicode_minus"]=False
 NAVY="#1E3A5F"; RUST="#C85A32"; GREEN="#2E6F5E"; GREY="#64748B"; GOLD="#B08968"
 
-d=pd.read_pickle('out/rev.pkl')
-a2=pd.read_csv('out/aci2.csv').set_index('idx'); d=d.join(a2)
+d=pd.read_pickle(P('out/rev.pkl'))
+a2=pd.read_csv(P('out/aci2.csv')).set_index('idx'); d=d.join(a2)
 e=d[(d.model=='FluSight-ensemble')&(d.location!='US')&(d.season<2026)]
-R=json.load(open('out/rev_summary.json'))
-B3=json.load(open('out/rev3_boot.json'))
+R=json.load(open(P('out/rev_summary.json')))
+B3=json.load(open(P('out/rev3_boot.json')))
 
 # ---------- Fig 2 ----------
 fig,ax=plt.subplots(1,2,figsize=(12.6,4.4),gridspec_kw={'width_ratios':[1.35,1]})
@@ -47,7 +48,7 @@ ax[1].set_title("B  配对差与聚类自助法区间",loc='left',fontsize=11,co
 for s in ['top','right']: ax[1].spines[s].set_visible(False)
 ax[1].grid(axis='x',color="#E2E8F0",lw=.7); ax[1].set_axisbelow(True)
 fig.suptitle("峰前靠位置,峰后靠自适应:两种校正各自失灵的地方",fontsize=12.5,x=0.01,ha='left',y=1.0)
-fig.tight_layout(rect=[0,0,1,.95]); fig.savefig('/workspace/out/fig2-recal.png',dpi=220,facecolor='white',bbox_inches='tight')
+fig.tight_layout(rect=[0,0,1,.95]); fig.savefig(F('fig2-recal.png'),dpi=220,facecolor='white',bbox_inches='tight')
 
 # ---------- Fig 3 ----------
 fr=R['frontier']; fig,ax=plt.subplots(figsize=(6.6,4.5))
@@ -68,10 +69,10 @@ ax.set_title("前沿与三个替代方案的位置",loc='left',fontsize=11,color
 ax.legend(frameon=False,fontsize=9,loc='upper center',bbox_to_anchor=(0.5,-0.15),ncol=2)
 for s in ['top','right']: ax.spines[s].set_visible(False)
 ax.grid(color="#E2E8F0",lw=.7); ax.set_axisbelow(True)
-fig.tight_layout(); fig.savefig('/workspace/out/fig4-frontier.png',dpi=220,facecolor='white',bbox_inches='tight')
+fig.tight_layout(); fig.savefig(F('fig4-frontier.png'),dpi=220,facecolor='white',bbox_inches='tight')
 
 # ---------- Fig 4 ----------
-p=pd.read_csv('out/rev_per_model.csv'); fig,ax=plt.subplots(figsize=(6.6,4.4))
+p=pd.read_csv(P('out/rev_per_model.csv')); fig,ax=plt.subplots(figsize=(6.6,4.4))
 ax.scatter(100*p.dCOV_ls,p.dWIS_ls,s=np.clip(p.n/6,12,110),color=NAVY,alpha=.45,edgecolor='white',lw=.7,label='对数位置校正')
 ax.scatter(100*p.dCOV_add,p.dWIS_add,s=np.clip(p.n/6,12,110),color=GOLD,alpha=.45,edgecolor='white',lw=.7,label='等宽平移')
 ax.axhline(0,color='#0F172A',lw=1); ax.axvline(0,color='#0F172A',lw=1)
@@ -85,10 +86,10 @@ ax.text(.02,.90,f"等宽平移: WIS 改善 {int((p.dWIS_add<0).sum())}/{len(p)},
 ax.legend(frameon=False,fontsize=8.5,loc='lower right')
 for s in ['top','right']: ax.spines[s].set_visible(False)
 ax.grid(color="#E2E8F0",lw=.7); ax.set_axisbelow(True)
-fig.tight_layout(); fig.savefig('/workspace/out/fig7-models.png',dpi=220,facecolor='white',bbox_inches='tight')
+fig.tight_layout(); fig.savefig(F('fig7-models.png'),dpi=220,facecolor='white',bbox_inches='tight')
 
 # ---------- Fig 5 growth ----------
-t=pd.read_csv('hub/target-data/target-hospital-admissions.csv',parse_dates=['date'])
+t=pd.read_csv(P('hub/target-data/target-hospital-admissions.csv'),parse_dates=['date'])
 t['location']=t.location.astype(str); t=t.sort_values(['location','date'])
 t['g']=np.log((t.value+1)/(t.groupby('location').value.shift(1)+1))
 e2=e.merge(t[['date','location','g']],left_on=['target_end_date','location'],right_on=['date','location'],how='left')
@@ -101,7 +102,7 @@ cols=[GREEN,GREEN, GREY, GOLD, RUST]
 ax.bar(tmp.index.astype(str),tmp['cov'],color=cols,width=.62)
 ax.axhline(.95,color='#0F172A',ls='--',lw=1); ax.text(4.45,.962,'名义 95%',fontsize=8,color='#0F172A',ha='right')
 for i,(idx,r) in enumerate(tmp.iterrows()):
-    ax.text(i,r['cov']+.015,f"{r['cov']:.2f}",ha='center',fontsize=9,color='#0F172A')
+    ax.text(i,r['cov']-.045,f"{r['cov']:.2f}",ha='center',fontsize=9,color='white')
     ax.text(i,.05,f"n={int(r.n)}",ha='center',fontsize=8,color='white')
 ax.set_ylim(0,1.05); ax.set_ylabel("95% 区间经验覆盖率"); ax.set_xlabel("目标周的对数增长率")
 ax.set_title("覆盖率随增长率下降:加速段是主要缺口",loc='left',fontsize=11,color=NAVY)
@@ -110,5 +111,5 @@ ax.text(.02,-.20,f"急升组剔除峰前转折后仍为 {_x.orig_cov95.mean():.3
 print('growth n',tmp['n'].tolist(),'excl',len(_x))
 for s in ['top','right']: ax.spines[s].set_visible(False)
 ax.grid(axis='y',color="#E2E8F0",lw=.7); ax.set_axisbelow(True)
-fig.tight_layout(); fig.savefig('/workspace/out/fig6-growth.png',dpi=220,facecolor='white',bbox_inches='tight')
+fig.tight_layout(); fig.savefig(F('fig6-growth.png'),dpi=220,facecolor='white',bbox_inches='tight')
 print("saved figures")
