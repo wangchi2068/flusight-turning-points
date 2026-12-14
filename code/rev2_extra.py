@@ -56,38 +56,7 @@ for nm,msk in [('turn_peak',tp),('post_peak',pp)]:
         'expb_med':float(np.median(np.exp(b[msk]))),'b56_med':float(np.median(b[msk]))}
 print(json.dumps(R,ensure_ascii=False,indent=1))
 
-# ---- horizon-matched ACI, gamma grid ----
-def aci_run(sub,gamma,mode='horizon'):
-    sub=sub.sort_values(['location','target_end_date']).reset_index(drop=True)
-    Q=sub[QC].to_numpy(float); y=sub.y.to_numpy(float); med=sub['median'].to_numpy(float)
-    S=np.ones(len(Q))
-    for lc,g in sub.groupby('location',sort=False):
-        s=np.ones(4); sc=1.0
-        for dt,gg in g.groupby('target_end_date',sort=True):
-            gi=gg.index.to_numpy(); hs=gg.horizon.to_numpy(int); er={}
-            for j,hh in zip(gi,hs):
-                sj=s[hh] if mode=='horizon' else sc
-                S[j]=sj
-                l=med[j]+sj*(Q[j,I[0.025]]-med[j]); u=med[j]+sj*(Q[j,I[0.975]]-med[j])
-                er[hh]=0.0 if (l<=y[j]<=u) else 1.0
-            if mode=='horizon':
-                for hh in er: s[hh]*=np.exp(gamma*(er[hh]-0.05))
-            elif 0 in er: sc*=np.exp(gamma*(er[0]-0.05))
-    Qa=med[:,None]+S[:,None]*(Q-med[:,None])
-    Qa=np.maximum.accumulate(np.clip(Qa,0,1e6),axis=1)
-    return met(Qa,y)
-
-rows=[]
-for mode in ['horizon','h0']:
-    for g in [0.05,0.15,0.30]:
-        for ph in ['turn_peak','post_peak','stable']:
-            msk=(e.ph4==ph).to_numpy()
-            sub=e[msk]
-            r=aci_run(sub,g,mode); r.update(mode=mode,gamma=g,phase=ph,n=len(sub))
-            rows.append(r)
-A=pd.DataFrame(rows); A.to_csv(P('out/rev2_aci.csv'),index=False)
-print(A[['mode','gamma','phase','n','cov','wis','width','pabove','pbelow']].round(3).to_string())
-R['aci']=A[['mode','gamma','phase','n','cov','wis','width']].round(4).to_dict('records')
+# ---- legacy phase-sliced unclipped aci_run removed; see code/causal_aci.py ----
 
 # ---- 14d mechanism ----
 diag={}
@@ -110,8 +79,9 @@ truth=pd.read_csv(P('hub/target-data/target-hospital-admissions.csv'))
 truth['date']=pd.to_datetime(truth['date']); truth['location']=truth['location'].astype(str)
 truth=truth[['date','location','value']].drop_duplicates(['date','location']).sort_values(['location','date'])
 truth['l']=np.log1p(truth.value)
-truth['g0']=truth.groupby('location')['l'].diff()
-truth['gprev']=truth.groupby('location')['l'].diff().shift(1)
+truth['g_raw']=truth.groupby('location')['l'].diff()
+truth['g0']=truth.groupby('location')['g_raw'].shift(1)
+truth['gprev']=truth.groupby('location')['g_raw'].shift(2)
 e2=e.merge(truth[['date','location','g0']].rename(columns={'date':'reference_date'}),on=['location','reference_date'],how='left')
 def gb(x):
     return pd.cut(x,[-9,-.15,-.05,.05,.15,9],labels=['<-0.15','-0.15~-0.05','-0.05~0.05','0.05~0.15','>0.15'])
@@ -147,7 +117,8 @@ hr=ph.groupby('horizon').apply(lambda x: pd.Series({'n':len(x),
 print(hr.round(3).to_string()); hr.to_csv(P('out/rev2_horizon.csv')); R['horizon']=hr.round(4).reset_index().to_dict('records')
 
 # ---- counts ----
-R['counts']={'nonus':int(len(e)),'nonus_main_2023_2025':int(len(main)),
- 'us':int(len(d[d.location=='US'])),'season2026_nonus':int((e.season==2026).sum())}
+R['counts']={'subnational':int(len(e)),'subnational_main_2023_2025':int(len(main)),
+ 'us':int(len(d[d.location=='US'])),
+ 'season2026_subnational':int(((d.model=='FluSight-ensemble')&(d.location!='US')&(d.season==2026)).sum())}
 print(json.dumps(R['counts'],indent=1))
 json.dump(R,open(P('out/rev2_extra.json'),'w'),ensure_ascii=False,indent=1)

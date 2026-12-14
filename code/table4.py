@@ -1,19 +1,10 @@
-"""Table 4: paired differences with cluster-bootstrap intervals, one seed.
-
-Earlier versions mixed two bootstrap runs (seeds 20261211 and 11) and omitted
-the upper endpoint of the stable log-location interval. This script recomputes
-every row under one seed with B = 10,000, including the causal online-scale
-arm, and writes out/table4.json.
-
-Usage: python3 code/table4.py
-"""
-from paths import P, F
+"""Table 4: paired differences with cluster-bootstrap intervals, one seed (B=10,000)."""
+from paths import P
+from causal_aci import QC, run, wis_vec
 
 import json
-import numpy as np, pandas as pd
-
-src = open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'causal_aci.py')).read().split("if __name__")[0]
-exec(src)
+import numpy as np
+import pandas as pd
 
 REV = P('out/rev.pkl')
 OUT = P('out/table4.json')
@@ -28,11 +19,12 @@ def boot_cluster(df, B=B, seed=SEED):
     n = len(cl)
     sw = np.bincount(code, weights=df.dw.to_numpy(), minlength=n)
     sc = np.bincount(code, weights=df.dc.to_numpy(), minlength=n)
-    cnt = np.bincount(code, minlength=n).astype(float)
+    cn = np.bincount(code, minlength=n).astype(float)
     rng = np.random.default_rng(seed)
-    pick = rng.integers(0, n, size=(B, n))
-    tw = sw[pick].sum(1); tc = sc[pick].sum(1); tn = cnt[pick].sum(1)
-    mw = tw / tn; mc = tc / tn
+    idx = rng.integers(0, n, size=(B, n))
+    tn = cn[idx].sum(axis=1)
+    mw = sw[idx].sum(axis=1) / tn
+    mc = sc[idx].sum(axis=1) / tn
     return [float(np.percentile(mw, 2.5)), float(np.percentile(mw, 97.5))], \
            [float(np.percentile(mc, 2.5)), float(np.percentile(mc, 97.5))]
 
@@ -46,12 +38,20 @@ def main():
 
     Q0 = e[QC].to_numpy(float); Y = e.y.to_numpy(float)
     m = e['median'].to_numpy(float); b = e.b56.to_numpy(float); dl = e.d56.to_numpy(float)
+    m0 = e.med_log.to_numpy(float); s56 = e.s56.to_numpy(float)
     w0, c0 = wis_vec(Q0, Y)
+
+    pos_med = (m > 0)[:, None]
+    q_logscale = np.where(pos_med, np.expm1(m0[:, None] + s56[:, None] * (np.log1p(Q0) - m0[:, None])), Q0)
+    q_logboth = np.where(pos_med, np.expm1(m0[:, None] + b[:, None] + s56[:, None] * (np.log1p(Q0) - m0[:, None])),
+                         np.expm1(np.log1p(Q0) + b[:, None]))
 
     arms = {
         'Fixed-width, additive': np.clip(Q0 + dl[:, None], 0, None),
         'Fixed-width, multiplicative': np.clip(Q0 + ((np.exp(b) - 1) * (1 + m))[:, None], 0, None),
         'Log-location': np.expm1(np.log1p(Q0) + b[:, None]),
+        'Log-scale rescaling': q_logscale,
+        'Log-location + scale': q_logboth,
         'Online scale (ACI-style)': run(e, 'scalar', 0.05),
     }
     diffs = {}
@@ -59,10 +59,15 @@ def main():
         w, c = wis_vec(Q, Y)
         diffs[k] = (w - w0, c - c0)
 
-    plan = [('Pre-peak', 'turn_peak', list(arms)),
-            ('Post-peak', 'post_peak', list(arms)),
-            ('Stable', 'stable', ['Log-location', 'Online scale (ACI-style)']),
-            ('Trough', 'turn_trough', ['Log-location'])]
+    plan = [
+        ('Pre-peak', 'turn_peak', ['Fixed-width, additive', 'Fixed-width, multiplicative',
+                                   'Log-location', 'Log-scale rescaling', 'Log-location + scale',
+                                   'Online scale (ACI-style)']),
+        ('Post-peak', 'post_peak', ['Fixed-width, additive', 'Fixed-width, multiplicative',
+                                    'Log-location', 'Online scale (ACI-style)']),
+        ('Stable', 'stable', ['Log-location', 'Online scale (ACI-style)']),
+        ('Trough', 'turn_trough', ['Log-location']),
+    ]
     rows = []
     for phase, ph, ks in plan:
         msk = (e.ph4 == ph).to_numpy()

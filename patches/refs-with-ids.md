@@ -11,7 +11,7 @@
 | 5 | doi:10.1073/pnas.2007868117 | Castro, turning point not forecastable |
 | 6 | doi:10.1007/978-3-031-06649-8 | Vovk, Algorithmic Learning in a Random World |
 | 7 | doi:10.1080/01621459.2017.1307116 | Lei, distribution-free predictive inference |
-| 8 | arXiv:2107.07511 | Angelopoulos & Bates, gentle introduction |
+| 8 | doi:10.1561/2200000101 (arXiv:2107.07511) | Angelopoulos & Bates, gentle introduction (*Foundations and Trends in ML*, 2023) |
 | 9 | NeurIPS 2021; arXiv:2106.00170 | Gibbs & Candès, adaptive conformal inference under distribution shift |
 | 10 | doi:10.1093/imaiai/iaaa017 | Barber, limits of conditional inference |
 | 11 | doi:10.1002/sim.7363 | Held, probabilistic forecasting in epidemiology |
@@ -22,9 +22,9 @@
 | 16 | doi:10.1214/23-aos2276 | Barber, beyond exchangeability |
 | 17 | NeurIPS 2019; arXiv:1904.06019 | Tibshirani et al., conformal prediction under covariate shift |
 | 18 | JMLR 25 (2024); arXiv:2208.08401 | Gibbs & Candès, conformal inference with arbitrary distribution shifts |
-| 19 | ICML 2022; arXiv:2202.07282 | Zaffran et al., adaptive conformal predictions for time series |
+| 19 | PMLR 162:25834–25866 (ICML 2022); arXiv:2202.07282 | Zaffran, Féron, Goude, Josse & Dieuleveut, adaptive conformal predictions for time series |
 | 20 | doi:10.1109/TPAMI.2023.3272339 | Xu & Xie, conformal prediction for time series |
-| 21 | arXiv:2302.07869 | Bhatnagar, strongly adaptive online learning |
+| 21 | PMLR 202:2337–2363 (ICML 2023); arXiv:2302.07869 | Bhatnagar, strongly adaptive online learning |
 | 22 | doi:10.57750/edan-5f53 | Susmann, AdaptiveConformal R package |
 | 23 | doi:10.1111/j.1467-9868.2007.00587.x | Gneiting, calibration and sharpness |
 | 24 | doi:10.1198/016214506000001437 | Gneiting & Raftery, proper scoring rules |
@@ -68,12 +68,14 @@
 | 37 | 无关综述 | doi:10.1371/journal.pcbi.1013709 |
 
 
-## 建议升级为正式出处(5 条)
+## 建议升级为正式出处(7 条，已合入 `manuscript/paper-6.tex`)
 
 | # | 正式出处 |
 |---:|---|
-| 9 | *Advances in Neural Information Processing Systems 34* (NeurIPS 2021) |
-| 13 | *Advances in Neural Information Processing Systems 32* (NeurIPS 2019) |
-| 17 | *Advances in Neural Information Processing Systems 32* (NeurIPS 2019) |
-| 18 | *Journal of Machine Learning Research* 25 (2024) |
-| 19 | *Proceedings of the 39th International Conference on Machine Learning* (ICML 2022) |
+| 8 | *Foundations and Trends in Machine Learning* 16(4):494–591 (2023), doi:10.1561/2200000101 |
+| 9 | *Advances in Neural Information Processing Systems 34* (NeurIPS 2021), 1660–1672 |
+| 13 | *Advances in Neural Information Processing Systems 32* (NeurIPS 2019), 3538–3548 |
+| 17 | *Advances in Neural Information Processing Systems 32* (NeurIPS 2019), 2526–2536 |
+| 18 | *Journal of Machine Learning Research* 25(162):1–36 (2024) |
+| 19 | *Proceedings of the 39th International Conference on Machine Learning* (ICML 2022), PMLR 162:25834–25866 (Authors: Zaffran, Féron, Goude, Josse, Dieuleveut) |
+| 21 | *Proceedings of the 40th International Conference on Machine Learning* (ICML 2023), PMLR 202:2337–2363 |

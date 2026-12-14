@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out
+manuscript/*.toc

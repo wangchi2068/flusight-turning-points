@@ -19,10 +19,16 @@ FIGS = pathlib.Path(os.environ.get('FLUSIGHT_FIGS', '/workspace/out'))
 
 
 def P(rel):
-    """Path inside the study workspace (hub/, out/, ...)."""
-    return str(STUDY / rel)
+    """Path inside the study workspace (hub/, out/, ...); creates parent dirs for concrete paths."""
+    p = STUDY / rel
+    if not any(ch in str(rel) for ch in '*?[]'):
+        p.parent.mkdir(parents=True, exist_ok=True)
+    return str(p)
 
 
 def F(rel):
-    """Path inside the figure directory."""
-    return str(FIGS / rel)
+    """Path inside the figure directory; creates parent dirs for concrete paths."""
+    p = FIGS / rel
+    if not any(ch in str(rel) for ch in '*?[]'):
+        p.parent.mkdir(parents=True, exist_ok=True)
+    return str(p)

@@ -65,6 +65,25 @@ def main():
     R['postpeak_sd_b14'] = float(e.loc[e.ph4 == 'post_peak', 'b14'].std())
     R['postpeak_sd_b56'] = float(e.loc[e.ph4 == 'post_peak', 'b56'].std())
 
+    # D. per-season summary (Table 12B, including WIS fixed)
+    S = []
+    for s, gs in e.groupby('season'):
+        pk_s = gs[gs.ph4 == 'turn_peak']
+        pp_s = gs[gs.ph4 == 'post_peak']
+        S.append({
+            'season': int(s),
+            'peak_n': int(len(pk_s)),
+            'peak_wis_orig': float(pk_s.orig_wis.mean()),
+            'peak_wis_fixed': float(pk_s.addshift_wis.mean()),
+            'peak_wis_logshift': float(pk_s.logshift_wis.mean()),
+            'peak_cov_orig': float(pk_s.orig_cov95.mean()),
+            'peak_cov_logshift': float(pk_s.logshift_cov95.mean()),
+            'post_n': int(len(pp_s)),
+            'post_wis_orig': float(pp_s.orig_wis.mean()),
+            'post_wis_logshift': float(pp_s.logshift_wis.mean()),
+        })
+    R['D_season'] = S
+
     json.dump(R, open(OUT, 'w'), indent=1)
     for row in A:
         print(f"{row['variant']:22s} peak {row['peak_cov']:.3f}/{row['peak_wis']:.1f}  "

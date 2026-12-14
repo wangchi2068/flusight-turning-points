@@ -1,13 +1,16 @@
 # P0-1 修正(v2):因果时间轴与统一裁剪
 
+> **状态（Tier B 最终版）**：本文档中的因果时间轴与 `[0.5, 3.0]` 裁剪修正已全部合入 `manuscript/paper-6.tex`；`paper-6.tex` 同时已进一步补充无锚定 `add_quant` 对照、`gate.py` 严格因果滞后 1 周增长率门控、`vintage_sensitivity.py` 实时版本/延迟验证及 `robustness_extra.py` 稳健性检验。
+
 ## 修正记录
 
 v1 修了更新循环里的裁剪,却漏改 `run()` 的默认参数,调用处也未传参,因此除 γ=0.05 外,表里的数字实际来自 [0.25, 8],与文档宣称的 [0.5, 3] 不符。审计指出后已重修:
 
 - `run()` 默认 `clip=(0.5, 3.0)`;裁剪只在这一处实现,`s_range()` 删除,由 `run()` 自身记录真实取值范围。
 - 可用时间改为 `target_end_date + 7 天`,不再由起报日推算。
-- 全表按 [0.5, 3] 重算;下文所有数字均来自 `results/causal_aci_tables.json`(提交后)。
+- 全表按 [0.5, 3] 重算;下文所有数字均来自 `results/causal_aci_tables.json` 与 `results/causal_aci_shared.json`。
 - 尺度跨相位、跨季节连续,不重置;`ph4` 只在评分时聚合。
+- `shared` 对照模式已修复仅由 `h=0` 写入 `pending` 队列并更新共享尺度(`causal_aci.py` 修复后重算)。
 
 ## Table 7A(对称在线尺度,因果时间轴)
 
@@ -71,7 +74,7 @@ v1 修了更新循环里的裁剪,却漏改 `run()` 的默认参数,调用处也
 ### §4.2 三处
 
 1. "the online scale update changes pre-peak coverage only to 0.540 (WIS −1.8%)" → "to 0.578 (WIS −4.5%)"。
-2. "the online scale update lowers it by only 4.5 (−5.8 to −3.4)" → "by 11.3 (−14.7 to −8.2)"。
+2. "the online scale update lowers it by only 4.5 (−5.8 to −3.4)" → "by 11.3 (−14.7 to −8.3)"。
 3. "The online scale update is nearly neutral after the peak (ΔWIS −0.1, interval −0.2 to +0.01)" → "close to neutral after the peak (ΔWIS −0.9, interval −2.5 to +0.6)"。
 
 ### §4.3 与 Table 5
@@ -86,7 +89,7 @@ v1 修了更新循环里的裁剪,却漏改 `run()` 的默认参数,调用处也
 >
 > The per-quantile scale update (Table 7B) changes the balance. At γ=0.30 it reaches coverage 0.777 and WIS 205.7, which is 84% of the coverage gap and 54% of the WIS gap to the location shift, with a log WIS of 0.479. Its post-peak WIS is 141.6, 30% above the original: part of the asymmetric gain before the peak is paid after it. The conclusion that coverage can be bought with width but WIS only by moving the centre survives in a weaker form: the per-quantile update recovers most of the coverage gap and just over half of the WIS gap, and still trails the location shift on both scales.
 >
-> The comparison with a single scale updated only from horizon-0 outcomes also depends on speed. At γ=0.05 the shared scale gives 0.697 and 226.0, better than the 0.578 and 241.8 of the per-horizon version; at γ=0.30 the order reverses, 0.722 and 228.1 against 0.738 and 218.7. Fresh horizon-0 feedback helps at low speed; at high speed the per-horizon state avoids over-widening the long horizons.
+> Updating one shared scale from the horizon-0 outcomes only gives lower pre-peak coverage and higher WIS than the per-horizon update at all three step sizes: 0.548 and 247.4 against 0.578 and 241.8 at γ=0.05, and 0.649 and 233.3 against 0.738 and 218.7 at γ=0.30, while its post-peak WIS rises more modestly (108.3 to 113.5). Because horizon-0 forecasts miss less often and are updated only once per origin per series, a single shared scale adapts more slowly than separate per-horizon states.
 >
 > ACI therefore shows three things. Adaptive scale limits the lag damage rather than removing it: the post-peak cost grows with the step size, from −0.9 WIS at γ=0.05 to +14.2 at γ=0.30. It cannot match the location shift, because it changes width and not the centre: at γ=0.30 the count WIS is 218.7 against 165.4, and the log WIS is 0.580 against 0.342, because the added width is paid on the relative scale. And the per-quantile update moves partway toward a location correction, recovering 84% of the coverage gap, while paying 30% more WIS after the peak.
 

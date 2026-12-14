@@ -1,13 +1,13 @@
-"""Causal online scale adaptation.
+"""Causal online scale adaptation and unanchored additive quantile baseline.
 
 One pass along reference_date. At origin t a forecast may use only outcomes
 whose target week is at least one week old (target_end_date + 7 <= t), the same
 availability rule as the bias windows. No phase slicing and no state reset:
 phases are used only when the scored rows are aggregated afterwards.
 """
-from paths import P, F
+from paths import P
 
-import pandas as pd, numpy as np, json, sys
+import pandas as pd, numpy as np, json
 
 LEV = np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC = [f"q{int(round(l*1000)):03d}" for l in LEV]
@@ -47,15 +47,13 @@ def run(e, mode, gamma, clip=(0.5, 3.0), track=False):
     lo_s, hi_s = np.inf, -np.inf
     state = {}
     pending = {}
-    # pending[key] is a list of (available_time, error) in insertion order,
-    # which is sorted because origins are processed in order.
     for i in range(len(e)):
         t = times[i]; loc = locs[i]; h = hs[i]; key = (loc, 0) if mode == 'shared' else (loc, h)
         if key not in state:
             if mode in ('scalar', 'shared'): state[key] = 1.0
-            elif mode == 'two': state[key] = [1.0, 1.0]      # upper, lower
+            elif mode == 'two': state[key] = [1.0, 1.0]
+            elif mode == 'add_quant': state[key] = np.zeros(23)
             else: state[key] = np.ones(23)
-        # apply outcomes that are now old enough
         lst = pending.get(key)
         if lst:
             j = 0
@@ -67,6 +65,9 @@ def run(e, mode, gamma, clip=(0.5, 3.0), track=False):
                     up, lo = er
                     state[key][0] = float(np.clip(state[key][0] * np.exp(gamma * (up - 0.025)), clip[0], clip[1]))
                     state[key][1] = float(np.clip(state[key][1] * np.exp(gamma * (lo - 0.025)), clip[0], clip[1]))
+                elif mode == 'add_quant':
+                    # er[tau] = I(y > q'_tau) - (1 - tau); clips log shift to [-1.5, 1.5]
+                    state[key] = np.clip(state[key] + gamma * er, -1.5, 1.5)
                 else:
                     state[key] = np.clip(state[key] * np.exp(gamma * (er - np.where(LEV < 0.5, LEV, 1 - LEV))), clip[0], clip[1])
                 j += 1
@@ -74,25 +75,30 @@ def run(e, mode, gamma, clip=(0.5, 3.0), track=False):
         v = np.atleast_1d(state[key])
         if mode == 'quant': v = np.delete(v, 11)   # the median slot is never scaled
         lo_s = min(lo_s, float(v.min())); hi_s = max(hi_s, float(v.max()))
-        # score this forecast with the state available at t.
-        # Rows whose median is zero have no centre to scale around, so they are
-        # left unchanged; this is the same guard rev_score.py applies.
-        flat = med[i] <= 0
+        # Rows whose median is zero have no centre to scale around; skip both
+        # scaling and state update for scale-around-median modes (consistent with rev_score.py).
+        flat = (med[i] <= 0) and (mode != 'add_quant')
+        if flat:
+            Qa[i] = Q[i]
+            continue
         if mode in ('scalar', 'shared'):
-            q = Q[i] if flat else np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
+            q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             er = 0.0 if (q[I[0.025]] <= y[i] <= q[I[0.975]]) else 1.0
         elif mode == 'two':
             su, sl = state[key]
             sc = np.where(Q[i] >= med[i], su, sl)
-            q = Q[i] if flat else np.maximum.accumulate(np.clip(med[i] + sc * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
+            q = np.maximum.accumulate(np.clip(med[i] + sc * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             er = (1.0 if y[i] > q[I[0.975]] else 0.0, 1.0 if y[i] < q[I[0.025]] else 0.0)
+        elif mode == 'add_quant':
+            q = np.maximum.accumulate(np.clip(np.expm1(np.log1p(Q[i]) + state[key]), 0, 1e6)); Qa[i] = q
+            er = (y[i] > q).astype(float) - (1.0 - LEV)
         else:
-            q = Q[i] if flat else np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
+            q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             eu = (y[i] > q).astype(float); el = (y[i] < q).astype(float)
             er = np.where(LEV < 0.5, el, eu)
-        # outcome becomes usable one week after the target
-        avail = tgt[i] + np.timedelta64(7, 'D')
-        pending.setdefault(key, []).append((avail, er))
+        if mode != 'shared' or h == 0:
+            avail = tgt[i] + np.timedelta64(7, 'D')
+            pending.setdefault(key, []).append((avail, er))
     return (Qa, (float(lo_s), float(hi_s))) if track else Qa
 
 def summarize(e, Qa):
@@ -109,6 +115,7 @@ def summarize(e, Qa):
         msk = (e.ph4 == ph).to_numpy()
         if msk.sum() == 0: continue
         out[ph] = {'n': int(msk.sum()), 'wis': float(w[msk].mean()), 'cov': float(c[msk].mean()),
+                   'lwis': float(lw[msk].mean()),
                    'd_wis': float((w[msk]-w0[msk]).mean()), 'd_cov': float((c[msk]-c0[msk]).mean())}
     return out
 
@@ -118,7 +125,7 @@ if __name__ == '__main__':
     e['reference_date'] = pd.to_datetime(e.reference_date)
     e = e.sort_values(['reference_date','location','horizon']).reset_index(drop=True)
     res = {}
-    for mode in ['scalar','two','quant']:
+    for mode in ['scalar','two','quant','add_quant']:
         for g in [0.05, 0.15, 0.30]:
             Qa, sr = run(e, mode, g, track=True)
             res[f'{mode}_{g}'] = summarize(e, Qa); res[f'{mode}_{g}']['srange'] = list(sr)
