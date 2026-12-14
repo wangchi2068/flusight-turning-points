@@ -36,7 +36,7 @@ The scripts expect a workspace laid out as `/workspace/study/hub` (hub clone), `
 bash code/run_all.sh
 ```
 
-Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `aci2` -> `rev2_extra` -> `rev2_lambda` -> `rev3_boot` -> `figs` -> `rev_figs` -> `rev3_figs`.
+Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `aci2` -> `rev2_extra` -> `rev2_lambda` -> `rev3_boot` -> `causal_aci` -> `causal_aci_tables` -> `figs` -> `rev_figs` -> `rev3_figs`. `causal_aci.py` is the script behind every online-scale number in the manuscript; `aci2.py` is kept for the legacy non-causal variant.
 
 ## Key results
 
@@ -47,8 +47,10 @@ Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `
 | Log-location shift: coverage, WIS change | 0.827, -34.7% |
 | Width term on the log scale, original vs shifted | 0.101 vs 0.101 |
 | Post-peak WIS, original vs log-location | 108.9 vs 413.3 |
-| Symmetric online scale, best pre-peak coverage | 0.665 (gamma = 0.30) |
-| Per-quantile online scale, best pre-peak coverage | 0.680 (gamma = 0.30) |
+| Symmetric online scale, best pre-peak coverage | 0.738 (gamma = 0.30) |
+| Symmetric online scale, post-peak WIS change at gamma = 0.30 | +13.0% |
+| Per-quantile online scale, best pre-peak coverage | 0.777 (gamma = 0.30) |
+| Per-quantile online scale, post-peak WIS change | +30.0% |
 | Growth gate, pooled WIS | 65.2 -> 60.5 (-7.2%) |
 | Growth gate held out on 2025-26 | +8.2 |
 
@@ -61,4 +63,4 @@ Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `
 
 ## Status
 
-The manuscript is a draft. `patches/P0-1-aci-correction.md` records a confirmed defect in the online-scale arm: the original update used outcomes before they were available and reset the scale at phase boundaries. Corrected tables and replacement text are in that file; `code/causal_aci.py` reproduces them. `patches/final-patches.md` lists four further corrections to apply before submission (three sentences that still say asymmetric methods were not run, a missing correlation in Table 6C, a clipping note in Table 7, and reference identifiers). All 43 references were checked against Crossref or arXiv on 2026-12-14; `patches/refs-with-ids.md` gives the identifiers.
+The manuscript is a draft. `patches/P0-1-aci-correction.md` records a confirmed defect in the online-scale arm: the original update used outcomes before they were available and reset the scale at phase boundaries. A first correction pass fixed the update order but left the clipping at its old default, so the published numbers mixed two clipping ranges; version 2 fixes the default to [0.5, 3.0], recomputes every table, and supersedes the earlier numbers. Corrected tables and replacement text are in that file; `code/causal_aci.py` and `code/causal_aci_tables.py` reproduce them. `patches/final-patches.md` lists four further corrections to apply before submission (three sentences that still say asymmetric methods were not run, a missing correlation in Table 6C, a clipping note in Table 7, and reference identifiers). All 43 references were checked against Crossref or arXiv on 2026-12-14; `patches/refs-with-ids.md` gives the identifiers.

@@ -18,42 +18,13 @@ def phase_stats(Qa, ph):
             'w90': float(np.mean(Qc[:, I[0.95]] - Qc[:, I[0.05]])),
             'pabove': float(np.mean(y[m] > Qc[:, I[0.975]])), 'pbelow': float(np.mean(y[m] < Qc[:, I[0.025]]))}
 
-def s_range(mode, gamma):
-    # replay the state without scoring, recording the range actually used
-    lo, hi = np.inf, -np.inf
-    state = {}; pending = {}
-    times = e.reference_date.to_numpy(); locs = e.location.to_numpy(); hs = e.horizon.to_numpy(int)
-    Q = Q0; med = e['median'].to_numpy(float)
-    for i in range(len(e)):
-        t = times[i]; key = (locs[i], hs[i]); h = hs[i]
-        if key not in state:
-            state[key] = 1.0 if mode == 'scalar' else np.ones(23)
-        lst = pending.get(key)
-        if lst:
-            j = 0
-            while j < len(lst) and lst[j][0] <= t:
-                er = lst[j][1]
-                if mode == 'scalar': state[key] = float(np.clip(state[key] * np.exp(gamma * (er - 0.05)), 0.5, 3.0))
-                else: state[key] = np.clip(state[key] * np.exp(gamma * (er - np.where(LEV < 0.5, LEV, 1 - LEV))), 0.5, 3.0)
-                j += 1
-            if j: del lst[:j]
-        v = np.atleast_1d(state[key]); lo = min(lo, float(v.min())); hi = max(hi, float(v.max()))
-        if mode == 'scalar':
-            q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6))
-            er = 0.0 if (q[I[0.025]] <= y[i] <= q[I[0.975]]) else 1.0
-        else:
-            q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6))
-            er = np.where(LEV < 0.5, (y[i] < q).astype(float), (y[i] > q).astype(float))
-        pending.setdefault(key, []).append((t + np.timedelta64(7 * h + 7, 'D'), er))
-    return lo, hi
-
 R = {'orig': {ph: phase_stats(Q0, ph) for ph in ['turn_peak', 'post_peak', 'stable', 'turn_trough', 'shoulder']}}
 for mode in ['scalar', 'two', 'quant']:
     for g in [0.05, 0.15, 0.30]:
-        Qa = run(e, mode, g)
+        Qa, sr = run(e, mode, g, track=True)
         tag = f'{mode}_{g}'
         R[tag] = {ph: phase_stats(Qa, ph) for ph in ['turn_peak', 'post_peak', 'stable', 'turn_trough', 'shoulder']}
-        R[tag]['_srange'] = list(s_range(mode, g))
+        R[tag]['_srange'] = list(sr)
         print(tag, {ph: (round(R[tag][ph]['cov'], 3), round(R[tag][ph]['wis'], 1)) for ph in ['turn_peak', 'post_peak', 'stable']},
               's', R[tag]['_srange'], flush=True)
 

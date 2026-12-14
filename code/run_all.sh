@@ -15,7 +15,9 @@ python3 code/rev_summary.py  # cluster bootstrap, cross-model, frontier
 python3 code/aci2.py         # per-horizon online scale, row-level scores
 python3 code/rev2_extra.py   # decomposition, ACI sweep, growth gate, season/horizon tables
 python3 code/rev2_lambda.py  # log-scale components and fixed-centre lambda profile
-python3 code/rev3_boot.py    # bootstrap for ACI and the multiplicative arm
+python3 code/rev3_boot.py     # bootstrap for the legacy ACI variant and the multiplicative arm
+python3 code/causal_aci.py    # causal online scale: nine configurations, shared-h0 control
+python3 code/causal_aci_tables.py  # online-scale tables 2A/2B/4/5/7 and their bootstrap intervals
 python3 code/figs.py         # figure 1
 python3 code/rev_figs.py     # figures 2, 4, 6, 7
 python3 code/rev3_figs.py    # figures 3, 5

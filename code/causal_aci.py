@@ -35,20 +35,22 @@ def logwis_vec(Q, y):
     den = K + 0.5
     return (0.5 * np.abs(yl - mm) + w + pb + pa) / den
 
-def run(e, mode, gamma, clip=(0.25, 8.0)):
+def run(e, mode, gamma, clip=(0.5, 3.0), track=False):
     # caller supplies e already sorted by reference_date, location, horizon
     Q = e[QC].to_numpy(float); y = e.y.to_numpy(float); med = e['median'].to_numpy(float)
     times = e.reference_date.to_numpy()
+    tgt = pd.to_datetime(e.target_end_date).to_numpy()
     locs = e.location.to_numpy(); hs = e.horizon.to_numpy(int)
     Qa = np.empty_like(Q)
+    lo_s, hi_s = np.inf, -np.inf
     state = {}
     pending = {}
     # pending[key] is a list of (available_time, error) in insertion order,
     # which is sorted because origins are processed in order.
     for i in range(len(e)):
-        t = times[i]; loc = locs[i]; h = hs[i]; key = (loc, h)
+        t = times[i]; loc = locs[i]; h = hs[i]; key = (loc, 0) if mode == 'shared' else (loc, h)
         if key not in state:
-            if mode == 'scalar': state[key] = 1.0
+            if mode in ('scalar', 'shared'): state[key] = 1.0
             elif mode == 'two': state[key] = [1.0, 1.0]      # upper, lower
             else: state[key] = np.ones(23)
         # apply outcomes that are now old enough
@@ -57,7 +59,7 @@ def run(e, mode, gamma, clip=(0.25, 8.0)):
             j = 0
             while j < len(lst) and lst[j][0] <= t:
                 er = lst[j][1]
-                if mode == 'scalar':
+                if mode in ('scalar', 'shared'):
                     state[key] = float(np.clip(state[key] * np.exp(gamma * (er - 0.05)), clip[0], clip[1]))
                 elif mode == 'two':
                     up, lo = er
@@ -67,8 +69,9 @@ def run(e, mode, gamma, clip=(0.25, 8.0)):
                     state[key] = np.clip(state[key] * np.exp(gamma * (er - np.where(LEV < 0.5, LEV, 1 - LEV))), clip[0], clip[1])
                 j += 1
             if j: del lst[:j]
+        v = np.atleast_1d(state[key]); lo_s = min(lo_s, float(v.min())); hi_s = max(hi_s, float(v.max()))
         # score this forecast with the state available at t
-        if mode == 'scalar':
+        if mode in ('scalar', 'shared'):
             q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             er = 0.0 if (q[I[0.025]] <= y[i] <= q[I[0.975]]) else 1.0
         elif mode == 'two':
@@ -81,9 +84,9 @@ def run(e, mode, gamma, clip=(0.25, 8.0)):
             eu = (y[i] > q).astype(float); el = (y[i] < q).astype(float)
             er = np.where(LEV < 0.5, el, eu)
         # outcome becomes usable one week after the target
-        avail = t + np.timedelta64(7 * h + 7, 'D')
+        avail = tgt[i] + np.timedelta64(7, 'D')
         pending.setdefault(key, []).append((avail, er))
-    return Qa
+    return (Qa, (float(lo_s), float(hi_s))) if track else Qa
 
 def summarize(e, Qa):
     y = e.y.to_numpy(float); Q0 = e[QC].to_numpy(float)
@@ -110,8 +113,8 @@ if __name__ == '__main__':
     res = {}
     for mode in ['scalar','two','quant']:
         for g in [0.05, 0.15, 0.30]:
-            Qa = run(e, mode, g)
-            res[f'{mode}_{g}'] = summarize(e, Qa)
+            Qa, sr = run(e, mode, g, track=True)
+            res[f'{mode}_{g}'] = summarize(e, Qa); res[f'{mode}_{g}']['srange'] = list(sr)
             r = res[f'{mode}_{g}']
             print(mode, g, f"peak {r['turn_peak']['cov']:.3f}/{r['turn_peak']['wis']:.1f}",
                   f"post {r['post_peak']['cov']:.3f}/{r['post_peak']['wis']:.1f}",
