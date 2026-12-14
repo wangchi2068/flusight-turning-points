@@ -25,4 +25,6 @@ python3 code/figs.py         # figure 1
 python3 code/rev_figs.py     # figures 2, 4, 6, 7
 python3 code/rev3_figs.py    # figures 3, 5
 
+python3 code/figs_manuscript.py figures/en  # figures 1-7 in English (causal online-scale arm)
+
 echo "done: figures in /workspace/out, tables in study/out"
