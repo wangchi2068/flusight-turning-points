@@ -189,7 +189,7 @@ Table 4 目前混用 `rev_summary`(seed 20261211)与 `rev3_boot`(seed 11)两轮�
 - **[15]** Gibbs, Cherian & Candès: *Journal of the Royal Statistical Society Series B*, **2025**, doi:10.1093/jrsssb/qkaf008(年份由 2023 改为 2025);
 - **[22]** Susmann, Chambaz & Josse: *Computo*, **2024**, doi:10.57750/edan-5f53(年份由 2023 改为 2024)。
 
-建议一并把 [9] NeurIPS 2021、[13] NeurIPS 2019、[17] NeurIPS 2019、[18] JMLR 2024、[19] ICML 2022 升为正式出处。
+同时把 [9] NeurIPS 2021、[13] NeurIPS 2019、[17] NeurIPS 2019、[18] JMLR 25 (2024)、[19] ICML 2022 升为正式出处;`refs-with-ids.md` 末尾给出这 5 条的完整出处。
 
 ## P1-1 补充:§3.2.4 与 §5.2 的口径
 

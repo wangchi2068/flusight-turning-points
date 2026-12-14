@@ -1,7 +1,8 @@
+from paths import P, F
 import pandas as pd, numpy as np, time
 LEV=np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC=[f"q{int(round(l*1000)):03d}" for l in LEV]; I={round(l,4):i for i,l in enumerate(LEV)}
-df=pd.read_pickle('out/rev_prep.pkl')
+df=pd.read_pickle(P('out/rev_prep.pkl'))
 df['b56']=df.b56.clip(-1.5,1.5); df['bh']=df.bh.clip(-1.5,1.5)
 df['b14']=df.b14.clip(-1.5,1.5); df['b28']=df.b28.clip(-1.5,1.5)
 df['s56']=df.s56.clip(0.5,3.0); df['d56']=df.d56.clip(-5000,5000)
@@ -72,4 +73,4 @@ for k,Q in V.items():
     df[f'{k}_wislog']=rl['wis']
     print(k,"count WIS",round(df[f'{k}_wis'].mean(),1),"turn-peak",round(df.loc[df.ph4=='turn_peak',f'{k}_wis'].mean(),1),
           "| log WIS",round(df[f'{k}_wislog'].mean(),4),"turn-peak",round(df.loc[df.ph4=='turn_peak',f'{k}_wislog'].mean(),4))
-df.to_pickle('out/rev.pkl'); print("saved",df.shape)
+df.to_pickle(P('out/rev.pkl')); print("saved",df.shape)

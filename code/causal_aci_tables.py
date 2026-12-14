@@ -1,9 +1,11 @@
 """Tables and bootstrap intervals for the causal online scale update."""
+from paths import P, F
+
 import pandas as pd, numpy as np, json
-src = open('/workspace/study/code/causal_aci.py').read().split("if __name__")[0]
+src = open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'causal_aci.py')).read().split("if __name__")[0]
 exec(src)
 
-d = pd.read_pickle('/workspace/study/out/rev.pkl')
+d = pd.read_pickle(P('out/rev.pkl'))
 e = d[(d.model == 'FluSight-ensemble') & (d.location != 'US') & (d.season < 2026)].copy()
 e['reference_date'] = pd.to_datetime(e.reference_date)
 e = e.sort_values(['reference_date', 'location', 'horizon']).reset_index(drop=True)
@@ -52,5 +54,5 @@ for tag in ['scalar_0.05', 'scalar_0.3', 'quant_0.3']:
         R[f'boot_{tag}_{ph}'] = boot(Qa, tag, ph)
         print('boot', tag, ph, R[f'boot_{tag}_{ph}'], flush=True)
 
-json.dump(R, open('/workspace/study/out/causal_aci_tables.json', 'w'), indent=1, default=float)
+json.dump(R, open(P('out/causal_aci_tables.json'), 'w'), indent=1, default=float)
 print('saved')

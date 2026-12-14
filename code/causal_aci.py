@@ -5,6 +5,8 @@ whose target week is at least one week old (target_end_date + 7 <= t), the same
 availability rule as the bias windows. No phase slicing and no state reset:
 phases are used only when the scored rows are aggregated afterwards.
 """
+from paths import P, F
+
 import pandas as pd, numpy as np, json, sys
 
 LEV = np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
@@ -70,17 +72,20 @@ def run(e, mode, gamma, clip=(0.5, 3.0), track=False):
                 j += 1
             if j: del lst[:j]
         v = np.atleast_1d(state[key]); lo_s = min(lo_s, float(v.min())); hi_s = max(hi_s, float(v.max()))
-        # score this forecast with the state available at t
+        # score this forecast with the state available at t.
+        # Rows whose median is zero have no centre to scale around, so they are
+        # left unchanged; this is the same guard rev_score.py applies.
+        flat = med[i] <= 0
         if mode in ('scalar', 'shared'):
-            q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
+            q = Q[i] if flat else np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             er = 0.0 if (q[I[0.025]] <= y[i] <= q[I[0.975]]) else 1.0
         elif mode == 'two':
             su, sl = state[key]
             sc = np.where(Q[i] >= med[i], su, sl)
-            q = np.maximum.accumulate(np.clip(med[i] + sc * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
+            q = Q[i] if flat else np.maximum.accumulate(np.clip(med[i] + sc * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             er = (1.0 if y[i] > q[I[0.975]] else 0.0, 1.0 if y[i] < q[I[0.025]] else 0.0)
         else:
-            q = np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
+            q = Q[i] if flat else np.maximum.accumulate(np.clip(med[i] + state[key] * (Q[i] - med[i]), 0, 1e6)); Qa[i] = q
             eu = (y[i] > q).astype(float); el = (y[i] < q).astype(float)
             er = np.where(LEV < 0.5, el, eu)
         # outcome becomes usable one week after the target
@@ -106,7 +111,7 @@ def summarize(e, Qa):
     return out
 
 if __name__ == '__main__':
-    d = pd.read_pickle('/workspace/study/out/rev.pkl')
+    d = pd.read_pickle(P('out/rev.pkl'))
     e = d[(d.model == 'FluSight-ensemble') & (d.location != 'US') & (d.season < 2026)].copy()
     e['reference_date'] = pd.to_datetime(e.reference_date)
     e = e.sort_values(['reference_date','location','horizon']).reset_index(drop=True)
@@ -120,4 +125,4 @@ if __name__ == '__main__':
                   f"post {r['post_peak']['cov']:.3f}/{r['post_peak']['wis']:.1f}",
                   f"stable {r['stable']['cov']:.3f}/{r['stable']['wis']:.1f}",
                   f"overall {r['cov']:.3f}/{r['wis']:.1f}", flush=True)
-    json.dump(res, open('/workspace/study/out/causal_aci.json','w'), indent=1, default=float)
+    json.dump(res, open(P('out/causal_aci.json'),'w'), indent=1, default=float)

@@ -1,9 +1,10 @@
+from paths import P, F
 import pandas as pd, numpy as np, time
 LEV=np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC=[f"q{int(round(l*1000)):03d}" for l in LEV]
 I={round(l,4):i for i,l in enumerate(LEV)}
 
-df=pd.read_pickle('/workspace/study/out/scored.pkl')
+df=pd.read_pickle(P('out/scored.pkl'))
 df=df.reset_index(drop=True)
 df['med_log']=np.log1p(df['median'].to_numpy(float))
 df['r']=np.log1p(df['y'].to_numpy(float))-df['med_log']
@@ -64,5 +65,5 @@ for name,Q in variants.items():
     t=time.time(); res=metrics(Q,y)
     for c,v in res.items(): df[f'{name}_{c}']=v
     print(name,round(time.time()-t,1),"s")
-df.to_pickle('/workspace/study/out/recal.pkl')
+df.to_pickle(P('out/recal.pkl'))
 print("saved",df.shape)

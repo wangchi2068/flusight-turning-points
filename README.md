@@ -21,7 +21,7 @@ results/       small summary JSON/CSV outputs from the analysis
 FluSight forecast hub: <https://github.com/cdcepi/FluSight-forecast-hub>
 
 - 4,810 submission files from 144 models, target `wk inc flu hosp`, 23 quantiles, horizons 0-3.
-- Truth: the hub's hospital-admission file for 53 jurisdictions, 2022-02-05 to 2026-12-05, final revised values.
+- Truth: the hub's hospital-admission file for 53 jurisdictions, 2022-02-05 to 2026-12-05, final revised values, from hub commit `2eb3924` (see `results/hub_commit.txt`).
 - Main panel: 52 non-US jurisdictions. The US national series (44.8% of total WIS) is reported separately.
 - Partial 2026-27 season (8,943 forecasts) is excluded from the main summaries.
 
@@ -31,7 +31,7 @@ Python 3.14 with pandas 3.1.1, numpy 2.5.4, scipy 1.18.1, matplotlib 3.11.2. Six
 
 ## Reproducing
 
-The scripts expect a workspace laid out as `/workspace/study/hub` (hub clone), `/workspace/study/out` (intermediates) and `/workspace/out` (figures), and several use absolute paths. Adjust those paths or reproduce in that layout.
+The scripts resolve paths through `code/paths.py`: `FLUSIGHT_STUDY` (default `/workspace/study`) must contain `hub/` (the FluSight hub clone) and `out/` (intermediates), and figures are written to `FLUSIGHT_FIGS` (default `/workspace/out`). Set the two variables to reproduce in another layout. The hub commit used here is recorded in `results/hub_commit.txt`.
 
 ```bash
 bash code/run_all.sh

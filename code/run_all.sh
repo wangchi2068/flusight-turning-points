@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Full analysis chain, in the order reported in the manuscript appendix.
-# Expected layout: a working directory containing study/hub (FluSight hub clone),
-# study/out (intermediates) and /workspace/out (figures). Scripts use absolute
-# paths under /workspace/study; edit those paths if you run elsewhere.
+# Layout: FLUSIGHT_STUDY (default /workspace/study) holds hub/ (FluSight hub
+# clone) and out/ (intermediates); figures go to FLUSIGHT_FIGS (default
+# /workspace/out). Override either variable to run elsewhere.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

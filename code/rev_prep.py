@@ -1,7 +1,8 @@
+from paths import P, F
 import pandas as pd, numpy as np, time
 LEV=np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC=[f"q{int(round(l*1000)):03d}" for l in LEV]
-df=pd.read_pickle('out/scored.pkl').reset_index(drop=True)
+df=pd.read_pickle(P('out/scored.pkl')).reset_index(drop=True)
 df['med_log']=np.log1p(df['median'].to_numpy(float))
 df['r']=np.log1p(df.y.to_numpy(float))-df.med_log
 df['ref_i']=df.reference_date.values.astype('datetime64[D]').astype(np.int64)
@@ -39,4 +40,4 @@ df=df.merge(B28[['model','location','ref_i','b']].rename(columns={'b':'b28'}),on
 df=df.merge(B14[['model','location','ref_i','b']].rename(columns={'b':'b14'}),on=['model','location','ref_i'],how='left')
 for c in ['b56','s56','d56','bh','b28','b14']: df[c]=df[c].fillna(0 if c!='s56' else 1)
 df['s56']=df.s56.fillna(1.0)
-df.to_pickle('out/rev_prep.pkl'); print("saved",df.shape)
+df.to_pickle(P('out/rev_prep.pkl')); print("saved",df.shape)

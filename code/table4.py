@@ -7,14 +7,16 @@ arm, and writes out/table4.json.
 
 Usage: python3 code/table4.py
 """
+from paths import P, F
+
 import json
 import numpy as np, pandas as pd
 
-src = open('/workspace/study/code/causal_aci.py').read().split("if __name__")[0]
+src = open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'causal_aci.py')).read().split("if __name__")[0]
 exec(src)
 
-REV = '/workspace/study/out/rev.pkl'
-OUT = '/workspace/study/out/table4.json'
+REV = P('out/rev.pkl')
+OUT = P('out/table4.json')
 B = 10000
 SEED = 11
 

@@ -1,0 +1,2 @@
+FluSight-forecast-hub commit 2eb3924b079a4e4ea2a8efa920c26cce5933a634
+https://github.com/cdcepi/FluSight-forecast-hub/tree/2eb3924b079a4e4ea2a8efa920c26cce5933a634

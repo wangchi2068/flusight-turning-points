@@ -6,10 +6,12 @@ C. Bias estimates against the realised log error of the median.
 
 All inputs come from out/rev.pkl, produced by rev_score.py. Output: out/sensitivity.json.
 """
+from paths import P, F
+
 import pandas as pd, numpy as np, json
 
-REV = '/workspace/study/out/rev.pkl'
-OUT = '/workspace/study/out/sensitivity.json'
+REV = P('out/rev.pkl')
+OUT = P('out/sensitivity.json')
 
 
 def main():

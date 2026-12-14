@@ -1,7 +1,8 @@
+from paths import P, F
 import pandas as pd, numpy as np
 LEV=np.array([0.01,0.025,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,0.975,0.99])
 QC=[f"q{int(round(l*1000)):03d}" for l in LEV]; I={round(l,4):i for i,l in enumerate(LEV)}
-d=pd.read_pickle('/workspace/study/out/rev.pkl')
+d=pd.read_pickle(P('out/rev.pkl'))
 e=d[(d.model=='FluSight-ensemble')&(d.location!='US')&(d.season<2026)].copy()
 def wis_vec(Q,y):
     Q=np.maximum.accumulate(np.clip(Q,0,1e6),axis=1); mm=Q[:,11]
@@ -32,5 +33,5 @@ for ph in ['turn_peak','post_peak','turn_trough','stable','shoulder']:
     out=np.empty(len(Q)); out[sub['_i'].to_numpy()]=w
     outc=np.empty(len(Q)); outc[sub['_i'].to_numpy()]=c
     rows.append(pd.DataFrame({'idx':pw,'aci2_wis':out,'aci2_cov95':outc}))
-pd.concat(rows).to_csv('/workspace/study/out/aci2.csv',index=False)
+pd.concat(rows).to_csv(P('out/aci2.csv'),index=False)
 print('aci2 done',sum(len(r) for r in rows))

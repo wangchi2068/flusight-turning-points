@@ -11,11 +11,13 @@ the honest comparison.
 Outputs
   out/gate.json          strategy table, per-season table, bootstrap interval, LOSO
 """
+from paths import P, F
+
 import pandas as pd, numpy as np, json
 
-REV = '/workspace/study/out/rev.pkl'
-TRUTH = '/workspace/study/hub/target-data/target-hospital-admissions.csv'
-OUT = '/workspace/study/out/gate.json'
+REV = P('out/rev.pkl')
+TRUTH = P('hub/target-data/target-hospital-admissions.csv')
+OUT = P('out/gate.json')
 
 TAUS = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45]
 PHASES = ['turn_peak', 'post_peak', 'turn_trough', 'stable', 'shoulder']

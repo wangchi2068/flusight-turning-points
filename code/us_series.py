@@ -4,10 +4,12 @@ The national series carries 44.8% of total WIS and turns at its own dates, so it
 is scored on its own peak labels rather than pooled with the panel. Output:
 out/us_series.json.
 """
+from paths import P, F
+
 import pandas as pd, numpy as np, json
 
-REV = '/workspace/study/out/rev.pkl'
-OUT = '/workspace/study/out/us_series.json'
+REV = P('out/rev.pkl')
+OUT = P('out/us_series.json')
 
 
 def main():

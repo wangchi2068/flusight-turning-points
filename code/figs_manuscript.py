@@ -10,13 +10,15 @@ match the corrected tables rather than the legacy aci2 path.
 
 Usage:  python3 code/figs_manuscript.py [outdir]     (default /workspace/out/en)
 """
+from paths import P, F
+
 import sys, json
 import pandas as pd, numpy as np, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/workspace/out/en'
+OUT = sys.argv[1] if len(sys.argv) > 1 else F('en')
 import os
 os.makedirs(OUT, exist_ok=True)
 
@@ -24,18 +26,18 @@ plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['font.family'] = 'DejaVu Sans'
 NAVY = '#1E3A5F'; RUST = '#C85A32'; GREEN = '#2E6F5E'; GREY = '#64748B'; GOLD = '#B08968'
 
-rec = pd.read_pickle('/workspace/study/out/recal.pkl')
-rev = pd.read_pickle('/workspace/study/out/rev.pkl')
-R = json.load(open('/workspace/study/out/rev_summary.json'))
-B3 = json.load(open('/workspace/study/out/rev3_boot.json'))
-CA = json.load(open('/workspace/study/out/causal_aci_tables.json'))
-LAM = pd.read_csv('/workspace/study/out/rev2_lambda.csv')
-HOR = pd.read_csv('/workspace/study/out/rev2_horizon.csv')
-PER = pd.read_csv('/workspace/study/out/rev_per_model.csv')
-truth = pd.read_csv('/workspace/study/hub/target-data/target-hospital-admissions.csv',
+rec = pd.read_pickle(P('out/recal.pkl'))
+rev = pd.read_pickle(P('out/rev.pkl'))
+R = json.load(open(P('out/rev_summary.json')))
+B3 = json.load(open(P('out/rev3_boot.json')))
+CA = json.load(open(P('out/causal_aci_tables.json')))
+LAM = pd.read_csv(P('out/rev2_lambda.csv'))
+HOR = pd.read_csv(P('out/rev2_horizon.csv'))
+PER = pd.read_csv(P('out/rev_per_model.csv'))
+truth = pd.read_csv(P('hub/target-data/target-hospital-admissions.csv'),
                     parse_dates=['date'])
 truth['location'] = truth.location.astype(str)
-ev = pd.read_csv('/workspace/study/out/events.csv', parse_dates=['event_date'])
+ev = pd.read_csv(P('out/events.csv'), parse_dates=['event_date'])
 
 e = rev[(rev.model == 'FluSight-ensemble') & (rev.location != 'US') & (rev.season < 2026)]
 er = rec[(rec.model == 'FluSight-ensemble') & (rec.location != 'US') & (rec.season < 2026)]
