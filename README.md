@@ -2,7 +2,7 @@
 
 Analysis code, figures and materials for the manuscript *Turning-point coverage deficits in influenza hospital-admission forecasts: location, width and lag*.
 
-The study asks where the coverage of the FluSight ensemble goes when an epidemic turns. Using 668,633 scored forecasts from 52 US subnational jurisdictions (50 states, DC, and Puerto Rico) over three complete seasons (180 events; 183 across all 53 jurisdictions, the extra 3 peaks belonging to the US national series), it separates a one-sided location error from a width error, shows why a location correction does not survive the peak, and tests whether a strictly causal lag-1 growth gate can isolate accelerating phases.
+The study asks where the coverage of the FluSight ensemble goes when an epidemic turns, why lagging recalibration collides with a post-peak ceiling, and how to fix it causally. Using 668,633 scored forecasts from 52 US subnational jurisdictions (50 states, DC, and Puerto Rico) over three complete seasons (180 events; 183 across all 53 jurisdictions, the extra 3 peaks belonging to the US national series), it separates a one-sided location error from a width error, shows why lagging hospital growth gates fail cross-season transfer, and introduces **Leading-ED Asymmetric Upper-Tail Recalibration** (`ED-accel + upper-tail`) using CDC NSSP emergency-department influenza visits (`target-ed-visits-prop.csv`) to achieve statistically significant all-phase WIS reductions across every individual season.
 
 ## What is here
 
@@ -21,7 +21,7 @@ results/       small summary JSON/CSV outputs from the analysis
 FluSight forecast hub: <https://github.com/cdcepi/FluSight-forecast-hub>
 
 - 4,810 submission files from 144 models, target `wk inc flu hosp`, 23 quantiles, horizons 0-3.
-- Truth: the hub's hospital-admission file for 53 jurisdictions, 2022-02-05 to 2026-12-05, final revised values, from hub commit `2eb3924` (see `results/hub_commit.txt`).
+- Truth: the hub's hospital-admission file (`target-hospital-admissions.csv`, 53 jurisdictions) and NSSP ED influenza-visit proportion file (`target-ed-visits-prop.csv`, 52 jurisdictions), 2022-02-05/2022-10-01 to 2026-12-05, from hub commit `2eb3924` (see `results/hub_commit.txt`).
 - Main panel: 52 US subnational jurisdictions. The US national series (44.9% of ensemble total WIS) is reported separately.
 - Partial 2026-27 season (8,943 forecasts) is excluded from the main summaries.
 
@@ -37,7 +37,7 @@ The scripts resolve paths through `code/paths.py`: `FLUSIGHT_STUDY` (default `/w
 bash code/run_all.sh
 ```
 
-Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `diag_fig` -> `figs_manuscript`. `causal_aci.py` produces all causal online-scale, per-quantile, unanchored additive quantile (`add_quant`), and `shared-h0` results; `gate.py` runs the strictly causal lag-1 growth gate (`target_end_date <= reference_date - 7d`) and LOSO ablations; `vintage_sensitivity.py` evaluates real-time hub snapshots (2024–26) and additional reporting delay; `robustness_extra.py` runs the `(h, d)` disaggregation, calibrated peak-selection null check, and per-100k / log-WIS robustness checks; `prose_diagnostics.py` saves all in-text WIS component shares, Fig. 6 growth-bin coverages, and phase precedence overlap counts into `results/prose_diagnostics.json`.
+Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `leading_ed` -> `diag_fig` -> `figs_manuscript`. `causal_aci.py` produces all causal online-scale, per-quantile, unanchored additive quantile (`add_quant`), and `shared-h0` results; `gate.py` runs the strictly causal lag-1 hospitalization growth gate (`target_end_date <= reference_date - 7d`) and LOSO ablations; `vintage_sensitivity.py` evaluates real-time hub snapshots (2024–26) and additional reporting delay; `robustness_extra.py` runs the `(h, d)` disaggregation, calibrated peak-selection null check, and per-100k / log-WIS robustness checks; `prose_diagnostics.py` saves all in-text diagnostics (`results/prose_diagnostics.json`); `leading_ed.py` computes the Leading-ED Asymmetric Upper-Tail Recalibration method, ablations, per-season CIs, and simultaneous 2025–26 ED+hospital vintage checks (`results/leading_ed.json`).
 
 ## Key results
 
@@ -52,8 +52,12 @@ Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev
 | Symmetric online scale, post-peak WIS change at gamma = 0.30 | +13.0% |
 | Per-quantile scale adaptation, best pre-peak coverage | 0.777 (gamma = 0.30, post-peak +29.9%) |
 | Unanchored additive quantile tracker, best pre-peak coverage | 0.856 (gamma = 0.30, post-peak +174.5%) |
-| Causal lag-1 growth gate (tau = 0.20), pooled WIS | 65.2 -> 77.4 (+18.8%) |
-| Causal lag-1 growth gate LOSO mean delta (best ablation) | +5.5 (+2.4 non-decelerating) |
+| Causal lag-1 hosp gate (tau = 0.20), pooled WIS | 65.2 -> 77.4 (+12.2, LOSO fails) |
+| **Leading-ED accel + upper-tail, pooled all-phase WIS** | **65.2 -> 62.2 (-2.95, 95% CI [-3.73, -2.26])** |
+| Leading-ED accel + upper-tail, per-season delta (23-24 / 24-25 / 25-26) | -1.00 / -6.25 / -1.87 (all 95% CIs < 0) |
+| Leading-ED accel + upper-tail, pre-peak cov / WIS; post-peak cov / WIS | 0.675 / 231.5; 0.922 / 111.2 |
+| Leading-ED accel + upper-tail, 2024-26 RT hosp / 2025-26 RT both / lag-14 | -3.57 / -1.50 / -1.19 (all CIs < 0) |
+| Leading-ED accel + upper-tail, per-100k WIS / log-WIS delta | -0.044 [-0.053, -0.036] / -0.0071 [-0.0082, -0.0061] |
 
 ## Caveats
 

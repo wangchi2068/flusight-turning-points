@@ -1,9 +1,10 @@
-"""Manuscript figures 1-7, English labels, regenerated from saved outputs.
+"""Manuscript figures 1-8, English labels, regenerated from saved outputs.
 
 Every panel is drawn from files already produced by the chain:
   out/recal.pkl, out/rev.pkl, out/rev_summary.json, out/table4.json,
   out/rev2_lambda.csv, out/rev2_horizon.csv, out/rev_per_model.csv,
-  out/causal_aci_tables.json, hub/target-data/target-hospital-admissions.csv.
+  out/causal_aci_tables.json, out/leading_ed.json,
+  hub/target-data/target-hospital-admissions.csv.
 
 Usage:  python3 code/figs_manuscript.py [outdir]     (default FLUSIGHT_FIGS/en)
 """
@@ -26,6 +27,7 @@ rec = pd.read_pickle(P('out/recal.pkl'))
 rev = pd.read_pickle(P('out/rev.pkl'))
 R = json.load(open(P('out/rev_summary.json')))
 CA = json.load(open(P('out/causal_aci_tables.json')))
+ED = json.load(open(P('out/leading_ed.json')))
 T4 = json.load(open(P('out/table4.json')))
 LAM = pd.read_csv(P('out/rev2_lambda.csv'))
 HOR = pd.read_csv(P('out/rev2_horizon.csv'))
@@ -340,6 +342,62 @@ for s in ['top', 'right']:
     ax.spines[s].set_visible(False)
 ax.grid(color='#E2E8F0', lw=.7); ax.set_axisbelow(True)
 fig.tight_layout(); save(fig, 'fig7-models')
+
+
+# ---------------- Figure 8: Leading-ED asymmetric upper-tail recalibration ----------------
+fig, ax = plt.subplots(1, 2, figsize=(12.8, 4.6), gridspec_kw={'width_ratios': [1.0, 1.35]})
+# Panel A: Pre-peak vs post-peak ROC-AUC (lag-1 hospital vs lag-1 ED growth)
+seasons_lbl = ['2023–24', '2024–25', '2025–26']
+s_keys = ['2023', '2024', '2025']
+x = np.arange(3); w = 0.34
+auc_g0 = [ED['auc_comparison'][k]['g0_pk_vs_post'] for k in s_keys]
+auc_ed = [ED['auc_comparison'][k]['ged0_pk_vs_post'] for k in s_keys]
+b1 = ax[0].bar(x - w / 2, auc_g0, w, color=GREY, label='Hospital lag-1 growth ($g_0$)')
+b2 = ax[0].bar(x + w / 2, auc_ed, w, color=NAVY, label='NSSP ED lag-1 growth ($g_{\\mathrm{ED},0}$)')
+for bars, c in [(b1, GREY), (b2, NAVY)]:
+    for bar in bars:
+        h = bar.get_height()
+        ax[0].text(bar.get_x() + bar.get_width() / 2, h + 0.012, f'{h:.3f}',
+                   ha='center', va='bottom', fontsize=8.0, color=c, fontweight='bold')
+ax[0].axhline(0.5, color='#94A3B8', ls='--', lw=0.9)
+ax[0].set_xticks(x); ax[0].set_xticklabels(seasons_lbl, fontsize=9)
+ax[0].set_ylim(0.45, 0.86)
+ax[0].set_ylabel('ROC-AUC (pre-peak vs. post-peak)', fontsize=9.5)
+ax[0].legend(frameon=False, fontsize=8.2, loc='upper left')
+ax[0].set_title('A  Pre-peak vs. post-peak discrimination', loc='left', fontsize=10.5, color=NAVY)
+ax[0].spines['top'].set_visible(False); ax[0].spines['right'].set_visible(False)
+ax[0].grid(axis='y', color='#E2E8F0', lw=0.7); ax[0].set_axisbelow(True)
+
+# Panel B: All-phase paired delta WIS (95% cluster-bootstrap CI)
+rows_b = [
+    ('Lag-1 hosp gate (τ=0.20, sym.)', ED['arms']['hosp_gate_sym_020']['all_delta'], ED['arms']['hosp_gate_sym_020']['all_delta_ci'], RUST),
+    ('Unconditional upper-tail', ED['arms']['uncond_upper']['all_delta'], ED['arms']['uncond_upper']['all_delta_ci'], GOLD),
+    ('Lag-1 hosp accel + upper-tail', ED['arms']['hosp_accel_upper']['all_delta'], ED['arms']['hosp_accel_upper']['all_delta_ci'], GREY),
+    ('Leading-ED LOSO + upper-tail', ED['arms']['ed_loso_upper']['all_delta'], ED['arms']['ed_loso_upper']['all_delta_ci'], GREEN),
+    ('Leading-ED pos + upper-tail', ED['arms']['ed_pos_upper']['all_delta'], ED['arms']['ed_pos_upper']['all_delta_ci'], GREEN),
+    ('Leading-ED accel + upper-tail (Pooled)', ED['arms']['ed_accel_upper']['all_delta'], ED['arms']['ed_accel_upper']['all_delta_ci'], NAVY),
+    ('  2023–24 (ED accel + upper-tail)', ED['arms']['ed_accel_upper']['seasons']['2023']['delta_wis'], ED['arms']['ed_accel_upper']['seasons']['2023']['delta_ci'], NAVY),
+    ('  2024–25 (ED accel + upper-tail)', ED['arms']['ed_accel_upper']['seasons']['2024']['delta_wis'], ED['arms']['ed_accel_upper']['seasons']['2024']['delta_ci'], NAVY),
+    ('  2025–26 (ED accel + upper-tail)', ED['arms']['ed_accel_upper']['seasons']['2025']['delta_wis'], ED['arms']['ed_accel_upper']['seasons']['2025']['delta_ci'], NAVY),
+]
+rows_b = rows_b[::-1]
+yb = np.arange(len(rows_b))
+for i, (lab, est, ci, c) in enumerate(rows_b):
+    ax[1].plot([ci[0], ci[1]], [i, i], color=c, lw=2.0)
+    ax[1].scatter([est], [i], color=c, s=46 if 'Pooled' not in lab else 64, zorder=4)
+    txt_x = ci[1] + 0.45 if est >= 0 else ci[0] - 0.45
+    ha = 'left' if est >= 0 else 'right'
+    ax[1].text(txt_x, i, f'{est:+.2f}', va='center', ha=ha, fontsize=7.8, color=c,
+               fontweight='bold' if 'Pooled' in lab else 'normal')
+ax[1].axhline(2.5, color='#CBD5E1', ls=':', lw=1.0)
+ax[1].axvline(0, color='#0F172A', lw=1.1)
+ax[1].set_yticks(yb); ax[1].set_yticklabels([r[0] for r in rows_b], fontsize=8.3)
+ax[1].set_xlim(-12.5, 19.2)
+ax[1].set_xlabel('All-phase paired ΔWIS (count scale; negative = improvement)', fontsize=9.2)
+ax[1].set_title('B  All-phase ΔWIS across ablations & seasons', loc='left', fontsize=10.5, color=NAVY)
+ax[1].spines['top'].set_visible(False); ax[1].spines['right'].set_visible(False)
+ax[1].grid(axis='x', color='#E2E8F0', lw=0.7); ax[1].set_axisbelow(True)
+fig.tight_layout(); save(fig, 'fig8-leading-ed')
 
 print('figures written to', OUT)
 print('growth n', tmp['n'].tolist(), 'excl', len(_x))

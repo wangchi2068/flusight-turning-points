@@ -25,6 +25,7 @@ python3 code/causal_aci_tables.py   # online-scale & add_quant tables and B=10,0
 python3 code/vintage_sensitivity.py # real-time vintages (2024-26) & lag-2 sensitivity (if vintages staged)
 python3 code/robustness_extra.py    # (h,d) disaggregation, null peak check, per-100k & log-WIS
 python3 code/prose_diagnostics.py   # WIS shares, target-week bins, precedence overlap check
+python3 code/leading_ed.py          # Leading-ED asymmetric upper-tail recalibration & ablations
 python3 code/diag_fig.py            # three-panel diagnostic figure (figures/diag-three-checks.png)
 python3 code/figs_manuscript.py figures/en  # all 7 manuscript figures in English
 
