@@ -238,7 +238,7 @@ def main():
             'trigger': float(u20[m_s].mean()),
         }
     R['by_season'] = per
-    R['pooled_delta_ci'] = boot_delta(e, gated_mask(u20, logw, orig) - orig, B=10000, seed=42)
+    R['pooled_delta_ci'] = boot_delta(e, gated_mask(u20, logw, orig) - orig, B=10000, seed=11)
 
     loso = {}
     in_season_best = {}

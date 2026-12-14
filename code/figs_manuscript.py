@@ -370,7 +370,7 @@ ax[0].grid(axis='y', color='#E2E8F0', lw=0.7); ax[0].set_axisbelow(True)
 
 # Panel B: All-phase paired delta WIS (95% cluster-bootstrap CI)
 rows_b = [
-    ('Lag-1 hosp gate (τ=0.20, sym.)', ED['arms']['hosp_gate_sym_020']['all_delta'], ED['arms']['hosp_gate_sym_020']['all_delta_ci'], RUST),
+    ('Lag-1 hosp gate (θ=0.20, sym.)', ED['arms']['hosp_gate_sym_020']['all_delta'], ED['arms']['hosp_gate_sym_020']['all_delta_ci'], RUST),
     ('Unconditional upper-tail', ED['arms']['uncond_upper']['all_delta'], ED['arms']['uncond_upper']['all_delta_ci'], GOLD),
     ('Lag-1 hosp accel + upper-tail', ED['arms']['hosp_accel_upper']['all_delta'], ED['arms']['hosp_accel_upper']['all_delta_ci'], GREY),
     ('Leading-ED LOSO + upper-tail', ED['arms']['ed_loso_upper']['all_delta'], ED['arms']['ed_loso_upper']['all_delta_ci'], GREEN),
@@ -387,11 +387,11 @@ for i, (lab, est, ci, c) in enumerate(rows_b):
     ax[1].scatter([est], [i], color=c, s=46 if 'Pooled' not in lab else 64, zorder=4)
     txt_x = ci[1] + 0.45 if est >= 0 else ci[0] - 0.45
     ha = 'left' if est >= 0 else 'right'
-    ax[1].text(txt_x, i, f'{est:+.2f}', va='center', ha=ha, fontsize=7.8, color=c,
+    ax[1].text(txt_x, i, f'{est:+.2f}', va='center', ha=ha, fontsize=8.3, color=c,
                fontweight='bold' if 'Pooled' in lab else 'normal')
 ax[1].axhline(2.5, color='#CBD5E1', ls=':', lw=1.0)
 ax[1].axvline(0, color='#0F172A', lw=1.1)
-ax[1].set_yticks(yb); ax[1].set_yticklabels([r[0] for r in rows_b], fontsize=8.3)
+ax[1].set_yticks(yb); ax[1].set_yticklabels([r[0] for r in rows_b], fontsize=8.8)
 ax[1].set_xlim(-12.5, 19.2)
 ax[1].set_xlabel('All-phase paired ΔWIS (count scale; negative = improvement)', fontsize=9.2)
 ax[1].set_title('B  All-phase ΔWIS across ablations & seasons', loc='left', fontsize=10.5, color=NAVY)

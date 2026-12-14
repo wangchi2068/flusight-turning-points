@@ -27,6 +27,6 @@ python3 code/robustness_extra.py    # (h,d) disaggregation, null peak check, per
 python3 code/prose_diagnostics.py   # WIS shares, target-week bins, precedence overlap check
 python3 code/leading_ed.py          # Leading-ED asymmetric upper-tail recalibration & ablations
 python3 code/diag_fig.py            # three-panel diagnostic figure (figures/diag-three-checks.png)
-python3 code/figs_manuscript.py figures/en  # all 7 manuscript figures in English
+python3 code/figs_manuscript.py figures/en  # all 8 manuscript figures in English
 
 echo "done: tables in FLUSIGHT_STUDY/out, figures in figures/en and FLUSIGHT_FIGS"

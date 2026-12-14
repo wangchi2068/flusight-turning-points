@@ -1,6 +1,6 @@
 # Turning-point coverage deficits in influenza hospital-admission forecasts
 
-Analysis code, figures and materials for the manuscript *Turning-point coverage deficits in influenza hospital-admission forecasts: location, width and lag*.
+Analysis code, figures and materials for the manuscript *Turning-point coverage deficits in influenza hospital-admission forecasts: location, width, lag and leading-indicator recalibration*.
 
 The study asks where the coverage of the FluSight ensemble goes when an epidemic turns, why lagging recalibration collides with a post-peak ceiling, and how to fix it causally. Using 668,633 scored forecasts from 52 US subnational jurisdictions (50 states, DC, and Puerto Rico) over three complete seasons (180 events; 183 across all 53 jurisdictions, the extra 3 peaks belonging to the US national series), it separates a one-sided location error from a width error, shows why lagging hospital growth gates fail cross-season transfer, and introduces **Leading-ED Asymmetric Upper-Tail Recalibration** (`ED-accel + upper-tail`) using CDC NSSP emergency-department influenza visits (`target-ed-visits-prop.csv`) to achieve statistically significant all-phase WIS reductions across every individual season.
 
@@ -31,13 +31,13 @@ Python 3.11 with numpy, pandas, scipy, and matplotlib (all verified outputs rege
 
 ## Reproducing
 
-The scripts resolve paths through `code/paths.py`: `FLUSIGHT_STUDY` (default `/workspace/study`) must contain `hub/` (the FluSight hub clone) and `out/` (intermediates), `FLUSIGHT_VINTAGES` (optional, default `<FLUSIGHT_STUDY>/../vintages`) holds historical truth CSV snapshots and `manifest.json` for `vintage_sensitivity.py`, and figures are written to `FLUSIGHT_FIGS` (default `/workspace/out`). Set these variables to reproduce in another layout. The hub commit used here is recorded in `results/hub_commit.txt`.
+The scripts resolve paths through `code/paths.py`: `FLUSIGHT_STUDY` (default `/workspace/study`) must contain `hub/` (the FluSight hub clone) and `out/` (intermediates), `FLUSIGHT_VINTAGES` (optional, default `<FLUSIGHT_STUDY>/../vintages`) holds historical hospital truth CSV snapshots and `manifest.json` for `vintage_sensitivity.py` and `leading_ed.py`, `FLUSIGHT_VINTAGES_ED` (optional, default `<FLUSIGHT_STUDY>/../vintages_ed`) holds the 28 archived 2025–26 ED snapshots and `manifest.json` for `leading_ed.py`, and figures are written to `FLUSIGHT_FIGS` (default `/workspace/out`). Set these variables to reproduce in another layout. The hub commit used here is recorded in `results/hub_commit.txt`.
 
 ```bash
 bash code/run_all.sh
 ```
 
-Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `leading_ed` -> `diag_fig` -> `figs_manuscript`. `causal_aci.py` produces all causal online-scale, per-quantile, unanchored additive quantile (`add_quant`), and `shared-h0` results; `gate.py` runs the strictly causal lag-1 hospitalization growth gate (`target_end_date <= reference_date - 7d`) and LOSO ablations; `vintage_sensitivity.py` evaluates real-time hub snapshots (2024–26) and additional reporting delay; `robustness_extra.py` runs the `(h, d)` disaggregation, calibrated peak-selection null check, and per-100k / log-WIS robustness checks; `prose_diagnostics.py` saves all in-text diagnostics (`results/prose_diagnostics.json`); `leading_ed.py` computes the Leading-ED Asymmetric Upper-Tail Recalibration method, ablations, per-season CIs, and simultaneous 2025–26 ED+hospital vintage checks (`results/leading_ed.json`).
+Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `leading_ed` -> `diag_fig` -> `figs_manuscript`. `causal_aci.py` produces all causal online-scale, per-quantile, unanchored additive quantile (`add_quant`), and `shared-h0` results; `gate.py` runs the strictly causal lag-1 hospitalisation growth gate (`target_end_date <= reference_date - 7d`) and LOSO ablations; `vintage_sensitivity.py` evaluates real-time hub snapshots (2024–26) and additional reporting delay; `robustness_extra.py` runs the `(h, d)` disaggregation, calibrated peak-selection null check, and per-100k / log-WIS robustness checks; `prose_diagnostics.py` saves all in-text diagnostics (`results/prose_diagnostics.json`); `leading_ed.py` computes the Leading-ED Asymmetric Upper-Tail Recalibration method, ablations, per-season CIs, 2024–26 real-time hospital vintage checks, and simultaneous 28-snapshot 2025–26 ED+hospital vintage checks (`results/leading_ed.json`).
 
 ## Key results
 
@@ -52,11 +52,11 @@ Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev
 | Symmetric online scale, post-peak WIS change at gamma = 0.30 | +13.0% |
 | Per-quantile scale adaptation, best pre-peak coverage | 0.777 (gamma = 0.30, post-peak +29.9%) |
 | Unanchored additive quantile tracker, best pre-peak coverage | 0.856 (gamma = 0.30, post-peak +174.5%) |
-| Causal lag-1 hosp gate (tau = 0.20), pooled WIS | 65.2 -> 77.4 (+12.2, LOSO fails) |
+| Causal lag-1 hosp gate (theta = 0.20), pooled WIS | 65.2 -> 77.4 (+12.2, 95% CI [+8.7, +16.0], LOSO fails) |
 | **Leading-ED accel + upper-tail, pooled all-phase WIS** | **65.2 -> 62.2 (-2.95, 95% CI [-3.73, -2.26])** |
 | Leading-ED accel + upper-tail, per-season delta (23-24 / 24-25 / 25-26) | -1.00 / -6.25 / -1.87 (all 95% CIs < 0) |
 | Leading-ED accel + upper-tail, pre-peak cov / WIS; post-peak cov / WIS | 0.675 / 231.5; 0.922 / 111.2 |
-| Leading-ED accel + upper-tail, 2024-26 RT hosp / 2025-26 RT both / lag-14 | -3.57 / -1.50 / -1.19 (all CIs < 0) |
+| Leading-ED accel + upper-tail, 2024-26 RT hosp / 2025-26 RT both / lag-14 | -3.48 / -1.49 / -1.19 (all CIs < 0) |
 | Leading-ED accel + upper-tail, per-100k WIS / log-WIS delta | -0.044 [-0.053, -0.036] / -0.0071 [-0.0082, -0.0061] |
 
 ## Caveats
@@ -72,5 +72,5 @@ All pre-submission patches and Tier-B peer-review revisions have been applied, v
 - Causal online scale (`code/causal_aci.py`) fixes the `shared-h0` queue filter, median-zero guard consistency, `[0.5, 3.0]` clipping, and adds the unanchored additive quantile tracker (`add_quant`).
 - Causal growth gate (`code/gate.py`) fixes the 1-week horizon-0 leakage in `g0` (using strictly lag-1 `y_{t-7}` vs `y_{t-14}`), corrects the unconditional shoulder delta (`+23.6`, not `-91.3`), and adds 3-fold LOSO ablations.
 - Robustness scripts (`code/vintage_sensitivity.py`, `code/robustness_extra.py`) add real-time hub vintage evaluations (55 snapshots, 2024–26), `(h, d)` disaggregation, a calibrated peak-selection null check, and population-normalised (per-100k) and log-WIS comparisons.
-- All 7 English manuscript figures (`figures/en/`) and `figures/diag-three-checks.png` are regenerated from saved outputs with consistent terminology (`Fixed-width shift`, `Online scale (ACI-style)`) and zero label collisions.
-- All 43 references were verified against Crossref, arXiv, PMLR, and journal records (`patches/refs-with-ids.md`).
+- All 8 English manuscript figures (`figures/en/`, including `fig8-leading-ed.png`) and `figures/diag-three-checks.png` are regenerated from saved outputs with consistent terminology (`Fixed-width shift`, `Online scale (ACI-style)`, gate threshold `theta`) and zero label collisions.
+- 43 academic references verified against Crossref, arXiv, PMLR, and journal records (`patches/refs-with-ids.md`), plus 2 official CDC NSSP and FluSight Forecast Hub citations (45 total).

@@ -110,6 +110,8 @@ def summarize_arm(Q_t, on, e, w0, lwt0, pop_100k, cl):
             'cov95': float(ct[m].mean()),
             'wis': float(wt[m].mean()),
             'delta_wis': float((wt[m] - w0[m]).mean()),
+            'per100k_wis': float((wt[m] / pop_100k[m]).mean()),
+            'log_wis': float(lwt[m].mean()),
         }
     seasons = {}
     for s in [2023, 2024, 2025]:
@@ -146,7 +148,7 @@ def est_b_lag14(df):
         r_vals = sub['r'].to_numpy(float)
         refs = sub['reference_date'].to_numpy()
         for ii, rd in zip(sub.index, refs):
-            m = (t_dates <= rd - np.timedelta64(14, 'D')) & (t_dates > rd - np.timedelta64(56, 'D')) & np.isfinite(r_vals)
+            m = (t_dates <= rd - np.timedelta64(14, 'D')) & (t_dates >= rd - np.timedelta64(56, 'D')) & np.isfinite(r_vals)
             rows_b[ii] = float(np.clip(np.median(r_vals[m]), -1.5, 1.5)) if m.sum() >= 6 else 0.0
     return rows_b
 
@@ -238,12 +240,30 @@ def main():
     }
 
     arms = {}
+    arm_scores = {}
     for name, (on, wq) in arms_spec.items():
         if name == 'uncond_sym':
             Q_t = np.expm1(np.log1p(Q0) + b56[:, None] * wq[None, :])
         else:
             Q_t = np.where(on[:, None], np.expm1(np.log1p(Q0) + b56[:, None] * wq[None, :]), Q0)
         arms[name] = summarize_arm(Q_t, on, e, w0, lw0, pop_100k, cl)
+        if name in ('hosp_accel_upper', 'ed_accel_upper'):
+            arm_scores[name] = score_all(Q_t, Y)
+
+    # Direct paired bootstrap comparison: (ED-accel + upper) minus (Hosp-accel + upper)
+    we, _, lwe = arm_scores['ed_accel_upper']
+    wh, _, lwh = arm_scores['hosp_accel_upper']
+    de_all, cie_all = boot_ci(we - wh, cl)
+    de_p100, cie_p100 = boot_ci((we - wh) / pop_100k, cl)
+    de_lw, cie_lw = boot_ci(lwe - lwh, cl)
+    paired_ed_vs_hosp_accel = {
+        'all_delta': de_all,
+        'all_delta_ci': cie_all,
+        'per100k_delta': de_p100,
+        'per100k_ci': cie_p100,
+        'log_delta': de_lw,
+        'log_ci': cie_lw,
+    }
 
     # 4. 1-parameter LOSO threshold sweep on ED growth ged0 + upper_2t1
     grid = [0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40]
@@ -301,7 +321,7 @@ def main():
                     continue
                 sv = snap_h[sha]
                 sv_loc = sv[sv['location'] == loc].set_index('date')['value']
-                m = (t_dates <= rd - np.timedelta64(7, 'D')) & (t_dates > rd - np.timedelta64(56, 'D'))
+                m = (t_dates <= rd - np.timedelta64(7, 'D')) & (t_dates >= rd - np.timedelta64(56, 'D'))
                 if m.sum() >= 6:
                     ys = pd.to_datetime(t_dates[m]).map(sv_loc).to_numpy(float)
                     ok = np.isfinite(ys)
@@ -324,6 +344,7 @@ def main():
             'final_wis': float(wf24.mean()),
             'final_delta': df24,
             'final_ci': cif24,
+            'final_trigger': float(on_fin2426.mean()),
             'rt_hosp_wis': float(wr24.mean()),
             'rt_hosp_delta': dr24,
             'rt_hosp_ci': cir24,
@@ -368,6 +389,11 @@ def main():
             Q_both25 = np.where(on_both25[:, None], np.expm1(np.log1p(Q0[m25]) + b_rt[m25, None] * W_UPPER_2T1[None, :]), Q0[m25])
             wf25, _, _ = score_all(Q_fin25, Y[m25])
             wb25, _, _ = score_all(Q_both25, Y[m25])
+            Q_ls_fin25 = np.expm1(np.log1p(Q0[m25]) + b56[m25, None])
+            Q_ls_rt25 = np.expm1(np.log1p(Q0[m25]) + b_rt[m25, None])
+            w_ls_fin25, _, _ = score_all(Q_ls_fin25, Y[m25])
+            w_ls_rt25, _, _ = score_all(Q_ls_rt25, Y[m25])
+            pk25 = (e.loc[m25, 'ph4'] == 'turn_peak').to_numpy()
             df25, cif25 = boot_ci(wf25 - w0[m25], cl[m25])
             db25, cib25 = boot_ci(wb25 - w0[m25], cl[m25])
             robustness['vintages_2526_simultaneous'] = {
@@ -376,18 +402,51 @@ def main():
                 'final_wis': float(wf25.mean()),
                 'final_delta': df25,
                 'final_ci': cif25,
+                'final_trigger': float(on_fin25.mean()),
+                'final_prepeak_logshift_wis': float(w_ls_fin25[pk25].mean()),
                 'rt_both_wis': float(wb25.mean()),
                 'rt_both_delta': db25,
                 'rt_both_ci': cib25,
                 'rt_both_trigger': float(on_both25.mean()),
+                'rt_hosp_prepeak_logshift_wis': float(w_ls_rt25[pk25].mean()),
+                'rt_ed_t1_available_share': float(np.isfinite(ged0_rt[m25]).mean()),
                 'ed_snapshots_used': len(snap_ed),
             }
+
+    # 6. US national series check for ED-accel + upper-tail
+    us_df = rev[(rev['model'] == 'FluSight-ensemble') & (rev['location'] == 'US') & (rev['season'] < 2026)].copy()
+    us_df = us_df.merge(ed[['date', 'location', 'ged0', 'ged1']].rename(columns={'date': 'reference_date'}),
+                        on=['location', 'reference_date'], how='left')
+    Q_us = us_df[QC].to_numpy(float)
+    Y_us = us_df['y'].to_numpy(float)
+    b_us = us_df['b56'].to_numpy(float)
+    w0_us = us_df['orig_wis'].to_numpy(float)
+    c0_us = us_df['orig_cov95'].to_numpy(float)
+    on_us = (np.isfinite(us_df['ged0']) & np.isfinite(us_df['ged1'])
+             & (us_df['ged0'] > 0) & (us_df['ged0'] >= us_df['ged1']) & (b_us > 0)).to_numpy()
+    Q_us_t = np.where(on_us[:, None], np.expm1(np.log1p(Q_us) + b_us[:, None] * W_UPPER_2T1[None, :]), Q_us)
+    w_us, c_us, _ = score_all(Q_us_t, Y_us)
+    us_pk = (us_df['ph4'] == 'turn_peak').to_numpy()
+    us_pp = (us_df['ph4'] == 'post_peak').to_numpy()
+    us_national = {
+        'n': int(len(us_df)),
+        'trigger_rate': float(on_us.mean()),
+        'orig_all_wis': float(w0_us.mean()),
+        'ed_all_wis': float(w_us.mean()),
+        'all_delta': float((w_us - w0_us).mean()),
+        'turn_peak': {'n': int(us_pk.sum()), 'orig_cov': float(c0_us[us_pk].mean()), 'ed_cov': float(c_us[us_pk].mean()),
+                      'orig_wis': float(w0_us[us_pk].mean()), 'ed_wis': float(w_us[us_pk].mean())},
+        'post_peak': {'n': int(us_pp.sum()), 'orig_cov': float(c0_us[us_pp].mean()), 'ed_cov': float(c_us[us_pp].mean()),
+                      'orig_wis': float(w0_us[us_pp].mean()), 'ed_wis': float(w_us[us_pp].mean())},
+    }
 
     out = {
         'lead_lag_corr': lead_lag,
         'auc_comparison': auc_comp,
         'arms': arms,
+        'paired_ed_vs_hosp_accel': paired_ed_vs_hosp_accel,
         'robustness': robustness,
+        'us_national': us_national,
     }
     out_p = P('out/leading_ed.json')
     json.dump(out, open(out_p, 'w'), indent=1)
