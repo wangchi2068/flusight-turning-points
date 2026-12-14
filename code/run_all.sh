@@ -20,6 +20,7 @@ python3 code/gate.py          # growth gate: threshold sweep, per-season table, 
 python3 code/sensitivity.py   # calibration window 14/28/56 days, per-horizon shift (Table 6)
 python3 code/us_series.py     # US national series scored on its own peak labels
 python3 code/causal_aci.py    # causal online scale: nine configurations, shared-h0 control
+python3 code/table4.py          # Table 4 with one seed, B=10,000
 python3 code/causal_aci_tables.py  # online-scale tables 2A/2B/4/5/7 and their bootstrap intervals
 python3 code/figs.py         # figure 1
 python3 code/rev_figs.py     # figures 2, 4, 6, 7

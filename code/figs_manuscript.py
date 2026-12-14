@@ -297,15 +297,20 @@ ax.scatter(100 * p.dCOV_add, p.dWIS_add, s=np.clip(p.n / 6, 12, 110), color=GOLD
            alpha=.45, edgecolor='white', lw=.7, label='Equal-width shift')
 ax.axhline(0, color='#0F172A', lw=1); ax.axvline(0, color='#0F172A', lw=1)
 ax.set_xlabel('Δ coverage (percentage points)'); ax.set_ylabel('Δ WIS (%)')
-ax.set_ylim(-60, 80)
+ax.set_ylim(-60, 118)
 ax.set_title(f'{len(p)} models: WIS and coverage change for two corrections',
              loc='left', fontsize=11, color=NAVY)
-ax.text(.02, .96, f'Log-location: WIS improves {int((p.dWIS_ls<0).sum())}/{len(p)}, '
+ax.text(.98, .97, f'Log-location: WIS improves {int((p.dWIS_ls<0).sum())}/{len(p)}, '
         f'coverage improves {int((p.dCOV_ls>0).sum())}/{len(p)}',
-        transform=ax.transAxes, fontsize=8.5, color=NAVY, va='top')
-ax.text(.02, .90, f'Equal-width: WIS improves {int((p.dWIS_add<0).sum())}/{len(p)}, '
+        transform=ax.transAxes, fontsize=8.5, color=NAVY, va='top', ha='right')
+ax.text(.98, .91, f'Equal-width: WIS improves {int((p.dWIS_add<0).sum())}/{len(p)}, '
         f'coverage improves {int((p.dCOV_add>0).sum())}/{len(p)}',
-        transform=ax.transAxes, fontsize=8.5, color=GOLD, va='top')
+        transform=ax.transAxes, fontsize=8.5, color=GOLD, va='top', ha='right')
+top = p.sort_values('dWIS_ls', ascending=False).head(2).reset_index(drop=True)
+for k, r in top.iterrows():
+    off = (0, 10) if k == 0 else (10, 4)
+    ax.annotate(f"{r.model} ({r.dWIS_ls:+.1f}%)", (100 * r.dCOV_ls, r.dWIS_ls),
+                textcoords='offset points', xytext=off, fontsize=7.5, color=NAVY)
 ax.legend(frameon=False, fontsize=8.5, loc='lower right')
 for s in ['top', 'right']:
     ax.spines[s].set_visible(False)
