@@ -16,6 +16,9 @@ python3 code/aci2.py         # per-horizon online scale, row-level scores
 python3 code/rev2_extra.py   # decomposition, ACI sweep, growth gate, season/horizon tables
 python3 code/rev2_lambda.py  # log-scale components and fixed-centre lambda profile
 python3 code/rev3_boot.py     # bootstrap for the legacy ACI variant and the multiplicative arm
+python3 code/gate.py          # growth gate: threshold sweep, per-season table, leave-one-season-out
+python3 code/sensitivity.py   # calibration window 14/28/56 days, per-horizon shift (Table 6)
+python3 code/us_series.py     # US national series scored on its own peak labels
 python3 code/causal_aci.py    # causal online scale: nine configurations, shared-h0 control
 python3 code/causal_aci_tables.py  # online-scale tables 2A/2B/4/5/7 and their bootstrap intervals
 python3 code/figs.py         # figure 1
