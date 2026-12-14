@@ -1,0 +1,19 @@
+{
+ "alt_events": {
+  "prominence": 0.25,
+  "distance": 6,
+  "n_events": 309,
+  "peak_n": 1354,
+  "peak_cov_orig": 0.4977843426883309,
+  "peak_cov_shift": 0.8264401772525849,
+  "peak_wis_orig": 252.84211694274313,
+  "peak_wis_shift": 164.2681137789605,
+  "stable_wis_orig": 35.557441854152195,
+  "stable_wis_shift": 51.34090384382686
+ },
+ "season_2026_partial": {
+  "peak_n": 30,
+  "peak_cov": 1.0,
+  "peak_wis": 22.938173913043478
+ }
+}

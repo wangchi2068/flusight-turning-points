@@ -37,7 +37,7 @@ The scripts resolve paths through `code/paths.py`: `FLUSIGHT_STUDY` (default `/w
 bash code/run_all.sh
 ```
 
-Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `aci2` -> `rev2_extra` -> `rev2_lambda` -> `rev3_boot` -> `table4` -> `gate` -> `sensitivity` -> `us_series` -> `causal_aci` -> `causal_aci_tables` -> `figs` -> `rev_figs` -> `rev3_figs`. `causal_aci.py` is the script behind every online-scale number in the manuscript; `aci2.py` is kept for the legacy non-causal variant. `table4.py` recomputes Table 4 under one seed; `gate.py`, `sensitivity.py` and `us_series.py` produce the growth-gate table (including leave-one-season-out), Tables 6A-6C, and the US national series respectively; their output is in `results/`.
+Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `aci2` -> `rev2_extra` -> `rev2_lambda` -> `rev3_boot` -> `table4` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `causal_aci_tables` -> `diag_fig` -> `figs` -> `rev_figs` -> `rev3_figs`. `causal_aci.py` is the script behind every online-scale number in the manuscript; `aci2.py` is kept for the legacy non-causal variant. `table4.py` recomputes Table 4 under one seed and is the single source for Table 4 and Figure 2B; `gate.py`, `sensitivity.py`, `us_series.py` and `event_sensitivity.py` produce the growth-gate table (including leave-one-season-out), Tables 6A-6C, the US national series, and the alternative event definition (25% amplitude, 6-week separation) with the 2026-27 partial season; `events.py` writes `events.csv`; their output is in `results/`.
 
 ## Key results
 

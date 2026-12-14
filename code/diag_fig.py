@@ -98,7 +98,5 @@ for a in ax:
     a.spines['top'].set_visible(False); a.spines['right'].set_visible(False)
     a.tick_params(labelsize=8.5)
 fig.tight_layout()
-for out in [F('diag-three-checks.png'),
-            F('diag-three-checks.png')]:
-    fig.savefig(out, dpi=220, facecolor='white', bbox_inches='tight')
+fig.savefig(F('diag-three-checks.png'), dpi=220, facecolor='white', bbox_inches='tight')
 print('saved')

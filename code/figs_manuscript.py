@@ -31,6 +31,7 @@ rev = pd.read_pickle(P('out/rev.pkl'))
 R = json.load(open(P('out/rev_summary.json')))
 B3 = json.load(open(P('out/rev3_boot.json')))
 CA = json.load(open(P('out/causal_aci_tables.json')))
+T4 = json.load(open(P('out/table4.json')))
 LAM = pd.read_csv(P('out/rev2_lambda.csv'))
 HOR = pd.read_csv(P('out/rev2_horizon.csv'))
 PER = pd.read_csv(P('out/rev_per_model.csv'))
@@ -120,15 +121,11 @@ for s in ['top', 'right']:
 
 rows = []
 for p, plab in [('turn_peak', 'Pre-peak'), ('post_peak', 'Post-peak')]:
-    for v, lab, c in [('addshift', 'Equal-width shift', GOLD),
-                      ('logshift', 'Log-location', NAVY),
-                      ('aci', 'Causal ACI', GREEN)]:
-        if v == 'aci':
-            key = 'scalar_0.05_' + p
-            est = CA['boot_' + key]['point_dw']
-            ci = CA['boot_' + key]['dw']
-        else:
-            est, ci = R[p][v + '_dWIS']
+    for corr, lab, c in [('Fixed-width, additive', 'Equal-width shift', GOLD),
+                         ('Log-location', 'Log-location', NAVY),
+                         ('Online scale (ACI-style)', 'Causal ACI', GREEN)]:
+        row = next(r for r in T4['rows'] if r['phase'] == plab and r['correction'] == corr)
+        est, ci = row['d_wis'], row['d_wis_ci']
         base = e[e.ph4 == p].orig_wis.mean()
         rows.append((f'{plab} · {lab}', 100 * est / base, 100 * ci[0] / base,
                      100 * ci[1] / base, c))

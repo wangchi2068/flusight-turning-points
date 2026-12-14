@@ -61,7 +61,7 @@ def main():
 
     plan = [('Pre-peak', 'turn_peak', list(arms)),
             ('Post-peak', 'post_peak', list(arms)),
-            ('Stable', 'stable', ['Log-location']),
+            ('Stable', 'stable', ['Log-location', 'Online scale (ACI-style)']),
             ('Trough', 'turn_trough', ['Log-location'])]
     rows = []
     for phase, ph, ks in plan:

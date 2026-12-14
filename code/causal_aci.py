@@ -71,7 +71,9 @@ def run(e, mode, gamma, clip=(0.5, 3.0), track=False):
                     state[key] = np.clip(state[key] * np.exp(gamma * (er - np.where(LEV < 0.5, LEV, 1 - LEV))), clip[0], clip[1])
                 j += 1
             if j: del lst[:j]
-        v = np.atleast_1d(state[key]); lo_s = min(lo_s, float(v.min())); hi_s = max(hi_s, float(v.max()))
+        v = np.atleast_1d(state[key])
+        if mode == 'quant': v = np.delete(v, 11)   # the median slot is never scaled
+        lo_s = min(lo_s, float(v.min())); hi_s = max(hi_s, float(v.max()))
         # score this forecast with the state available at t.
         # Rows whose median is zero have no centre to scale around, so they are
         # left unchanged; this is the same guard rev_score.py applies.
@@ -126,3 +128,11 @@ if __name__ == '__main__':
                   f"stable {r['stable']['cov']:.3f}/{r['stable']['wis']:.1f}",
                   f"overall {r['cov']:.3f}/{r['wis']:.1f}", flush=True)
     json.dump(res, open(P('out/causal_aci.json'),'w'), indent=1, default=float)
+    shared = {}
+    for g in [0.05, 0.15, 0.30]:
+        Qa, sr = run(e, 'shared', g, track=True)
+        shared[f'shared_{g}'] = summarize(e, Qa); shared[f'shared_{g}']['srange'] = list(sr)
+        r = shared[f'shared_{g}']
+        print('shared', g, f"peak {r['turn_peak']['cov']:.3f}/{r['turn_peak']['wis']:.1f}",
+              f"post {r['post_peak']['cov']:.3f}/{r['post_peak']['wis']:.1f}", flush=True)
+    json.dump(shared, open(P('out/causal_aci_shared.json'),'w'), indent=1, default=float)
