@@ -61,4 +61,4 @@ Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `
 
 ## Status
 
-The manuscript is a draft. `patches/final-patches.md` lists four corrections to apply before submission (three sentences that still say asymmetric methods were not run, a missing correlation in Table 6C, a clipping note in Table 7, and reference identifiers). All 43 references were checked against Crossref or arXiv on 2026-12-14; `patches/refs-with-ids.md` gives the identifiers.
+The manuscript is a draft. `patches/P0-1-aci-correction.md` records a confirmed defect in the online-scale arm: the original update used outcomes before they were available and reset the scale at phase boundaries. Corrected tables and replacement text are in that file; `code/causal_aci.py` reproduces them. `patches/final-patches.md` lists four further corrections to apply before submission (three sentences that still say asymmetric methods were not run, a missing correlation in Table 6C, a clipping note in Table 7, and reference identifiers). All 43 references were checked against Crossref or arXiv on 2026-12-14; `patches/refs-with-ids.md` gives the identifiers.
