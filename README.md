@@ -1,2 +1,64 @@
-# flusight-turning-points
-1
+# Turning-point coverage deficits in influenza hospital-admission forecasts
+
+Analysis code, figures and materials for the manuscript *Turning-point coverage deficits in influenza hospital-admission forecasts: location, width and lag*.
+
+The study asks where the coverage of the FluSight ensemble goes when an epidemic turns. Using 668,633 scored forecasts from 52 non-US jurisdictions over three complete seasons (183 events), it separates a one-sided location error from a width error, shows why a location correction does not survive the peak, and tests whether a single growth-based gate can be switched on only while the series accelerates.
+
+## What is here
+
+```
+code/          analysis scripts (research code, not a packaged library)
+report/        frozen Chinese analysis report with all tables and numbers
+manuscript/    manuscript draft (PDF)
+patches/       pre-submission corrections and the verified reference identifier list
+figures/       figures 1-7 and a three-panel diagnostic
+results/       small summary JSON/CSV outputs from the analysis
+```
+
+## Data
+
+FluSight forecast hub: <https://github.com/cdcepi/FluSight-forecast-hub>
+
+- 4,810 submission files from 144 models, target `wk inc flu hosp`, 23 quantiles, horizons 0-3.
+- Truth: the hub's hospital-admission file for 53 jurisdictions, 2022-02-05 to 2026-12-05, final revised values.
+- Main panel: 52 non-US jurisdictions. The US national series (44.8% of total WIS) is reported separately.
+- Partial 2026-27 season (8,943 forecasts) is excluded from the main summaries.
+
+## Environment
+
+Python 3.14 with pandas 3.1.1, numpy 2.5.4, scipy 1.18.1, matplotlib 3.11.2. Six CPU cores, 12 GB RAM, no GPU. The full chain takes about 12 minutes.
+
+## Reproducing
+
+The scripts expect a workspace laid out as `/workspace/study/hub` (hub clone), `/workspace/study/out` (intermediates) and `/workspace/out` (figures), and several use absolute paths. Adjust those paths or reproduce in that layout.
+
+```bash
+bash code/run_all.sh
+```
+
+Chain, in order: `pass1` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `aci2` -> `rev2_extra` -> `rev2_lambda` -> `rev3_boot` -> `figs` -> `rev_figs` -> `rev3_figs`.
+
+## Key results
+
+| Result | Number |
+|---|---|
+| Pre-peak 95% coverage (n = 1,399) | 0.504 |
+| Observations above the upper bound / below the lower bound | 49.6% / 0.0% |
+| Log-location shift: coverage, WIS change | 0.827, -34.7% |
+| Width term on the log scale, original vs shifted | 0.101 vs 0.101 |
+| Post-peak WIS, original vs log-location | 108.9 vs 413.3 |
+| Symmetric online scale, best pre-peak coverage | 0.665 (gamma = 0.30) |
+| Per-quantile online scale, best pre-peak coverage | 0.680 (gamma = 0.30) |
+| Growth gate, pooled WIS | 65.2 -> 60.5 (-7.2%) |
+| Growth gate held out on 2025-26 | +8.2 |
+
+## Caveats
+
+- Truth data are final revised values, not the values visible at the forecast origin; this gives a mild look-ahead.
+- Event labels (peaks and troughs) are located on the complete series and are not known in real time.
+- Three seasons only; the 52 jurisdictions are strongly synchronised within a season, so seasons are not replicates.
+- The gate threshold is selected on the same sample on which it is evaluated; the held-out test is the honest comparison.
+
+## Status
+
+The manuscript is a draft. `patches/final-patches.md` lists four corrections to apply before submission (three sentences that still say asymmetric methods were not run, a missing correlation in Table 6C, a clipping note in Table 7, and reference identifiers). All 43 references were checked against Crossref or arXiv on 2026-12-14; `patches/refs-with-ids.md` gives the identifiers.

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Full analysis chain, in the order reported in the manuscript appendix.
+# Expected layout: a working directory containing study/hub (FluSight hub clone),
+# study/out (intermediates) and /workspace/out (figures). Scripts use absolute
+# paths under /workspace/study; edit those paths if you run elsewhere.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+python3 code/pass1.py        # score all quantile forecasts
+python3 code/phase.py        # base phase labels
+python3 code/recal.py        # causal-window recalibration + four arms
+python3 code/rev_prep.py     # b over 14/28/56 days, per-horizon b_h
+python3 code/rev_score.py    # shifts, log-location, ACI, four phases
+python3 code/rev_summary.py  # cluster bootstrap, cross-model, frontier
+python3 code/aci2.py         # per-horizon online scale, row-level scores
+python3 code/rev2_extra.py   # decomposition, ACI sweep, growth gate, season/horizon tables
+python3 code/rev2_lambda.py  # log-scale components and fixed-centre lambda profile
+python3 code/rev3_boot.py    # bootstrap for ACI and the multiplicative arm
+python3 code/figs.py         # figure 1
+python3 code/rev_figs.py     # figures 2, 4, 6, 7
+python3 code/rev3_figs.py    # figures 3, 5
+
+echo "done: figures in /workspace/out, tables in study/out"
