@@ -1,0 +1,80 @@
+\section{Results}\label{sec:results}
+
+\subsection{Interval misses are one-sided before peaks and reverse afterwards}\label{sec:res_diag}
+Across the {{N_TOTAL}} subnational FluSight ensemble forecasts in 2023--26, baseline log-WIS is {{BASE_LOGWIS}}, count-WIS is {{BASE_CNTWIS}}, and aggregate 95\% coverage is {{BASE_COV_ALL}} (Table~\ref{tab:diagnostic}, Figure~\ref{fig:diagnostic}). Aggregate coverage conceals extreme directional asymmetry. Among the {{PRE_N}} peak-adjacent forecasts (issued at least seven days before a local peak and targeting $d \in \{-1,0,+1\}$ weeks around it), 95\% coverage collapses to {{PRE_COV}}, with {{PRE_ABOVE}} misses above the upper 97.5\% bound and {{PRE_BELOW}} below the lower 2.5\% bound. Coverage is lowest in the week immediately preceding the peak ({{PRE_DM1_COV}}, $n={{PRE_DM1_N}}$) and at the peak week itself ({{PRE_D0_COV}}), recovering partly in the following week ({{PRE_DP1_COV}}). In the post-peak reversal window ($n={{POST_N}}$), coverage returns to {{POST_COV}} and the direction flips: {{POST_BELOW}} misses fall below the lower bound versus {{POST_ABOVE}} above the upper bound.
+
+To verify that directional failure is observable without retrospective peak detection, Table~\ref{tab:diagnostic} also stratifies solely by origin-observable ED visit growth ($g_{\mathrm{ED},0}$). When ED growth exceeds 0.15, 95\% coverage drops to {{ED_HI_COV}} (CI {{ED_HI_CI}}) with over 96\% of misses above the upper bound; when ED growth is near zero ($[-0.05,+0.05]$), coverage is {{ED_MID_COV}} (CI {{ED_MID_CI}}).
+
+\input{tables/tab_diagnostic}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig1_diagnostic.png}
+\caption{\textbf{Seasonal surges and directional miss asymmetry in FluSight ensemble forecasts (2023--26).} (A) Summed subnational weekly hospital admissions with the summed peak week marked per season. (B) Empirical 95\% upper-tail (red, upward) and lower-tail (blue, downward) miss rates across retrospectively defined phases and origin-observable ED growth strata; dotted lines mark the nominal 2.5\% tail rates.}
+\label{fig:diagnostic}
+\end{figure}
+
+\subsection{PSRA improves log-WIS and count-WIS simultaneously across all three seasons}\label{sec:res_main}
+On the circular calendar-week LOSO evaluation over 2023--26, PSRA fixes the forecast median and exact relative 95\% log-width ($\max |W_{\mathrm{new}} - W_0| < 10^{-15}$) while adjusting only the lower-tail allocation $\lambda$ (Figure~\ref{fig:mechanism}A--B; exact algorithm and optimality theory in Methods Section~\ref{sec:methods_algo} and Proposition~\ref{prop:psra}). Pooled log-WIS drops by {{PSRA_LOG}} ({{PSRA_LOG_REL}}\% relative; 95\% week-cluster CI {{PSRA_LOG_CI}}) and pooled count-WIS drops by {{PSRA_CNT}} ({{PSRA_CNT_REL}}\% relative; 95\% CI {{PSRA_CNT_CI}}; Table~\ref{tab:main}). Both intervals remain strictly below zero under 4-week and 8-week moving-block bootstraps (log-WIS {{PSRA_LOG_MBB4}} and {{PSRA_LOG_MBB8}}; count-WIS {{PSRA_CNT_MBB4}} and {{PSRA_CNT_MBB8}}). The closed-form quantile-ratio plug-in (PSRA-QR) delivers slightly smaller point reductions ({{PQR_LOG}} log-WIS, CI {{PQR_LOG_CI}}; {{PQR_CNT}} count-WIS, CI {{PQR_CNT_CI}}) with a slightly lower post-peak penalty ({{PQR_POST_LOG}} vs.\ {{PSRA_POST_LOG}}).
+
+Unlike our earlier ad hoc upper-tail rule (v1, which improved log-WIS by {{V1_LOG}} and count-WIS by {{V1_CNT}}, with {{V1_TOP5_LOG}}\% of log gains and {{V1_TOP5_CNT}}\% of count gains concentrated in the top five reference weeks), PSRA distributes gains broadly: the top five weeks contribute {{PSRA_TOP5_LOG}}\% of net log-WIS reduction and {{PSRA_TOP5_CNT}}\% of net count-WIS reduction. Per-season LOSO point estimates are negative in every season on both scales (Table~\ref{tab:season_phase}A): log-WIS changes are {{PSRA_S23_LOG}}, {{PSRA_S24_LOG}}, and {{PSRA_S25_LOG}} (all three 95\% CIs exclude zero), and count-WIS changes are {{PSRA_S23_CNT}}, {{PSRA_S24_CNT}}, and {{PSRA_S25_CNT}} (95\% CI excludes zero in 2024--25 and in the pooled three-season estimate). Crucially, removing future-season calibration information altogether yields nearly identical results: strictly chronological calibration over 2024--26 (training 2024--25 solely on 2023--24, and 2025--26 solely on 2023--24 and 2024--25) achieves {{CHRON_POOL_LOG}} log-WIS ({{CHRON_POOL_LOG_CI}}) and {{CHRON_POOL_CNT}} count-WIS ({{CHRON_POOL_CNT_CI}}), closely matching LOSO on the same two seasons ({{LOSO_POOL_LOG}} and {{LOSO_POOL_CNT}}).
+
+\input{tables/tab_main}
+\input{tables/tab_season_phase}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig2_mechanism.png}
+\caption{\textbf{PSRA seasonal allocation profile and five-phase gain decomposition.} (A) Mean circular LOSO lower-tail fraction $\hat{\lambda}_{w,h}$ across the respiratory calendar by horizon $h\in\{0,1,2,3\}$. (B) Mean realized allocation $\lambda$ after applying the causal negative ED growth switch ($\lambda_{\mathrm{down}}=0.7$) across all five phases. (C) Comparison of row shares against shares of net log-WIS and count-WIS improvement across all five phases.}
+\label{fig:mechanism}
+\end{figure}
+
+Peak-adjacent 95\% coverage rises from {{PRE_COV}} to {{PSRA_COV_PRE}} under PSRA (log-WIS change {{PSRA_PRE_LOG}}, count-WIS {{PSRA_PRE_CNT}}), while overall 95\% coverage rises from {{BASE_COV_ALL}} to {{PSRA_COV_ALL}}. Two transparency diagnostics merit explicit emphasis (Table~\ref{tab:season_phase}B; Figure~\ref{fig:mechanism}C). First, although relative log-width is held exactly invariant, shifting upper quantiles along the exponential scale expands mean peak-adjacent 95\% count-width by {{PSRA_CNT_W_PCT}}\% (from {{PSRA_CNT_W_ORIG}} to {{PSRA_CNT_W_NEW}} admissions). Second, because stable periods represent 74.6\% of all rows, they account for {{PH_STAB_LOG_SHARE}}\% of net log-WIS gains and {{PH_STAB_CNT_SHARE}}\% of net count-WIS gains (including {{PH_STAB_FLOOR_PCT}}\% of stable rows where zero-floor reflection moves truncated lower width upward), alongside {{PH_PRE_LOG_SHARE}}\% (log) and {{PH_PRE_CNT_SHARE}}\% (count) from peak-adjacent rows and {{PH_SHO_LOG_SHARE}}\% (log) from shoulder weeks.
+
+\subsection{Comparison against Rumack PIT, quantile regression, and conformal baselines}\label{sec:res_baselines}
+Table~\ref{tab:main} and Figure~\ref{fig:baselines} compare all 13 recalibrators on the exact same {{N_TOTAL}} rows using paired common-random-number bootstrap draws. Three competitors reveal sharp structural trade-offs:
+\begin{itemize}
+\item \textbf{Rumack seasonal PIT ($w\pm 3$, LOSO).} Seasonal probability integral transform recalibration achieves a larger log-WIS reduction ({{RUM_LOG}}) than PSRA because it shifts both median and scale, but it degrades sharply after peaks ({{RUM_POST_LOG}} post-peak log-WIS; {{RUM_POST_CNT}} post-peak count-WIS), raises peak-adjacent coverage to only {{RUM_COV_PRE}}, and fails statistical significance on count-WIS ({{RUM_CNT}}, CI {{RUM_CNT_CI}}). Global per-horizon PIT fails significance on both scales.
+\item \textbf{Covariate OLS and QR ($b_{56}+\mathrm{ED}$).} Expanding quantile regression lowers log-WIS by {{QR_LOG}} (pre-peak {{QR_PRE_LOG}}) at the price of a {{QR_POST_LOG}} ({{QR_POST_CNT}}) post-peak reversal and a count-WIS interval crossing zero ({{QR_CNT}}, CI {{QR_CNT_CI}}). Upper-tail OLS achieves a competitive count-WIS reduction ({{OLS_CNT}}) using within-season residual bias $b_{56}$, but captures 28\% less log-WIS gain ({{OLS_LOG}}) than PSRA.
+\item \textbf{Causal rolling and conformal baselines.} Trailing 28-day rolling PIT ({{ROLL_PIT_CNT}} count-WIS), separate-tail CQR ({{CQR_CNT}} count-WIS), and the pinball-loss online tracker ({{PID_CNT}} count-WIS) amplify errors across turning points. Standard ACI—both symmetric ({{ACI_SYM_LOG}} log, {{ACI_SYM_CNT}} count) and asymmetric ({{ACI_ASYM_LOG}} log, {{ACI_ASYM_CNT}} count)—leaves both scales statistically indistinguishable from zero or negligible.
+\end{itemize}
+PSRA and PSRA-QR are the only non-regression methods benchmarked that attain simultaneous significance on both scales with post-peak log-WIS cost under 0.015.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig3_baselines.png}
+\caption{\textbf{Same-panel benchmark against published baselines (17,674 ensemble forecasts).} (A--B) Pooled log-WIS and count-WIS changes with 95\% season $\times$ reference-week cluster intervals for the nine core methods within axis bounds (symmetric OLS, rolling PIT, CQR, and pinball tracking are included in Table~\ref{tab:main}). (C) Peak-adjacent gain versus post-peak cost frontier across seven representative methods.}
+\label{fig:baselines}
+\end{figure}
+
+\subsection{Bidirectional ablation and hyperparameter stability}\label{sec:res_ablation}
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation}A isolate each component of PSRA from both directions. Removing the ED decline switch (\emph{seasonal table only}) retains most log-WIS improvement ({{AB_SEAS_LOG}}) but cuts count-WIS gain nearly in half ({{AB_SEAS_CNT}}) because post-peak log cost nearly triples from {{PSRA_POST_LOG}} to {{AB_SEAS_POST_LOG}}. Conversely, replacing the seasonal table with static up-phase constants and retaining the fixed decline switch $\lambda_{\mathrm{down}}=0.70$ (\emph{ED-sign only}) achieves {{AB_ED35_LOG}} log-WIS and {{AB_ED35_CNT}} count-WIS at $\lambda_{\mathrm{up}}=0.35$, and {{AB_ED30_LOG}} log-WIS and {{AB_ED30_CNT}} count-WIS at $\lambda_{\mathrm{up}}=0.30$ (slightly exceeding learned PSRA on pooled 2023--26 scores), whereas removing both components ($\lambda\equiv 0.40$) collapses performance ({{AB_CONST_LOG}} / {{AB_CONST_CNT}}). Thus, while $\lambda_{\mathrm{down}}=0.70$ is a fixed boundary choice in both PSRA and the static rules, the seasonal table eliminates manual tuning of $\lambda_{\mathrm{up}}$ across calendar weeks and horizons (Figure~\ref{fig:mechanism}A) and the causal ED switch cuts post-peak log cost by 64\%. Reflecting truncated lower tails below zero upward preserves exact log-width and contributes roughly 12\% of the net log-WIS gain ({{AB_NOFL_LOG}} without reflection vs.\ {{PSRA_LOG}} with reflection). Across all 36 grid combinations of window half-width $k\in\{2,3,4,6\}$, minimum sample size $n_{\min}\in\{50,100,200\}$, and $\lambda_{\mathrm{down}}\in\{0.60,0.65,0.70\}$, pooled log-WIS remains tightly bounded in [{{SENS_LOG_MIN}}, {{SENS_LOG_MAX}}] and count-WIS in [{{SENS_CNT_MIN}}, {{SENS_CNT_MAX}}] (Figure~\ref{fig:sensitivity}).
+
+\input{tables/tab_ablation}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig4_ablation_and_shift.png}
+\caption{\textbf{Ablation, 2026--27 generalization with shift safeguards, and real-time ED validation.} (A) Bidirectional component ablation on 2023--26 log-WIS. (B) Count-WIS changes in the early, intense 2026--27 nine-week panel ($n={{N_2026}}$): raw PSRA incurs a small penalty, origin-causal safeguards eliminate it, and Rumack seasonal PIT suffers severe degradation. (C) Sensitivity to 14-day ED lag (2023--26) and replay using 28 historical real-time ED snapshots (2025--26).}
+\label{fig:ablation}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig5_sensitivity.png}
+\caption{\textbf{Hyperparameter sensitivity across 36 circular-window configurations.} All combinations of window half-width $k\in\{2,3,4,6\}$, minimum calibration count $n_{\min}\in\{50,100,200\}$ (circle, square, triangle), and decline target $\lambda_{\mathrm{down}}\in\{0.60,0.65,0.70\}$ remain strongly negative on both (A) log-WIS and (B) count-WIS.}
+\label{fig:sensitivity}
+\end{figure}
+
+\subsection{Generalization to 2026--27 with shift safeguards and real-time ED vintages}\label{sec:res_2026}
+The first nine weeks of 2026--27 ({{N_2026}} subnational ensemble forecasts, October--December 2026) represent a severe early-season regime shift: lagged weekly US hospital admissions had a median of {{US_2026_MED}} over these reference weeks versus {{US_PAST_MED}} in the same calendar weeks of 2023--26, and the original FluSight ensemble was already overcovered at {{COV_2026}}. Applied unguarded, PSRA is neutral on log-WIS ({{R26_PSRA_LOG}}, CI {{R26_PSRA_LOG_CI}}) and incurs a count-WIS cost of {{R26_PSRA_CNT}} ({{R26_PSRA_CNT_CI}}; Table~\ref{tab:2026_realtime}A; Figure~\ref{fig:ablation}B). Under the identical data, however, Rumack seasonal PIT degrades by {{R26_RUM_LOG}} log-WIS and {{R26_RUM_CNT}} count-WIS.
+
+To examine whether regime shifts can be detected causally at forecast origin, we evaluate two origin-causal shift safeguards (designed after observing the 2026--27 overcoverage shift, and requiring future prospective validation with frozen thresholds) that revert rows to original intervals when triggered (Table~\ref{tab:2026_realtime}A):
+\begin{enumerate}
+\item \emph{Intensity safeguard} (lagged US admissions $>1.5\times$ calibration-window maximum): reverts {{R26_LVL_REV}}\% of 2026--27 rows, moving 2026--27 to {{R26_LVL_LOG}} log-WIS and {{R26_LVL_CNT}} count-WIS (CI {{R26_LVL_CNT_CI}}), while retaining {{G23_LVL_LOG_RET}}\% of 2023--26 log-WIS gain ({{G23_LVL_LOG}}) and {{G23_LVL_CNT_RET}}\% of count-WIS gain ({{G23_LVL_CNT}}).
+\item \emph{Trailing coverage safeguard} (observed 28-day subnational 95\% coverage $\ge 0.97$): reverts {{R26_COV_REV}}\% of 2026--27 rows, reducing 2026--27 count-WIS cost by 90\% to {{R26_COV_CNT}} with {{R26_COV_LOG}} log-WIS. Although this safeguard also reverts {{G23_COV_REV}}\% of historical 2023--26 rows, those reversions occur primarily during well-covered off-peak weeks rather than turning points, retaining {{G23_COV_LOG_RET}}\% of 2023--26 log-WIS gain ({{G23_COV_LOG}}) and {{G23_COV_CNT_RET}}\% of count-WIS gain ({{G23_COV_CNT}}).
+\end{enumerate}
+
+Finally, operational robustness holds under real-time data constraints (Table~\ref{tab:2026_realtime}B; Figure~\ref{fig:ablation}C). Because PSRA estimates its calibration table solely from prior seasons and queries only the sign of current-season ED growth, it is structurally immune to revisions in current-season hospital admission counts. Replaying 2025--26 across 28 real-time ED vintage snapshots yields {{RT_ED_AGREE}}\% switch agreement across {{RT_ED_MATCHED}} paired origin rows and virtually identical scores ({{RT25_LOG}} log-WIS, {{RT25_CNT}} count-WIS vs.\ {{FIN25_LOG}}, {{FIN25_CNT}} with final ED data). Under a harsher 14-day ED lag ($g_{\mathrm{ED},1}$ across all 2023--26 rows), log-WIS remains significantly negative ({{LAG14_LOG}}, CI {{LAG14_LOG_CI}}) while count-WIS remains negative in point estimate ({{LAG14_CNT}}) with CI crossing zero ({{LAG14_CNT_CI}}).
+
+\input{tables/tab_2026_realtime}

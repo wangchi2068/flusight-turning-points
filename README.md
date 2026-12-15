@@ -1,107 +1,33 @@
-# Interval failure around influenza hospital-admission turning points
+# Interval Failure Around Influenza Hospital-Admission Turning Points & Phase-Aware Seasonal Residual Allocation (PSRA)
 
-Analysis code, results and manuscript sources for the revised manuscript *Interval failure around influenza hospital-admission turning points: direction, lag and a fixed-specification upper-tail recalibration* (the earlier version was titled *Turning-point coverage deficits in influenza hospital-admission forecasts: location, width, lag and leading-indicator recalibration*).
+This repository houses the code, pinned-hub experimental outputs, and reproducible manuscripts for studying directional prediction-interval failure around influenza hospital-admission peaks in CDC FluSight hub forecasts.
 
-The study describes where the coverage of the FluSight ensemble goes when an epidemic turns (one-sided before the peak, reversing after it), why back-looking recalibration collides with a post-peak cost, and how an upper-tail rule with a positive-bias condition and an emergency-department (ED) growth gate performs when evaluated with dependence-robust inference, attribution analyses, a 384-specification grid with nested selection, causal-forecaster nulls, standard conformal and regression baselines, 71 member models and the first nine weeks of 2026-27 (full provenance in `results/revision/`).
+## Current Primary Manuscript (v2 — PSRA Applied-Methods Release)
 
-## What is here
+- **Title:** *Phase-aware seasonal residual allocation of influenza hospital-admission prediction intervals around epidemic peaks*
+- **Compiled PDF:** [`manuscript/v2/paper.pdf`](manuscript/v2/paper.pdf) (16 pages; XeLaTeX/BibTeX build, 139/139 verified numerical tokens, zero warnings)
+- **Method (`code/v2/psra_core.py`):** Fixes the forecast median and exact relative 95% log-width $W = \log(1+u)-\log(1+l)$ (reflecting lower bounds clipped at zero into the upper tail), estimating the lower-tail allocation fraction $\lambda_{w,h}\in[0.3,0.7]$ on circular ISO calendar-week windows ($w\pm 3$) from non-target seasons via fixed-width empirical log-WIS minimization and switching to $\lambda_{\mathrm{down}}=0.7$ when lagged ED visit growth turns negative.
+- **Key Verified Results (2023–26 Subnational FluSight Ensemble, $n=17,674$):**
+  - **Pooled dual-scale gains (LOSO, 5,000 season $\times$ week clusters):** log-WIS $\Delta = -0.0208$ ($-6.4\%$ relative; 95\% CI $[-0.0308, -0.0112]$), count-WIS $\Delta = -4.39$ ($-6.7\%$ relative; 95\% CI $[-7.52, -1.08]$).
+  - **Peak-adjacent recovery & restrained post-peak cost:** peak-adjacent 95\% coverage rises from $0.504$ to $0.751$ ($\Delta\text{log-WIS} = -0.082$), while post-peak reversal cost is limited to $+0.014$ log-WIS.
+  - **Seasonal & causal robustness:** all three seasons yield negative point estimates on both scales; strictly chronological calibration (past seasons only, 2024–26) gives $-0.0231$ log-WIS and $-5.95$ count-WIS; real-time replay over 28 historical ED snapshots in 2025–26 maintains $96.09\%$ switch agreement ($-0.0207$ vs.\ $-0.0206$ revised log-WIS).
+  - **Same-panel benchmarks ($n=17,674$):** only PSRA and plug-in PSRA-QR ($-0.0200$ log / $-4.28$ count) achieve simultaneous dual-scale statistical significance with balanced post-peak cost; Rumack seasonal PIT fails count-WIS significance ($-2.48$ $[-9.48, +4.90]$, post-peak $+0.071$ log) and quantile regression pays $+0.065$ post-peak log-WIS ($-4.10$ $[-13.77, +7.29]$ count).
+  - **2026–27 generalization & origin-causal shift safeguards ($n=1,560$):** in the unusually intense, already overcovered ($0.987$) early 9 weeks of 2026–27, raw PSRA is neutral on log-WIS ($-0.0025$ $[-0.0071, +0.0031]$) with $+2.34$ count-WIS cost; origin-causal intensity ($>1.5\times$ calibration max) and trailing-coverage ($\ge 0.97$) safeguards reduce 2026–27 count cost to $+0.06$ and $+0.22$ while retaining $>92.8\%$ of 2023–26 gains.
+- **Rebuilding v2:**
+  ```bash
+  python code/v2/exp_v2_main_and_baselines.py
+  python code/v2/exp_v2_ablation_causality.py
+  python code/v2/exp_v2_later_vintage.py
+  python code/v2/make_v2_numbers_and_tables.py
+  python code/v2/make_v2_figures.py
+  python code/v2/verify_v2_numbers.py
+  ```
+  (Note: `code/v2/exp_v2_members71.py` provides the stratified multi-season / single-season reproduction pipeline for the full 71-model hub archive when fetched locally; quantitative claims in `manuscript/v2/` are scoped strictly to the verified ensemble panels.)
 
-```
-code/          analysis scripts (research code, not a packaged library); data preparation in
-               fetch_hub.py, build_vintages.py, build_forecast_table.py, build_scoring_table.py,
-               verify_scoring_table.py, qa_hub_data.py; shared helpers hub_io.py, scoring_core.py, paths.py;
-               smoke_test.py (ensemble-only check, about 5 s)
-manuscript/    paper-6.tex/.pdf: the earlier (pre-revision) manuscript, kept as the record; manuscript/revised/: sources of the revised manuscript (main.tex, sections_src/ with \\nm{key} number placeholders, bibliography)
-figures/       figures 1-7 (Chinese labels) and a three-panel diagnostic (earlier version)
-figures/en/    English figures regenerated by code/figs_manuscript.py (fig1-fig6 are used in the revised manuscript; fig7-models and fig8-leading-ed belong to the earlier version and are superseded)
-figures/revision/  figures of the five revision experiments (code/make_figures.py; FIG_NOTITLE=1 for the manuscript variant)
-results/       small summary JSON/CSV outputs from the analysis; results/revision/ holds the outputs of the revision experiments (exp1-exp5), legacy_table_audit.csv and the results summary; results/data_prep/ the data-preparation checks
-archive/       Chinese working drafts (report/, patches/) kept for provenance only; not authoritative (see archive/README.md)
-requirements.txt  pinned package versions;  LICENSE  MIT (see Licence)
-```
+## Archived v1 Release (`v1-final` tag & `manuscript/revised/`)
 
-## Data
+The finalized diagnostic and ED-acceleration upper-tail recalibration manuscript (v1) is preserved untouched at git tag `v1-final` and in [`manuscript/revised/paper.pdf`](manuscript/revised/paper.pdf), with all legacy/revision scripts under [`code/`](code/) and results under [`results/`](results/).
 
-FluSight forecast hub: <https://github.com/cdcepi/FluSight-forecast-hub>, pinned at commit `2eb3924b079a4e4ea2a8efa920c26cce5933a634` (see `results/hub_commit.txt`).
+## Environment & Requirements
 
-- Forecasts: the hub holds 4,929 submission files in 160 model folders (4,810 CSV and 119 parquet files). Hospital-admission quantile forecasts (`wk inc flu hosp`, 23 quantiles, horizons 0-3) come from 146 of these folders; the original pipeline read only the CSV files. `code/fetch_hub.py` downloads all of them (about 2 GB) together with the target data and the full git history.
-- Truth: the hub's hospital-admission file (`target-hospital-admissions.csv`, 53 jurisdictions) and NSSP ED influenza-visit proportion file (`target-ed-visits-prop.csv`, 52 jurisdictions), 2022-02-05/2022-10-01 to 2026-12-05.
-- Main panel: 52 US subnational jurisdictions. The US national series (44.9% of ensemble total WIS) is reported separately.
-- Partial 2026-27 season is excluded from the main summaries (`season < 2026`); its early weeks are evaluated by `event_sensitivity.py` and `exp3_spec_risk.py`.
-- Historical ("real-time") snapshots of the two truth files are not stored in this repository. `code/build_vintages.py` rebuilds them from the hub git history: 55 hospital snapshots (reference dates of 2024-25 and 2025-26) and 28 ED snapshots (2025-26). A snapshot is the latest version committed to the hub's main branch on or before `reference_date - 3 days` (Wednesday submission deadline; commit date in UTC). The Missouri ED series is absent from all 28 ED snapshots because it was added to the file later; this is recorded in `manifest_detail.csv` and is part of what was knowable in real time. The script stops with an error if a snapshot cannot be built.
-
-## Environment
-
-Python 3.11 with the packages pinned in `requirements.txt` (`pip install -r requirements.txt`); `git` is needed for `fetch_hub.py` and `build_vintages.py`. No GPU. The full chain (`bash code/run_all.sh`, data already fetched) took about 18 minutes of wall-clock time on 4 CPU cores with a peak resident memory of about 1.1 GB (sampled every 20 s); the first run also downloads about 2 GB. The ensemble-only smoke test takes about 5 s.
-
-## Reproducing
-
-The scripts resolve paths through `code/paths.py`. There is no default location any more: set `FLUSIGHT_STUDY` to a directory that will hold `hub/` (the hub checkout made by `code/fetch_hub.py`), `out/` (intermediates), `vintages/` and `vintages_ed/` (snapshots made by `code/build_vintages.py`). Optional overrides: `FLUSIGHT_VINTAGES`, `FLUSIGHT_VINTAGES_ED` (default `$FLUSIGHT_STUDY/vintages`, `$FLUSIGHT_STUDY/vintages_ed`; this replaces the earlier default `<FLUSIGHT_STUDY>/../vintages`) and `FLUSIGHT_FIGS` (default `$FLUSIGHT_STUDY/figs`). Every loader raises an explicit error when a file or snapshot is missing; analyses are never skipped silently.
-
-```bash
-export FLUSIGHT_STUDY=$PWD/study
-pip install -r requirements.txt
-bash code/run_all.sh smoke   # fetch the hub, then an ensemble-only check of the headline numbers (about 5 s after the download)
-bash code/run_all.sh
-```
-
-Before the chain, `run_all.sh` fetches the hub (`fetch_hub`), runs the smoke test and builds the snapshots (`build_vintages`); after it, it builds the all-model forecast and scoring tables (`build_forecast_table` -> `build_scoring_table`), records row-count checks (`qa_hub_data`) and verifies the ensemble subset against the manuscript numbers and the saved results (`verify_scoring_table`).
-
-Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `aci2` -> `rev3_boot` -> `infer` -> `leading_ed` -> `diag_fig` -> `figs_manuscript`, followed by `build_model_metadata`, `build_forecast_table`, `build_scoring_table`, `qa_hub_data`, `verify_scoring_table`, and `compare_results`.
-
-## Key results (revised analysis; every value is read from `results/` by the scripts named in the manuscript build)
-
-| Result | Number |
-|---|---|
-| Pre-peak 95% coverage (n = 1,399); observations above the upper / below the lower bound | 0.504; 49.6% / 0.0% |
-| Post-peak WIS, original vs log-location shift | 108.9 vs 413.3 |
-| Focal rule (ED-accel + upper-tail), pooled change in mean WIS, season x week clusters | -2.95 [-5.00, -1.10] (-4.5% [-7.0%, -1.9%]); season x jurisdiction interval [-3.73, -2.23] |
-| Per-season change, week clusters (2023-24 / 2024-25 / 2025-26) | -1.00 [-2.25, +0.02] / -6.25 [-12.07, -1.40] / -1.87 [-5.36, +0.30]; 2024-25 contributes 67% of the gain |
-| ED minus hospital trigger (same operator), week clusters | -0.57 [-1.75, +0.56] |
-| Rank of the focal rule among 384 specifications; nested leave-one-season-out result | 67 of 384; -2.19 [-5.67, +1.40] |
-| 2026-27 (9 weeks), ensemble / hub baseline | +0.79 [+0.09, +1.68] / -4.39 [-8.65, -1.46] |
-| Standard ACI, best configuration; OLS with ED growth | -0.81 [-1.64, -0.10]; -4.81 [-8.12, -1.63] (OLS minus focal: -1.86 [-3.80, -0.01]) |
-| Qualifying hub models improved (71) | 65; median -3.2% |
-| 14-day reporting delay, pooled / 2025-26 | -1.19 / +1.30 |
-| ED growth available, 2025-26 simultaneous check (rebuilt / archived snapshots) | 92.7% (9.1% trig.) / 75.5% (9.0% trig.), identical -1.49 WIS change |
-
-## Caveats
-
-- The rule was developed on the same three seasons that are used to evaluate it; the specification grid was written after the three-season results were known.
-- Main truth data are final revised values; real-time analyses use snapshots rebuilt from the hub history, and the original archived snapshots could not be obtained.
-- Event labels (peaks and troughs) are retrospective; only one alternative event definition was run.
-- Three seasons are three descriptive replicates; week clusters number 27-30 per season.
-
-## Revision experiments and manuscript build
-
-```bash
-export FLUSIGHT_STUDY=$PWD/study            # hub checkout and intermediates (bash code/run_all.sh first)
-bash code/run_revision_experiments.sh        # exp1-exp5 -> results/revision/*.csv|json, figures/revision/*.png
-python3 code/make_results_summary.py         # writes results/revision/results_summary.md
-FLUSIGHT_STUDY=$FLUSIGHT_STUDY python3 code/figs_manuscript.py figures/en
-FIG_NOTITLE=1 python3 code/make_figures.py
-python3 code/collect_manuscript_figures.py <RUN>          # <RUN>: a copy of manuscript/revised/ with a figures/ directory
-bash code/build_manuscript.sh <RUN>          # numbers (sections_src -> sections), 20 tables, PDF
-python3 code/build_reading_html.py <RUN> <RUN>/reading.html   # optional reading HTML (requires pandoc)
-python3 code/verify_manuscript_numbers.py <RUN>           # numbers and tables versus results
-```
-
-`code/make_manuscript_numbers.py` resolves every `\nm{key}` of `sections_src/*.tex` from `results/**`; `code/make_tables_legacy.py` and `code/make_tables_revision.py` write the tables (LaTeX and HTML) with a hash manifest; `results/revision/legacy_table_audit.csv` compares every cell of the old hand-typed tables with the result files (707 compared cells agree and 21 cells are new; 3 entries differ: the two old rows citing 668,633 scored forecasts without a saved result file, and the Table 20A rebuilt 28-snapshot ED trigger rate of 9.1% vs. the earlier archived 9.0%; 7 text-versus-result disagreements are listed with the label `text`).
-
-## Regeneration status of the saved results
-
-A complete run of `run_all.sh` on a fresh hub checkout reproduces all saved summaries in `results/` (`code/compare_results.py`, report in `results/data_prep/results_regeneration_compare.json`), up to: (i) the cross-model files (`rev_per_model.csv`, `per_model.csv`, and the per-model block of `rev_summary.json`), which reflect the corrected location-column loader fix described next; (ii) the rebuilt 28-snapshot ED availability share (`92.7%`, `9.1%` trigger rate) versus `75.5%` (`9.0%` trigger rate) in the earlier archived file, both giving identical `−1.49` WIS change; and (iii) differences of at most `1e-3` relative magnitude in stateful online-scale arms attributed to numerical library versions.
-
-**Loader fix.** The original loader read submissions without `dtype=str` for the location column. For a submission file with no `US` row the FIPS codes 01, 02, 04, 05, 06, 08 and 09 were parsed as integers, did not match the truth locations and were silently dropped, and the 119 parquet files were never read. This affected 18 of the 71 models in the cross-model table (14 with different row counts, 4 through changed residual windows); the FluSight ensemble and baseline are not affected. The corrected cross-model summary is: log-location shift improves WIS for 51 of 71 models with median change -10.6 WIS units (-4.3% relative; saved file: 52 of 71, -14.2 WIS units mislabelled as a percentage).
-
-## Licence
-
-The code in this repository is released under the MIT licence ([LICENSE](LICENSE), copyright `Apevon Science` / repository owner `wangchi2068`). The FluSight hub data are not redistributed here; the hub itself is MIT-licensed by its maintainers.
-
-## Status
-
-The revised manuscript (`manuscript/revised/`) incorporates all five validation experiments (E1–E5), the corrected cross-model loader, rebuilt real-time snapshots, automated number and table generation (`make_manuscript_numbers.py`, `make_tables_*.py`, `verify_manuscript_numbers.py`), and finalised submission declarations under `Apevon Science`. If submitting to a journal requiring named individual authors under ICMJE criteria, replace the institutional author block and declaration line accordingly.
-
-## Files omitted from this package
-
-The row-level score tables `results/revision/exp1_rowscores_ensemble.parquet` and `exp5_rowscores_ensemble.parquet` (17 MB, written by `exp1_inference.py` and `exp5_baselines.py`) and all hub files are not included; they are regenerated by the scripts (hub files by `code/fetch_hub.py`).
+Tested with Python 3.11 (`numpy`, `pandas`, `scipy`, `matplotlib`, `pyarrow`, `PyYAML`, `scikit-learn`) and XeLaTeX / BibTeX (see [`requirements.txt`](requirements.txt)). Data sourced from the public [CDC FluSight Forecast Hub](https://github.com/cdcepi/FluSight-forecast-hub) pinned at commit `2eb3924`.

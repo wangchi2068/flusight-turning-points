@@ -1,0 +1,27 @@
+\begin{table}[!tbp]
+\centering
+\caption{Bidirectional component ablation and operator diagnostics on the 2023–26 ensemble panel ($n=$ 17,674).}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Specification & Log-WIS $\Delta$ [95\% CI] & Count-WIS $\Delta$ [95\% CI] & Pre-peak log $\Delta$ & Post-peak log $\Delta$ & Stable log $\Delta$ \\
+\midrule
+PSRA (exact WIS + ED switch) & $-$0.0208 [$-$0.0308, $-$0.0112] & $-$4.39 [$-$7.52, $-$1.08] & $-$0.082 & +0.014 & $-$0.014 \\
+PSRA-QR (quantile ratio + ED switch) & $-$0.0200 [$-$0.0291, $-$0.0115] & $-$4.28 [$-$7.04, $-$1.42] & $-$0.078 & +0.009 & $-$0.013 \\
+Seasonal table only (exact WIS, no ED) & $-$0.0178 [$-$0.0289, $-$0.0067] & $-$2.48 [$-$6.24, +1.57] & $-$0.099 & +0.039 & $-$0.011 \\
+Seasonal table only (q-ratio, no ED) & $-$0.0171 [$-$0.0271, $-$0.0073] & $-$2.79 [$-$6.00, +0.62] & $-$0.097 & +0.030 & $-$0.009 \\
+ED-sign only (0.35 up / 0.70 down) & $-$0.0195 [$-$0.0281, $-$0.0111] & $-$4.67 [$-$7.53, $-$1.78] & $-$0.086 & +0.008 & $-$0.011 \\
+ED-sign only (0.30 up / 0.70 down) & $-$0.0216 [$-$0.0318, $-$0.0119] & $-$5.07 [$-$8.44, $-$1.63] & $-$0.101 & +0.014 & $-$0.012 \\
+ED-sign only (0.50 up / 0.70 down) & $-$0.0084 [$-$0.0120, $-$0.0049] & $-$2.13 [$-$3.41, $-$0.75] & $-$0.029 & $-$0.003 & $-$0.005 \\
+Constant $\lambda$ = 0.40 (no table, no ED) & $-$0.0080 [$-$0.0176, +0.0015] & $-$1.86 [$-$4.95, +1.17] & $-$0.092 & +0.021 & +0.003 \\
+PSRA without zero-floor reflection & $-$0.0183 [$-$0.0284, $-$0.0085] & $-$4.38 [$-$7.51, $-$1.07] & $-$0.082 & +0.014 & $-$0.011 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Removes each component independently: seasonal calendar residual table alone (no ED switch), ED-growth sign switch alone (fixed constants, no seasonal table), constant baseline, and naive reallocation without upper reflection of zero-floored lower tails.
+\end{minipage}
+\end{table}

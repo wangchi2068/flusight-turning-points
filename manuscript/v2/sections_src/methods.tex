@@ -1,0 +1,63 @@
+\section{Methods}\label{sec:methods}
+
+\subsection{Data, panel construction, and scoring}
+Forecasts come from the CDC FluSight Forecast Hub \citep{flusight_hub} pinned at commit \texttt{2eb3924}. We analyze the official \texttt{FluSight-ensemble} over 52 subnational jurisdictions (50 states, District of Columbia, and Puerto Rico), horizons $h\in\{0,1,2,3\}$ weeks, and three complete influenza seasons (2023--24, 2024--25, 2025--26; $n={{N_TOTAL}}$ rows). Hospital-admission ground truth is \texttt{target-hospital-admissions.csv}, and the leading ED proportion signal is \texttt{target-ed-visits-prop.csv} from the CDC National Syndromic Surveillance Program \citep{cdc_nssp}. The US national series is excluded from the primary panel because it represents 1.9\% of rows but 44.9\% of ensemble WIS, and is queried solely as a macro-level indicator in the optional intensity safeguard. Nine early reference weeks of 2026--27 (October 10--December 5, 2026; $n={{N_2026}}$ subnational rows) serve exclusively as a later-season generalization check.
+
+Retrospective epidemic events are identified per jurisdiction-season from 3-week centered moving averages of hospital admissions using a minimum prominence of 20\% of seasonal range and minimum separation of 4 weeks (168 peaks, 12 troughs). Peak-adjacent forecasts (\texttt{turn\_peak}) are issued $\ge 7$ days before a local peak and target the peak week or an adjacent week ($d\in\{-1,0,+1\}$); post-peak reversal (\texttt{post\_peak}) covers targets 1--3 weeks after a peak issued no earlier than 7 days before it; stable forecasts lie $\ge 4$ weeks from any event; remaining intermediate rows form shoulder or trough-adjacent strata. Forecasts with $K=11$ central intervals $[l_k,u_k]$ ($\alpha_k\in\{0.02,0.05,0.10,\dots,0.90\}$) and median $m$ are scored against $y$ by the weighted interval score \citep{bracher2021,gneiting2007proper}:
+\begin{equation}\label{eq:wis}
+\mathrm{WIS}(Q,y)=\frac{1}{K+1/2}\left(\frac{|y-m|}{2}+\sum_{k=1}^{K}\frac{\alpha_k}{2}\left[(u_k-l_k)+\frac{2}{\alpha_k}(l_k-y)_++\frac{2}{\alpha_k}(y-u_k)_+\right]\right),
+\end{equation}
+and on the log-plus-one scale by $\mathrm{WIS}_{\log}(Q,y)=\mathrm{WIS}(\log(1+Q),\log(1+y))$ \citep{bosse2023}.
+
+\subsection{PSRA operator and optimality properties}\label{sec:methods_algo}
+Consider a forecast quantile vector $Q=(q_{\tau_0},\dots,q_{\tau_{22}})$ at the 23 standard hub levels $\tau_j\in\{0.01,0.025,\allowbreak 0.05,\dots,\allowbreak 0.975,0.99\}$ with $L_j=\log(1+q_{\tau_j})$. Define median $m_{\log}=L_{11}$, 95\% log-width $W=L_{21}-L_1$, and tail spans $\Delta_{\mathrm{lo}}=m_{\log}-L_1$ and $\Delta_{\mathrm{hi}}=L_{21}-m_{\log}$. Given lower-tail fraction $\lambda\in[0,1]$, the zero-floor-reflected allocation operator $Q(\lambda)=\mathcal{A}(Q,\lambda)$ sets:
+\begin{equation}\label{eq:alloc}
+l_{\mathrm{new}}=\max(0,\,m_{\log}-\lambda W),\qquad
+d_{\mathrm{lo}}=m_{\log}-l_{\mathrm{new}},\qquad
+d_{\mathrm{hi}}=W-d_{\mathrm{lo}},
+\end{equation}
+and rescales all 23 log-quantiles proportionally around $m_{\log}$:
+\begin{equation}\label{eq:rescale}
+\tilde{L}_j(\lambda)=\begin{cases}
+m_{\log}-(m_{\log}-L_j)\dfrac{d_{\mathrm{lo}}}{\max(\Delta_{\mathrm{lo}},10^{-9})}, & j<11,\\[6pt]
+m_{\log}, & j=11,\\[4pt]
+m_{\log}+(L_j-m_{\log})\dfrac{d_{\mathrm{hi}}}{\max(\Delta_{\mathrm{hi}},10^{-9})}, & j>11,
+\end{cases}
+\end{equation}
+followed by $Q(\lambda)=\mathrm{monotone}(\mathrm{clip}(\exp(\tilde{L}(\lambda))-1,\,0,\,10^6))$. Provided $m_{\log}+W\le\log(1+10^6)$, the realized 95\% log-width $\tilde{L}_{21}-\tilde{L}_1=W$ is preserved exactly even when $m_{\log}-\lambda W<0$ triggers reflection to the upper tail.
+
+\begin{proposition}[Optimality, Lipschitz stability, and consistency]\label{prop:psra}
+Fix a monotone forecast vector $Q$ satisfying $0 < L_0 \le L_1 < m_{\log} < L_{21} \le L_{22} < \log(1+10^6)$, so $\Delta_{\mathrm{lo}}>0$, $\Delta_{\mathrm{hi}}>0$, and $W=\Delta_{\mathrm{lo}}+\Delta_{\mathrm{hi}}>0$. Write $Y_{\log}=\log(1+Y)$, log-residual $R=Y_{\log}-m_{\log}$, and shape coefficients $a_k=\frac{m_{\log}-L_{k-1}}{\Delta_{\mathrm{lo}}}$ and $b_k=\frac{L_{23-k}-m_{\log}}{\Delta_{\mathrm{hi}}}$ for $k=1,\dots,K=11$ (pairing $\tau_{k-1}=\alpha_k/2$ and $\tau_{23-k}=1-\alpha_k/2$, with $k=2$ denoting the 95\% interval $a_2=b_2=1$). Let $\Lambda_{\mathrm{unclip}}(Q)=\{\lambda\in[0,1]: m_{\log}-a_1\lambda W\ge 0 \text{ and } \allowbreak m_{\log}+b_1(1-\lambda)W\le \log(1+10^6)\}$ denote the unclipped domain.
+\begin{enumerate}
+\item[(a)] \emph{Convexity and equal-tail optimality.} On $\Lambda_{\mathrm{unclip}}(Q)$, the expected score $\psi(\lambda)$ (defined as $\mathbb{E}[\mathrm{WIS}_{\log}(\mathcal{A}(Q,\lambda),Y)]$) is convex in $\lambda$. Let $\lambda^*\in\allowbreak\mathrm{int}(\Lambda_{\mathrm{unclip}}(Q))$ be any interior minimizer. Wherever $R$ has no atoms at $-a_k\lambda^* W$ or $b_k(1-\lambda^*)W$, $\lambda^*$ satisfies:
+\begin{equation}\label{eq:eqtail}
+\sum_{k=1}^{K}\Big[\frac{\alpha_k}{2}(a_k-b_k)-a_k\,\mathbb{P}\big(R<-a_k\lambda^* W\big)+b_k\,\mathbb{P}\big(R>b_k(1-\lambda^*)W\big)\Big]\;=\;0.
+\end{equation}
+When the original interval shapes are tail-balanced ($a_k=b_k$), \eqref{eq:eqtail} reduces to the generalized equal-tail exceedance condition $\sum_{k=1}^K a_k[\mathbb{P}(R<-a_k\lambda^* W)-\mathbb{P}(R>a_k(1-\lambda^*)W)]=0$; for a single 95\% interval score $\mathrm{IS}_{0.05}$, it simplifies to $F_R(-\lambda^* W)=1-F_R((1-\lambda^*)W)$, recovering the closed-form residual quantile ratio $\lambda_{\mathrm{qr}}=(0-q_{R,0.025})/(q_{R,0.975}-q_{R,0.025})$ whenever $q_{R,0.975}-q_{R,0.025}=W$ and $0 \le -q_{R,0.025}/W \le 1$.
+\item[(b)] \emph{Global Lipschitz stability.} On all of $[0,1]$—including across the zero-floor boundary $m_{\log}-\lambda W=0$ and outer clipping thresholds—the expected log-WIS satisfies
+\begin{equation}\label{eq:lipschitz}
+\big|\psi(\lambda_1)-\psi(\lambda_2)\big|\;\le\; L_{\max}(Q)\,W\,|\lambda_1-\lambda_2|,
+\end{equation}
+with explicit finite constant $L_{\max}(Q)=\frac{1}{K+1/2}\sum_{k=1}^{K}\big(1+\frac{\alpha_k}{2}\big)(a_k+b_k)$.
+\item[(c)] \emph{Consistency and non-stationarity breakdown.} Let
+\[
+\hat{\lambda}_{w,h}\in\arg\min_{\lambda\in[0.3,0.7]} \frac{1}{|\mathcal{S}_{w,h}|}\sum_{i\in\mathcal{S}_{w,h}}\mathrm{WIS}_{\log}(\mathcal{A}(Q_i,\lambda),Y_i)
+\]
+be the empirical minimizer over pooled calibration window $\mathcal{S}_{w,h}$ (and let $\hat{\lambda}^{\mathrm{grid}}_{w,h}$ minimize over the $0.01$-spaced grid $\mathcal{G}\subset[0.3,0.7]$). Under seasonal stationarity of $(Q_i,Y_i)$ across $N_{\mathrm{eff}}$ weakly dependent season-week clusters with $\mathbb{E}[(W_i L_{\max}(Q_i))^2]<\infty$ and $\mathbb{E}[\mathrm{WIS}_{\log}(\mathcal{A}(Q_i,0.5),Y_i)^2]<\infty$, excess risk satisfies $\psi_{w,h}(\hat{\lambda}^{\mathrm{grid}}_{w,h})-\inf_{\lambda\in[0.3,0.7]}\psi_{w,h}(\lambda)\le 0.005\,\mathbb{E}[W L_{\max}(Q)]+O_p(N_{\mathrm{eff}}^{-1/2})$. Under distribution shift between calibration law $P_{\mathrm{cal}}$ and target law $P_{\mathrm{target}}$ on bounded-score regimes ($|\mathrm{WIS}_{\log}|\le C_{\max}$), excess risk incurs a bias bounded by $2C_{\max}\mathrm{TV}(P_{\mathrm{cal}},P_{\mathrm{target}})+O_p(N_{\mathrm{eff}}^{-1/2})$, motivating origin-time shift safeguards.
+\end{enumerate}
+\end{proposition}
+\noindent Complete proof details appear in Appendix~\ref{app:proof}. In implementation, the grid optimizer evaluates the unclipped log-WIS objective inside the 41-point grid (aligned with Proposition~\ref{prop:psra}(a)) before applying the zero-floor-reflected operator~\eqref{eq:alloc}--\eqref{eq:rescale} at inference.
+
+\subsection{Circular calendar calibration, ED decline switch, and shift safeguards}
+For a target forecast in season $s$, ISO calendar week $w\in\{1,\dots,53\}$ (mapping week 53 to 52 so year boundaries never split), and horizon $h$:
+\begin{enumerate}
+\item Collect calibration forecasts from non-target seasons (LOSO) or strictly earlier seasons (chronological) at horizon $h$ whose circular calendar-week distance satisfies $\min(|w'-w|,\,52-|w'-w|)\le k$ (default $k=3$), pooling jurisdictions.
+\item If the calibration pool contains at least $n_{\min}=100$ valid rows, compute $\hat{\lambda}_{w,h}$ over $\mathcal{G}=\{0.30,0.31,\dots,0.70\}$ minimizing empirical fixed-width log-WIS (or closed-form $\lambda_{\mathrm{qr}}$ clipped to $[0.3,0.7]$ for PSRA-QR); otherwise default to $\lambda_{\mathrm{season}}=0.5$.
+\item Compute lagged ED visit log-growth at forecast origin $t$: $g_{\mathrm{ED},0}(t)=\log(v_{t-7}+10^{-3})-\log(v_{t-14}+10^{-3})$. If $g_{\mathrm{ED},0}(t)<0$, set $\lambda=\lambda_{\mathrm{down}}=0.7$; otherwise $\lambda=\hat{\lambda}_{w,h}$.
+\item Apply $\mathcal{A}(Q,\lambda)$ via \eqref{eq:alloc}--\eqref{eq:rescale}.
+\end{enumerate}
+
+To handle regime shifts causally at origin $t$, we evaluate two optional origin-causal shift safeguards: (i) the \emph{intensity guard} reverts $Q_{\mathrm{PSRA}}$ to $Q_0$ if lagged national US admissions at $t-7$ days exceed $1.5\times$ the maximum lagged US admissions seen in the same circular calibration window; (ii) the \emph{coverage guard} reverts to $Q_0$ if subnational 95\% coverage over strictly matured targets ($t_{\mathrm{target}}\le t-7$ days) in the trailing 28 days of the current season is $\ge 0.97$ ($n\ge 100$).
+
+\subsection{Baselines, real-time vintages, and inference}
+All competitors are executed identically on the 17,674-row ensemble panel: our v1 ED-acceleration upper-tail rule (applying a linear upper-quantile ramp when lagged ED growth accelerates and recent 56-day location-specific median log-residual $b_{56}$, clipped to $[-1.5,1.5]$ over matured targets $t_{\mathrm{target}}\le t-7$ days with $n\ge 6$, is positive); causal expanding OLS ($b_{56}+\mathrm{ED}$ upper and symmetric) and smoothed check-loss QR ($b_{56}+\mathrm{ED}$) \citep{koenker1978}; Rumack seasonal ($w\pm 3$) and global per-horizon nonparametric PIT recalibration \citep{rumack2022}; causal 28-day rolling PIT; causal 28-day separate-tail additive CQR on log quantiles \citep{romano2019}; a pinball-loss online quantile tracker motivated by conformal PID scorecasting (per-horizon step size 0.05) \citep{angelopoulos2023}; and nested LOSO pooled symmetric/asymmetric ACI ($\gamma\in\{0.005,0.01,0.02,0.05,0.10\}$) \citep{gibbs2021}. Real-time ED replay uses 28 pinned weekly ED vintage snapshots spanning 2025--26 (with commit timestamps verified prior to forecast release). Paired 95\% confidence intervals use 5,000 season $\times$ reference-week cluster bootstrap draws with common random numbers, supplemented by 4-week and 8-week moving-block bootstraps \citep{cameron2015,kunsch1989}. All analyses and manuscript numbers are verified automatically in Python~3.11.

@@ -1,0 +1,70 @@
+% =================================================================
+% Applied-methods manuscript: Phase-aware seasonal residual allocation (PSRA)
+% =================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifXeTeX\else
+  \PackageError{paper-v2}{XeLaTeX is required}{Compile with xelatex.}
+\fi
+\usepackage{fontspec}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{Latin Modern Roman}}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\hypersetup{hidelinks,unicode=true}
+
+\newtheorem{proposition}{Proposition}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Phase-aware seasonal residual allocation}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\textbf{Phase-aware seasonal residual allocation of influenza hospital-admission prediction intervals around epidemic peaks}}
+\author{Apevon Science}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\input{sections/abstract}
+\input{sections/intro}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/methods}
+
+\section*{Data and code availability}
+All forecast submissions and surveillance targets are publicly archived in the CDC FluSight Forecast Hub (\url{https://github.com/cdcepi/FluSight-forecast-hub}) pinned at commit \texttt{2eb3924}. Analysis scripts, circular-calendar PSRA code, intermediate JSON/CSV artifacts, and automated manuscript verification tests are available in \texttt{code/v2/} and \texttt{results/v2/} of the project repository (\url{https://github.com/wangchi2068/flusight-turning-points}).
+
+\section*{Declarations}
+Author affiliations, individual contributions, competing interests, and AI-use disclosures are formatted with placeholder institutional attribution (\textit{Apevon Science}) pending final submission metadata.
+
+\FloatBarrier
+\clearpage
+\appendix
+\input{sections/appendix_proof}
+
+\FloatBarrier
+\clearpage
+\bibliographystyle{unsrtnat_clean}
+\bibliography{bibliography}
+
+\end{document}

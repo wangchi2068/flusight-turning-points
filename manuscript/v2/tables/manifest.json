@@ -1,0 +1,63 @@
+{
+ "schema_version": 1,
+ "tables": [
+  {
+   "id": "tab:2026_realtime",
+   "path": "tab_2026_realtime.tex",
+   "sha256": "245bea267d0e20025101419daef50fbd997b2bd6d154c0cc9924bd9c89e0dbf5",
+   "generator": "code/v2/make_v2_numbers_and_tables.py",
+   "data_sources": [
+    "results/v2/later_2026_and_realtime.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:ablation",
+   "path": "tab_ablation.tex",
+   "sha256": "034226b84d7af961f97b8176e037edf55df491187e7ccdf777eb6e0f999395c9",
+   "generator": "code/v2/make_v2_numbers_and_tables.py",
+   "data_sources": [
+    "results/v2/ablation.csv"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:diagnostic",
+   "path": "tab_diagnostic.tex",
+   "sha256": "f5bbca57053b31514a9a11ff5b6b3eaf56460fd9ff0acffb9a4321c71f8105c8",
+   "generator": "code/v2/make_v2_numbers_and_tables.py",
+   "data_sources": [
+    "results/v2/main_results.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:main",
+   "path": "tab_main.tex",
+   "sha256": "cd8f541148aba2b5c749bd82143e60ccedb4ee0bc310cb0a1413c20a29f9ee2b",
+   "generator": "code/v2/make_v2_numbers_and_tables.py",
+   "data_sources": [
+    "results/v2/baselines_table.csv"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:season_phase",
+   "path": "tab_season_phase.tex",
+   "sha256": "91489db8340c2d89a35b9a09a67acd071ddcbce150a759597d90735501d7d6ef",
+   "generator": "code/v2/make_v2_numbers_and_tables.py",
+   "data_sources": [
+    "results/v2/per_season.csv",
+    "results/v2/chronological.csv",
+    "results/v2/phase_decomp.csv"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  }
+ ],
+ "pipeline": "v2"
+}

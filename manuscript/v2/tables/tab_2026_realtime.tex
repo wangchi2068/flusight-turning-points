@@ -1,0 +1,45 @@
+\begin{table}[!tbp]
+\centering
+\caption{Early 2026–27 generalization with causal shift safeguards, 14-day ED lag sensitivity, and real-time ED vintage replay.}
+\label{tab:2026_realtime}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\adjustbox{width=\linewidth}{%
+\begin{tabular}{lrrrr}
+\toprule
+\multicolumn{5}{l}{\emph{A. 2026–27 nine-week check ($n=$ 1,560; original cov. 0.987) and 2023–26 guard impact ($n=$ 17,674)}} \\
+Method / safeguard & Reverted & Log-WIS $\Delta$ [95\% CI] & Count-WIS $\Delta$ [95\% CI] & Cov. \\
+\midrule
+PSRA (raw, 2026–27) & 0.0\% & $-$0.0025 [$-$0.0071, +0.0031] & +2.34 [+0.60, +4.29] & 0.979 \\
+PSRA-QR (raw, 2026–27) & 0.0\% & $-$0.0009 [$-$0.0035, +0.0021] & +1.67 [+0.23, +3.26] & 0.979 \\
+PSRA + intensity guard (>1.5$\times$ cal-max) & 90.0\% & +0.0002 [$-$0.0005, +0.0012] & +0.06 [$-$0.19, +0.42] & 0.988 \\
+PSRA + coverage guard (recent $\ge$0.97) & 73.3\% & $-$0.0016 [$-$0.0040, 0.0000] & +0.22 [0.00, +0.58] & 0.984 \\
+ED-sign only (0.35/0.70, 2026–27) & 0.0\% & $-$0.0033 [$-$0.0076, +0.0017] & +1.61 [+0.17, +3.17] & 0.979 \\
+v1 ED-accel rule (2026–27) & 0.0\% & +0.0013 [+0.0001, +0.0030] & +0.79 [+0.09, +1.68] & 0.988 \\
+Rumack seasonal PIT (2026–27) & 0.0\% & +0.0238 [$-$0.0116, +0.0648] & +19.90 [+4.88, +37.11] & 0.979 \\
+\midrule
+PSRA (raw, 2023–26) & 0.0\% & $-$0.0208 [$-$0.0308, $-$0.0112] & $-$4.39 [$-$7.52, $-$1.08] & 0.923 \\
+PSRA + intensity guard (2023–26) & 5.9\% & $-$0.0204 [$-$0.0305, $-$0.0108] & $-$4.11 [$-$7.26, $-$0.81] & 0.922 \\
+PSRA + coverage guard (2023–26) & 35.3\% & $-$0.0193 [$-$0.0290, $-$0.0100] & $-$4.19 [$-$7.32, $-$0.93] & 0.922 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\adjustbox{width=\linewidth}{%
+\begin{tabular}{lrrr}
+\toprule
+\multicolumn{4}{l}{\emph{B. Double-lagged ED (14 days) and 28 real-time ED vintage snapshots in 2025–26 (96.09\% switch agreement)}} \\
+Data stream / horizon & Panel size & Log-WIS $\Delta$ [95\% CI] & Count-WIS $\Delta$ [95\% CI] \\
+\midrule
+PSRA (2023–26, 7-day ED lag) & 17,674 (85 wk) & $-$0.0208 [$-$0.0308, $-$0.0112] & $-$4.39 [$-$7.52, $-$1.08] \\
+PSRA (2023–26, 14-day ED lag) & 17,674 (85 wk) & $-$0.0155 [$-$0.0261, $-$0.0053] & $-$2.22 [$-$5.75, +1.66] \\
+PSRA-QR (2023–26, 14-day ED lag) & 17,674 (85 wk) & $-$0.0153 [$-$0.0245, $-$0.0064] & $-$2.53 [$-$5.56, +0.72] \\
+PSRA (2025–26, revised final ED) & 5,824 (28 wk) & $-$0.0206 [$-$0.0387, $-$0.0040] & $-$4.48 [$-$10.74, +2.40] \\
+PSRA (2025–26, real-time ED vintages) & 5,824 (28 wk) & $-$0.0207 [$-$0.0388, $-$0.0043] & $-$4.46 [$-$10.70, +2.38] \\
+PSRA-QR (2025–26, real-time ED vintages) & 5,824 (28 wk) & $-$0.0194 [$-$0.0363, $-$0.0040] & $-$4.39 [$-$10.26, +1.87] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+The intensity guard reverts to original intervals when lagged US admissions exceed 1.5$\times$ the calibration-window maximum; the coverage guard reverts when trailing 28-day observed 95\% coverage is at least 0.97. Both guards are strictly origin-causal (requiring prospective validation with frozen thresholds on future seasons).
+\end{minipage}
+\end{table}
