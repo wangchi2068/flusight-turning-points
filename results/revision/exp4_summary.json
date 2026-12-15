@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "seed": 20261214,
+  "B": 5000,
+  "threads": 2,
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "hub_commit": "FluSight-forecast-hub commit 2eb3924b079a4e4ea2a8efa920c26cce5933a634\nhttps://github.com/cdcepi/FluSight-forecast-hub/tree/2eb3924b079a4e4ea2a8efa920c26cce5933a634"
+ },
+ "width_matching_lambda_by_horizon": {
+  "RW-log": {
+   "0": 0.76,
+   "1": 0.77,
+   "2": 0.73,
+   "3": 0.69
+  },
+  "Damped-trend": {
+   "0": 0.73,
+   "1": 0.76,
+   "2": 0.74,
+   "3": 0.72
+  }
+ },
+ "stable_count_check": {
+  "ensemble_stable_covered_count": 12343,
+  "rw_log_stable_covered_count": 12343
+ },
+ "mean_log_width95_by_horizon_ensemble": {
+  "0": 1.6289272881917014,
+  "1": 2.0888024596063524,
+  "2": 2.469746945097386,
+  "3": 2.77700191886829
+ },
+ "n_common_rows": 17674,
+ "n_rows_ensemble": 17674,
+ "oracle_null_authors": {
+  "n_sim": 100,
+  "sigma_log": 0.6059814577050263,
+  "turn_peak_cov_mean": 0.9215955990118606,
+  "turn_peak_cov_sd": 0.010274277820174387,
+  "turn_peak_above_mean": 0.07419103708843354,
+  "turn_peak_below_mean": 0.004213363899706011,
+  "post_peak_cov_mean": 0.950046334646257,
+  "stable_cov_mean": 0.956495568670861,
+  "note": "authors' calibrated_peak_null re-run unchanged (n_sim=100, seed=20261214); centred on the true smoothed trajectory = oracle forecaster"
+ },
+ "prepeak_cov95": {
+  "FluSight-ensemble": 0.5039313795568263,
+  "FluSight-baseline": 0.3209435310936383,
+  "RW-log (causal)": 0.8927805575411007,
+  "Damped-trend (causal)": 0.947819871336669,
+  "RW-log (width-matched to ensemble)": 0.7483917083631165,
+  "Damped-trend (width-matched to ensemble)": 0.8448892065761258
+ },
+ "stable_cov95": {
+  "FluSight-ensemble": 0.9359265999393388,
+  "FluSight-baseline": 0.9213679102214134,
+  "RW-log (causal)": 0.9359265999393388,
+  "Damped-trend (causal)": 0.9506369426751592,
+  "RW-log (width-matched to ensemble)": 0.8258265089475281,
+  "Damped-trend (width-matched to ensemble)": 0.8663178647255081
+ },
+ "tilt_stable_minus_prepeak": {
+  "FluSight-ensemble": 0.4319952203825125,
+  "FluSight-baseline": 0.600424379127775,
+  "RW-log (causal)": 0.04314604239823805,
+  "Damped-trend (causal)": 0.0028170713384901847,
+  "RW-log (width-matched to ensemble)": 0.07743480058441155,
+  "Damped-trend (width-matched to ensemble)": 0.02142865814938233
+ },
+ "models_71_prepeak_cov_quantiles_min_q25_med_q75_max": [
+  0.0,
+  0.32726234952262345,
+  0.48034310221586846,
+  0.6139946640795537,
+  0.8617234468937875
+ ],
+ "n_models_prepeak_cov": 71,
+ "ensemble_rank_prepeak_cov_among_models(1=lowest)": 40,
+ "damped_trend_chosen_params_value_counts": [
+  {
+   "phi": 0.5,
+   "m": 3,
+   "n": 85
+  }
+ ]
+}

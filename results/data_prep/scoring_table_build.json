@@ -1,0 +1,10 @@
+{
+ "rows_with_forecast":839420,
+ "rows_dropped_no_truth":42175,
+ "rows_dropped_no_event_in_location_season":94226,
+ "rows_dropped_quantile_over_1e6":11,
+ "rows_final":703008,
+ "models":139,
+ "n_events_all_locations":333,
+ "seconds":14
+}

@@ -1,0 +1,106 @@
+\section{Results}\label{sec:results}
+
+Unless stated otherwise, results refer to the hub ensemble in the subnational panel, with the phases and sample sizes of Table~\ref{tab:phases}; coverage is the empirical coverage of the 95\% interval and WIS is on the count scale. Sections~\ref{sec:onesided}--\ref{sec:gate} are descriptive and use season $\times$ jurisdiction intervals, which treat jurisdictions of one season as independent and are therefore anti-conservative. They are shown to document the direction and size of effects. All inferential statements about the proposed rule (Sec.~\ref{sec:rule} onward) use the dependence-robust schemes of Sec.~\ref{sec:inference}.
+
+\input{tables/tab_phases}
+
+\subsection{The pre-peak failure is one-sided}\label{sec:onesided}
+
+At pre-peak turning points ($n = \nm{j|rev_summary|turn_peak/n|n0}$) the ensemble's 95\% interval covers the observation in \nm{j|rev_summary|turn_peak/orig/cov95|f3} of the cases. A share of \nm{j|prose_diagnostics|wis_component_shares/turn_peak/orig_count/above_upper95|p1} of the observations falls above the upper bound and \nm{j|prose_diagnostics|wis_component_shares/turn_peak/orig_count/below_lower95|p1} below the lower bound (Fig.~\ref{fig:failure}). The same asymmetry appears in the WIS: \nm{j|prose_diagnostics|wis_component_shares/turn_peak/orig_count/share_underpred_above|p1} of the pre-peak WIS stems from the penalty for observations above the upper bound, \nm{j|prose_diagnostics|wis_component_shares/turn_peak/orig_count/share_width|p1} from the width and \nm{j|prose_diagnostics|wis_component_shares/turn_peak/orig_count/share_median|p1} from the median term.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_01_failure.png}
+\caption{Direction of the interval failure. (A) Weekly hospital admissions summed over the 52 jurisdictions of the analysis panel (line), with the number of jurisdictions whose season peak falls in each week (bars). (B) Share of the WIS of the ensemble forecasts that comes from the width, from underprediction (observation above the upper bound), from overprediction (observation below the lower bound) and from the median term, for pre-peak turning points, trough turning points and the stable phase (sample sizes in Table~\ref{tab:phases}).}
+\label{fig:failure}
+\end{figure}
+
+The direction of the failure depends on the phase. In the stable phase the coverage is \nm{j|rev_summary|stable/orig/cov95|f3}, with \nm{j|prose_diagnostics|wis_component_shares/stable/orig_count/share_underpred_above|p1} of the WIS from underprediction. After the peak the coverage is \nm{j|rev_summary|post_peak/orig/cov95|f3}, observations fall below the lower bound more often than above it, and overprediction accounts for \nm{j|prose_diagnostics|wis_component_shares/post_peak/orig_count/share_overpred_below|p1} of the WIS. At trough turning points the coverage is \nm{j|rev_summary|turn_trough/orig/cov95|f3} ($n = \nm{j|rev_summary|turn_trough/n|n0}$). The same symmetric interval is thus exceeded from above before the peak and from below after the peak and at troughs. The pre-peak pattern holds at each of the four horizons and in each season (Sec.~\ref{sec:lag}, Table~\ref{tab:sens}). Table~\ref{tab:main} gives coverage and WIS for the original forecasts and for each correction.
+
+\input{tables/tab_main}
+
+\subsection{Location and width on the log scale}\label{sec:decomp}
+
+Table~\ref{tab:main}A lists treatments of the pre-peak forecasts and Fig.~\ref{fig:recal} shows coverage and paired WIS changes by phase. A fixed-width additive shift raises pre-peak coverage from \nm{j|rev_summary|turn_peak/orig/cov95|f3} to \nm{j|rev_summary|turn_peak/addshift/cov95|f3}; the log-location shift reaches \nm{j|rev_summary|turn_peak/logshift/cov95|f3} and lowers WIS from \nm{j|rev_summary|turn_peak/orig/wis|f1} to \nm{j|rev_summary|turn_peak/logshift/wis|f1}. The paired change is \nm{j|table4|rows/2/d_wis|s1} (season $\times$ jurisdiction interval \nm{j|table4|rows/2/d_wis_ci|ivf1}) before the peak, but after the peak the same shift raises WIS from \nm{j|rev_summary|post_peak/orig/wis|f1} to \nm{j|rev_summary|post_peak/logshift/wis|f1} and lowers coverage to \nm{j|rev_summary|post_peak/logshift/cov95|f3} (Table~\ref{tab:boot}).
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_02_calibration.png}
+\caption{Coverage and cost of the corrections by phase (subnational panel). (A) Empirical coverage of the 95\% interval of the original forecasts, the fixed-width (additive) shift, the log-location shift and the causal online scale update (single-level, ACI-like, $\gamma = 0.05$); the dashed line marks the nominal level. (B) Change in mean WIS relative to the original forecast (\%) in the pre-peak and post-peak phases, with intervals from the season $\times$ jurisdiction bootstrap. The location corrections raise coverage and lower WIS before the peak and do the opposite after it.}
+\label{fig:recal}
+\end{figure}
+
+On the log scale the log-location shift translates every quantile by the same amount $b$, so the log width of the 90\% interval is unchanged by construction. The larger count-scale width in Table~\ref{tab:main}A is the arithmetic consequence of a higher level and not a separate widening. The log-scale decomposition (Table~\ref{tab:decomp}A, Fig.~\ref{fig:decomp}A) shows where the empirical change sits: the penalty above the upper bound falls from \nm{c|rev2_lambda|phase=turn_peak,variant=orig|above|f3} to \nm{c|rev2_lambda|phase=turn_peak,variant=logshift|above|f3}, the median term from \nm{c|rev2_lambda|phase=turn_peak,variant=orig|med|f3} to \nm{c|rev2_lambda|phase=turn_peak,variant=logshift|med|f3}, the width term stays at \nm{c|rev2_lambda|phase=turn_peak,variant=logshift|width|f3}, and a small penalty below the lower bound appears (\nm{c|rev2_lambda|phase=turn_peak,variant=orig|below|f3} to \nm{c|rev2_lambda|phase=turn_peak,variant=logshift|below|f3}). With the centre held at the shifted median and the relative log width multiplied by $\lambda$ (Table~\ref{tab:decomp}B), coverage reaches \nm{c|rev2_lambda|phase=turn_peak,variant=lam1.4|cov|f3} at $\lambda = 1.4$ and the log WIS changes from \nm{c|rev2_lambda|phase=turn_peak,variant=lam1.0|lwis|f3} to \nm{c|rev2_lambda|phase=turn_peak,variant=lam1.4|lwis|f3}, so width completes coverage at almost no WIS cost once the centre has moved. Table~\ref{tab:frontier} and Fig.~\ref{fig:frontier} show the same on the count scale: nominal pre-peak coverage (\nm{j|rev_summary|frontier/turn_peak/7/2|f3}) is reached at $\lambda = 1.45$ with WIS \nm{j|rev_summary|frontier/turn_peak/7/1|f1}. In the stable phase the location shift itself, not the widening, raises WIS (Table~\ref{tab:boot}).
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_03_decomposition.png}
+\caption{Decomposition of the pre-peak log WIS. (A) Components of the log-scale WIS at pre-peak turning points for the original and the log-location-shifted forecasts. The width term is the same in both; the reduction comes from the penalty above the upper bound. (B) Coverage and log WIS when the relative log width around the shifted centre is multiplied by $\lambda$ ($\lambda = 1$ is the log-location shift), for pre-peak and post-peak forecasts.}
+\label{fig:decomp}
+\end{figure}
+
+\input{tables/tab_decomp}
+\input{tables/tab_boot}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_04_frontier.png}
+\caption{Coverage--WIS trade-off of the log-location shift with relative log-width multiplier $\lambda$ (25 values from 0.4 to 4.0) for pre-peak turning points and the stable phase; open circles mark $\lambda = 1$, stars mark the scanned $\lambda$ closest to nominal coverage (pre-peak) or to the original stable-phase coverage. Points: original forecasts, fixed-width additive shift and the online scale update.}
+\label{fig:frontier}
+\end{figure}
+
+\input{tables/tab_frontier}
+
+\subsection{Contribution of the retrospective label to the pre-peak deficit}\label{sec:selection}
+
+Pre-peak rows are selected because their target week is at or next to the realised maximum. A forecaster that extrapolates the past will be exceeded from above at such targets, so the one-sided pattern, the sign reversal after the peak and the near-nominal coverage at troughs are partly expected by construction. An oracle simulation centred on the true smoothed trajectory, which assumes knowledge of the underlying curve, gives a simulated pre-peak coverage of \nm{j|exp4_summary|oracle_null_authors/turn_peak_cov_mean|f3}; that bound applies only to noise-driven peak detection rather than realistic causal forecasters.
+
+Causal forecasters that are given the same labels show a different picture (Table~\ref{tab:selection}, Fig.~\ref{fig:selection}). A random walk on the log scale with calibrated width has pre-peak coverage \nm{c|exp4_coverage_by_phase|forecaster=RW-log+(causal),scope=phase:turn_peak|cov95|f3}, and a damped-trend model \nm{c|exp4_coverage_by_phase|forecaster=Damped-trend+(causal),scope=phase:turn_peak|cov95|f3}, against \nm{c|exp4_coverage_by_phase|forecaster=FluSight-ensemble,scope=phase:turn_peak|ci:cov95:cov95_lo:cov95_hi|f3} for the ensemble. The difference between stable-phase and pre-peak coverage (the tilt) is \nm{c|exp4_selection_tilt|forecaster=FluSight-ensemble,reference=stable_rows|ci:tilt:lo:hi|f3} for the ensemble. Scaled to the ensemble's width, the random walk reproduces a share of \nm{c|exp4_selection_tilt_ratio|null=RW-log+(width-matched+to+ensemble),reference=stable_rows|ci:ratio_null_to_ensemble:lo:hi|f2} of this tilt and the damped trend \nm{c|exp4_selection_tilt_ratio|null=Damped-trend+(width-matched+to+ensemble),reference=stable_rows|ci:ratio_null_to_ensemble:lo:hi|f2}; both intervals include zero. The hub baseline, a causal forecaster with a different width, has a tilt \nm{c|exp4_selection_tilt_ratio|null=FluSight-baseline,reference=stable_rows|ci:ratio_null_to_ensemble:lo:hi|f2} times the ensemble's. Selection by the label therefore accounts for only a modest share of the ensemble's tilt relative to calibrated causal models, but no single universal fraction can be assigned to it because the measured tilt depends on the forecaster's interval width.
+
+\input{tables/tab_selection}
+
+The deficit that a user can see at the forecast origin is smaller than the retrospective figure. Among all rows with ED growth above 0.15 the ensemble covers \nm{c|exp4_origin_observable_strata|variable=ED_growth_ged0,forecaster=FluSight-ensemble,bin=>0.15|ci:cov95_all_rows:cov95_all_lo:cov95_all_hi|f3} of outcomes ($n = \nm{c|exp4_origin_observable_strata|variable=ED_growth_ged0,forecaster=FluSight-ensemble,bin=>0.15|n|n0}$, of which \nm{c|exp4_origin_observable_strata|variable=ED_growth_ged0,forecaster=FluSight-ensemble,bin=>0.15|share_prepeak_in_bin|p0} are labelled pre-peak) and covers \nm{c|exp4_origin_observable_strata|variable=ED_growth_ged0,forecaster=FluSight-ensemble,bin=(-0.05,0.05]|ci:cov95_all_rows:cov95_all_lo:cov95_all_hi|f3} where ED growth is flat. With hospital growth the corresponding values are \nm{c|exp4_origin_observable_strata|variable=hospital_growth_g0,forecaster=FluSight-ensemble,bin=>0.15|cov95_all_rows|f3} and \nm{c|exp4_origin_observable_strata|variable=hospital_growth_g0,forecaster=FluSight-ensemble,bin=(-0.05,0.05]|cov95_all_rows|f3}. A random walk with the ensemble's width covers \nm{c|exp4_origin_observable_strata|variable=ED_growth_ged0,forecaster=RW-log+(width-matched+to+ensemble),bin=>0.15|cov95_all_rows|f3} in the same ED-growth stratum, close to the ensemble. The real-time deficit is therefore concentrated in strata of strong growth and is of a size that a causal forecaster of similar width also shows; the pre-peak label overstates what an operational user sees.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_05_selection_null.png}
+\caption{Retrospective selection and origin-observable strata. (A) Coverage of the 95\% interval by retrospective phase for the ensemble, the hub baseline and causal nulls. (B) Coverage of the ensemble across strata of ED log growth $g_{\mathrm{ED},0}$ known at the forecast origin (all rows and pre-peak subset).}
+\label{fig:selection}
+\end{figure}
+
+\subsection{The lag ceiling of back-looking corrections}\label{sec:lag}
+
+The log-location shift is estimated from outcomes that have already been realised, so it carries the bias of the rising phase into the forecasts that follow. After the peak ($n = \nm{j|rev_summary|post_peak/n|n0}$) the shift raises mean WIS from \nm{j|rev_summary|post_peak/orig/wis|f1} to \nm{j|rev_summary|post_peak/logshift/wis|f1}, and \nm{j|prose_diagnostics|wis_component_shares/post_peak/logshift_count/below_lower95|p1} of the observations fall below the lower bound (Table~\ref{tab:main}B). The displacement estimated while the level was rising is added in full to a level that is already falling. Table~\ref{tab:lag}A shows that a shorter calibration window does not repair this: with a 14-day window the post-peak WIS is \nm{j|sensitivity|A_window/1/post_wis|f1} and with a 28-day window \nm{j|sensitivity|A_window/2/post_wis|f1}. The post-peak median of the 56-day bias estimate is \nm{j|rev2_extra|post_peak_disp/b56_med|f3}, and the 14-day estimate has a standard deviation \nm{j|rev2_extra|diag14/post_peak/b14_sd|f3} against \nm{j|rev2_extra|diag14/post_peak/b56_sd|f3} for the 56-day estimate. Before the peak the window length changes the dispersion and not the level of the estimates (Table~\ref{tab:lag}C), and the correction does not track the realised error: the correlation of the 14-day estimate with the realised log error is \nm{j|sensitivity|C_bias/2/corr|f3} and that of the 56-day estimate \nm{j|sensitivity|C_bias/0/corr|f3}.
+
+\input{tables/tab_lag}
+
+The failure before the peak appears at every horizon (Table~\ref{tab:lag}B, Fig.~\ref{fig:horizon}), and the correction input is smallest where the error is largest: the median 56-day estimate falls from \nm{j|sensitivity|B_horizon/0/median_b56|f3} at $h = 0$ to \nm{j|sensitivity|B_horizon/3/median_b56|f3} at $h = 3$ while the median realised error rises from \nm{j|sensitivity|B_horizon/0/median_r|f3} to \nm{j|sensitivity|B_horizon/3/median_r|f3}. Fixing the distance to the peak at $d = 0$ removes any confounding of horizon with distance: raw coverage still falls with lead time (\nm{j|robustness_extra|hd_disaggregation/cells/2/raw_cov|f3} at $h = 1$, \nm{j|robustness_extra|hd_disaggregation/cells/4/raw_cov|f3} at $h = 2$, \nm{j|robustness_extra|hd_disaggregation/cells/7/raw_cov|f3} at $h = 3$). No variant of window or horizon moves both phases in the desired direction, so a correction built from realised residuals reaches the turning point late. This is called the lag ceiling of location-corrected recalibration.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_06_horizon.png}
+\caption{Pre-peak failure by forecast horizon (subnational panel, ensemble). (A) Coverage of the 95\% interval for the original forecasts and for the log-location shift with the 56-day window; the dashed line marks the nominal level. (B) Share of observations above the upper bound for the original forecasts.}
+\label{fig:horizon}
+\end{figure}
+
+\subsection{Online adaptation and standard adaptive conformal inference}\label{sec:aci}
+
+The single-level online scale update (Table~\ref{tab:aci}A) incurs a post-peak penalty at larger step sizes: the post-peak WIS is \nm{j|causal_aci_tables|scalar_0.05/post_peak/wis|f1} at $\gamma = 0.05$ and \nm{j|causal_aci_tables|scalar_0.3/post_peak/wis|f1} at $\gamma = 0.30$, against \nm{j|rev_summary|post_peak/orig/wis|f1} for the original forecasts. Median-anchored per-quantile scaling moves part of the way towards a location correction, and the unanchored additive log-space tracker closes the pre-peak gap but inherits the post-peak cost (Table~\ref{tab:aci}B). Standard ACI, which updates the nominal level and not a scale, behaves differently from these bespoke trackers (Sec.~\ref{sec:baselines}), so the conclusions drawn from Table~\ref{tab:aci} are restricted to the trackers tested.
+
+\input{tables/tab_aci}
+
+\subsection{Lag-1 hospital growth gates do not transfer across seasons}\label{sec:gate}
+
+Stratifying all rows by the growth of the series in the target week gives coverage \nm{j|prose_diagnostics|fig6_target_week_growth/bins/>0.15/cov95|f3} in the steepest stratum (Fig.~\ref{fig:growth}), and \nm{j|prose_diagnostics|fig6_target_week_growth/steep_excluding_turn_peak/cov95|f3} when pre-peak rows are excluded; this stratification uses the outcome and is not available at the origin. A trigger that is observable at the origin is the lag-1 hospital growth $g_0(t)$. Table~\ref{tab:growth} stratifies pre-peak rows by $g_0(t)$: coverage is \nm{j|gate|table8_growth/4/cov95|f3} in the steepest stratum, which holds \nm{j|gate|trigger_gt_015_by_phase/turn_peak|p1} of the pre-peak sample, but $g_0 > 0.15$ also fires in \nm{j|gate|trigger_gt_015_by_phase/post_peak|p1} of post-peak and \nm{j|gate|trigger_gt_015_by_phase/shoulder|p1} of shoulder forecasts. Applying the log-location shift unconditionally raises the all-phase mean WIS from \nm{j|gate|orig_wis|f1} to \nm{j|gate|unconditional_wis|f1}. Gating by $g_0(t)$ does not reverse this at any threshold of the scanned grid (Table~\ref{tab:gate}): at $\theta = 0.20$ the trigger fires on \nm{j|gate|phase_delta/0.2/trigger|p1} of forecasts, with pre-peak recall \nm{j|gate|phase_delta/0.2/recall|p1} and precision \nm{j|gate|phase_delta/0.2/precision|p1}, and the all-phase mean WIS rises by \nm{j|gate|phase_delta/0.2/mean_delta|s1}. Leave-one-season-out selection places $\theta^*$ at the upper edge of the grid in every fold and still produces losses in two of three held-out seasons (Table~\ref{tab:loso}). Table~\ref{tab:sdecomp} shows that the pre-peak gain is offset by post-peak losses in each season. Lag-1 growth separates rising from flat series but remains positive across the crest, so it misfires during early post-peak descent.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_07_growth.png}
+\caption{Coverage of the 95\% interval by the log growth rate of the series in the target week (subnational panel, ensemble, all phases; sample sizes in the bars; cut points $-0.15$, $-0.05$, $0.05$ and $0.15$). This stratification uses the target-week outcome and is not available at forecast origin; origin-observable strata are in Table~\ref{tab:growth} and Fig.~\ref{fig:selection}.}
+\label{fig:growth}
+\end{figure}
+
+\input{tables/tab_growth}
+\input{tables/tab_gate}
+\input{tables/tab_loso}
+\input{tables/tab_sdecomp}

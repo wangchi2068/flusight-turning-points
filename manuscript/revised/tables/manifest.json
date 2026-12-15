@@ -1,0 +1,254 @@
+{
+ "schema_version": 1,
+ "tables": [
+  {
+   "id": "tab:aci",
+   "path": "tab_aci.tex",
+   "sha256": "e09feb33f00b15831d17c95787a42ec3dd4104424e692dbb56c02dc17698f047",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/rev_summary.json",
+    "results/causal_aci.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:arms",
+   "path": "tab_arms.tex",
+   "sha256": "4fbf30dfe6103f0619c30020af92578367f160fce1b44cdddec1e7d2e41f40d3",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp1_arm_stats.csv",
+    "results/revision/exp1_table12.csv"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  },
+  {
+   "id": "tab:attrib",
+   "path": "tab_attrib.tex",
+   "sha256": "068bf1f6ca39a6686f85c74199f699a42c889683324e4ddfc8969e3d05940d18",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp2_contrasts.csv",
+    "results/revision/exp2_decomposition_share.csv"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  },
+  {
+   "id": "tab:baselines",
+   "path": "tab_baselines.tex",
+   "sha256": "4c44767a53065a455c4e14206720927baaee7d1e3304c1d10503a7534246341c",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp5_arm_stats.csv",
+    "results/revision/exp5_arm_minus_focal.csv",
+    "results/revision/exp5_summary.json"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  },
+  {
+   "id": "tab:boot",
+   "path": "tab_boot.tex",
+   "sha256": "94a6c94bfd38f4150fb5b07702d907d77d505bfef44c1cfdd36dc4129b89d23c",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/table4.json"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 10000
+  },
+  {
+   "id": "tab:decomp",
+   "path": "tab_decomp.tex",
+   "sha256": "e093a3cb82d5db30d43287628ac99a54e44a3fc23dc1e31c5f856e63de33c996",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/rev2_lambda.csv",
+    "results/rev_summary.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:focal",
+   "path": "tab_focal.tex",
+   "sha256": "6e63644ae33c3f0970ab84b6f5e9439fd8c3a675dd8afaefae2c35a5ea4ec05d",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp1_arm_stats.csv"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  },
+  {
+   "id": "tab:frontier",
+   "path": "tab_frontier.tex",
+   "sha256": "752ff6fa43d3dd1d2f1854f62c8f082c1dcd45ffa8d22c372527d80843fcea8b",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/rev_summary.json",
+    "results/causal_aci.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:gate",
+   "path": "tab_gate.tex",
+   "sha256": "f501e6a98233ab320155803fdffb88416353a99b32b50fce0723c691c36e2383",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/gate.json",
+    "results/rev2_gate.csv"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:growth",
+   "path": "tab_growth.tex",
+   "sha256": "4a5b5c6e84dcb8ddd4095196e1e6c9c7e5d6eecf5b8b6bd4f20c622e364c9eb0",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/gate.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:lag",
+   "path": "tab_lag.tex",
+   "sha256": "1e1f5305e843418af4a144f6fedc2d43473868e086ab25cdc8ece3ad91048e45",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/sensitivity.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:loso",
+   "path": "tab_loso.tex",
+   "sha256": "d265c1276aa41d98c9b8b6a69efe80a832dd81f7146d8234e40d80099ab05d27",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/gate.json"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 10000
+  },
+  {
+   "id": "tab:main",
+   "path": "tab_main.tex",
+   "sha256": "b13c80a544d9b4263f3b0b368c6421966c3c6bca6cd34c7083589c31e7c39918",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/rev_summary.json",
+    "results/rev2_decomp.csv",
+    "results/causal_aci.json",
+    "results/causal_aci_tables.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:models",
+   "path": "tab_models.tex",
+   "sha256": "a3988c7d4c2fdbd892c3addd5088205609d26949f0edb451a76a2e51be894184",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp2_model_aggregate.csv",
+    "results/revision/exp2_per_model.csv"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  },
+  {
+   "id": "tab:phases",
+   "path": "tab_phases.tex",
+   "sha256": "fc2049d653647e63aa245b3d59393c248009a27ba25c64330d2ed82b042618e6",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/rev_summary.json",
+    "results/rev2_decomp.csv",
+    "results/gate.json",
+    "results/events.csv",
+    "results/data_prep/scoring_table_build.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:robust",
+   "path": "tab_robust.tex",
+   "sha256": "5098045b54f65307c2d902b7a14117f4b42bdf3e14f59bf2ce331f3e95508285",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/vintage_sensitivity.json",
+    "results/leading_ed.json",
+    "results/robustness_extra.json",
+    "results/data_prep/results_regeneration_compare.json",
+    "results/data_prep/vintages_ed_manifest.json"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 10000
+  },
+  {
+   "id": "tab:sdecomp",
+   "path": "tab_sdecomp.tex",
+   "sha256": "34d3614008e0d37165379b4bfc0c38ebf6d42a38755ffe1c2a7bef374b64e0d3",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/gate.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:selection",
+   "path": "tab_selection.tex",
+   "sha256": "02b8c459105bfee9422d7c37e80df6ad4ce60fc2ddbe7b4f7ed8293d1c2e5c47",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp4_coverage_by_phase.csv",
+    "results/revision/exp4_selection_tilt.csv",
+    "results/revision/exp4_selection_tilt_ratio.csv",
+    "results/revision/exp4_summary.json"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  },
+  {
+   "id": "tab:sens",
+   "path": "tab_sens.tex",
+   "sha256": "f53cf24619f10b407d375216adcfa73aec72e852927cfa0d73ba55eda751f7af",
+   "generator": "code/make_tables_legacy.py",
+   "data_sources": [
+    "results/sensitivity.json",
+    "results/us_series.json",
+    "results/leading_ed.json",
+    "results/event_sensitivity.json"
+   ],
+   "display": "raw",
+   "n_seeds": 1
+  },
+  {
+   "id": "tab:spec",
+   "path": "tab_spec.tex",
+   "sha256": "050f312d9fc37fe955579b193fd3d92a0ca87dd50e44aed55409d17df9280267",
+   "generator": "code/make_tables_revision.py",
+   "data_sources": [
+    "results/revision/exp3_nested_loso.csv",
+    "results/revision/exp3_summary.json",
+    "results/revision/exp3_eps_sensitivity.csv",
+    "results/revision/exp3_gate_precision_recall.csv"
+   ],
+   "display": "mean_ci",
+   "n_seeds": 5000
+  }
+ ]
+}

@@ -310,7 +310,7 @@ def main():
     R['post_peak_0_7d_delta'] = post_0_7
     json.dump(diag3_rows, open(OUT_DIAG, 'w'), indent=1)
 
-    # Gate ablations under 3-fold LOSO (Tier B)
+    # Gate ablations under 3-fold LOSO (second revision round)
     soft_grid = [0.20, 0.30, 0.40, 0.50, 0.60, 0.80]
     soft_wis_cache = {sc: soft_gated_wis(e, sc) for sc in soft_grid}
     ablation_defs = {

@@ -1,0 +1,28 @@
+\begin{table}[!tbp]
+\centering
+\caption{Change in mean WIS of the focal rule and of the ablation arms under dependence-robust inference (hub ensemble, subnational panel).}
+\label{tab:arms}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Arm & Trigger rate & \multicolumn{2}{c}{Change in mean WIS, all phases, 95\% interval} & Relative change & \multicolumn{3}{c}{Change by phase (week clusters)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){6-8}
+ &  & Season $\times$ week clusters & Moving blocks, 4 weeks &  & Pre-peak & Post-peak & Stable \\
+\midrule
+Unconditional symmetric shift & 100.0\% & +34.90 [+12.18, +61.48] & +34.90 [+6.18, +80.28] & +53.6\% & $-$87.7 & +304.4 & +15.8 \\
+Unconditional upper-tail & 63.1\% & $-$1.06 [$-$5.61, +3.35] & $-$1.06 [$-$7.58, +5.10] & $-$1.6\% & $-$50.4 & +33.5 & +1.0 \\
+Hospital gate ($\theta$ = 0.20), symmetric & 30.6\% & +12.24 [$-$0.44, +27.93] & +12.24 [$-$1.82, +32.99] & +18.8\% & $-$45.8 & +140.9 & +1.4 \\
+Hospital-accel + upper-tail & 18.8\% & $-$2.38 [$-$4.60, $-$0.46] & $-$2.38 [$-$5.28, $-$0.38] & $-$3.7\% & $-$22.1 & +6.2 & $-$0.9 \\
+ED-accel + symmetric & 15.6\% & \textbf{$-$3.61 [$-$7.66, +0.14]} & $-$3.61 [$-$9.00, +0.07] & $-$5.5\% & $-$38.6 & +19.1 & $-$1.7 \\
+ED-pos + upper-tail & 27.5\% & $-$3.07 [$-$6.30, +0.15] & $-$3.07 [$-$7.51, +0.07] & $-$4.7\% & $-$37.0 & +17.0 & $-$1.3 \\
+ED-LOSO threshold + upper-tail & 20.1\% & $-$2.88 [$-$5.96, +0.12] & $-$2.88 [$-$6.99, +0.01] & $-$4.4\% & $-$31.7 & +14.5 & $-$1.4 \\
+ED-accel + upper-tail (focal rule) & 15.6\% & $-$2.95 [$-$5.00, $-$1.10] & $-$2.95 [$-$5.95, $-$0.94] & $-$4.5\% & $-$21.6 & +2.3 & $-$1.1 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Three complete seasons, \emph{n} = 17,674 ensemble forecasts of the subnational panel. Negative changes are improvements over the original ensemble; changes are computed from unrounded means. Intervals are 95\% percentile intervals of a bootstrap that resamples reference weeks within each season and keeps all jurisdictions of a week together (5,000 draws, common random numbers across arms); the block variant resamples blocks of 4 consecutive weeks. Bold marks the lowest pooled point estimate. The focal rule is not the arm with the lowest pooled point estimate. Phase columns give point estimates; their intervals are given for the focal rule in Table 14.
+\end{minipage}
+\end{table}

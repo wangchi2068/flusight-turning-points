@@ -1,0 +1,548 @@
+{
+ "ensemble": {
+  "n_rows": 17674,
+  "orig_all_wis": 65.15523328555224,
+  "focal_all_wis": 62.20177160617969,
+  "focal_all_delta": -2.953461679372552,
+  "trigger_rate": 0.15593527215118252,
+  "phases": {
+   "turn_peak": {
+    "n": 1399,
+    "orig_cov95": 0.5039313795568263,
+    "orig_wis": 253.14851736119687,
+    "above_upper": 0.4960686204431737,
+    "below_lower": 0.0,
+    "focal_cov95": 0.6754824874910651,
+    "focal_wis": 231.50922265356334
+   },
+   "post_peak": {
+    "n": 1578,
+    "orig_cov95": 0.9150823827629911,
+    "orig_wis": 108.92992650103463,
+    "above_upper": 0.025982256020278833,
+    "below_lower": 0.058935361216730035,
+    "focal_cov95": 0.9220532319391636,
+    "focal_wis": 111.18864900555224
+   },
+   "turn_trough": {
+    "n": 91,
+    "orig_cov95": 0.945054945054945,
+    "orig_wis": 81.16252255444871,
+    "above_upper": 0.0,
+    "below_lower": 0.054945054945054944,
+    "focal_cov95": 0.945054945054945,
+    "focal_wis": 82.6920434749871
+   },
+   "stable": {
+    "n": 13188,
+    "orig_cov95": 0.9359265999393388,
+    "orig_wis": 34.51965096002867,
+    "above_upper": 0.051562026084319076,
+    "below_lower": 0.01251137397634213,
+    "focal_cov95": 0.9465423111919927,
+    "focal_wis": 33.41681689505213
+   },
+   "shoulder": {
+    "n": 1418,
+    "orig_cov95": 0.7179125528913963,
+    "orig_wis": 114.86350272820187,
+    "above_upper": 0.27997179125528915,
+    "below_lower": 0.0021156558533145277,
+    "focal_cov95": 0.7849083215796897,
+    "focal_wis": 107.04588404538208
+   }
+  },
+  "by_season": {
+   "2023": {
+    "n": 6234,
+    "delta": -0.9957919283026693
+   },
+   "2024": {
+    "n": 5616,
+    "delta": -6.250365458391474
+   },
+   "2025": {
+    "n": 5824,
+    "delta": -1.8697909385070615
+   }
+  },
+  "focal_all_delta_ci": [
+   -3.7271235837048757,
+   -2.2327294127908597
+  ]
+ },
+ "checks": [
+  {
+   "check": "ensemble non-US rows",
+   "got": 17674,
+   "expected": 17674,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "events (non-US, 2023-25)",
+   "got": 180,
+   "expected": 180,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "peaks",
+   "got": 168,
+   "expected": 168,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "troughs",
+   "got": 12,
+   "expected": 12,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "phase size turn_peak",
+   "got": 1399,
+   "expected": 1399,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "phase size post_peak",
+   "got": 1578,
+   "expected": 1578,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "phase size turn_trough",
+   "got": 91,
+   "expected": 91,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "phase size stable",
+   "got": 13188,
+   "expected": 13188,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "phase size shoulder",
+   "got": 1418,
+   "expected": 1418,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "pre-peak coverage (0.504)",
+   "got": 0.504,
+   "expected": 0.504,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "pre-peak WIS (253.1)",
+   "got": 253.1,
+   "expected": 253.1,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "pre-peak above-upper share (49.6%)",
+   "got": 49.6,
+   "expected": 49.6,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "pre-peak below-lower share (0.0%)",
+   "got": 0.0,
+   "expected": 0.0,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "all-phase WIS original (65.16)",
+   "got": 65.16,
+   "expected": 65.16,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "all-phase WIS focal rule (62.20)",
+   "got": 62.2,
+   "expected": 62.2,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "focal rule delta (-2.95)",
+   "got": -2.95,
+   "expected": -2.95,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "pre-peak coverage focal (0.675)",
+   "got": 0.675,
+   "expected": 0.675,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "pre-peak WIS focal (231.5)",
+   "got": 231.5,
+   "expected": 231.5,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json all_wis",
+   "got": 62.20177160617969,
+   "expected": 62.20177160617969,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json all_delta",
+   "got": -2.953461679372552,
+   "expected": -2.9534616793725514,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json trigger_rate",
+   "got": 0.15593527215118252,
+   "expected": 0.15593527215118252,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json turn_peak focal WIS",
+   "got": 231.50922265356334,
+   "expected": 231.5092226535634,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json turn_peak focal cov95",
+   "got": 0.6754824874910651,
+   "expected": 0.6754824874910651,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json post_peak focal WIS",
+   "got": 111.18864900555224,
+   "expected": 111.18864900555224,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json post_peak focal cov95",
+   "got": 0.9220532319391636,
+   "expected": 0.9220532319391636,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json turn_trough focal WIS",
+   "got": 82.6920434749871,
+   "expected": 82.6920434749871,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json turn_trough focal cov95",
+   "got": 0.945054945054945,
+   "expected": 0.945054945054945,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json stable focal WIS",
+   "got": 33.41681689505213,
+   "expected": 33.416816895052136,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json stable focal cov95",
+   "got": 0.9465423111919927,
+   "expected": 0.9465423111919927,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json shoulder focal WIS",
+   "got": 107.04588404538208,
+   "expected": 107.04588404538211,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json shoulder focal cov95",
+   "got": 0.7849083215796897,
+   "expected": 0.7849083215796897,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json season 2023 delta",
+   "got": -0.9957919283026693,
+   "expected": -0.9957919283026693,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json season 2024 delta",
+   "got": -6.250365458391474,
+   "expected": -6.250365458391474,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs leading_ed.json season 2025 delta",
+   "got": -1.8697909385070615,
+   "expected": -1.869790938507062,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "bootstrap CI lower within 0.05 of authors",
+   "got": -3.7271235837048757,
+   "expected": -3.7288890572484608,
+   "tol": 0.05,
+   "pass": true,
+   "required": false
+  },
+  {
+   "check": "bootstrap CI upper within 0.05 of authors",
+   "got": -2.2327294127908597,
+   "expected": -2.257221968036154,
+   "tol": 0.05,
+   "pass": true,
+   "required": false
+  },
+  {
+   "check": "vs rev_summary turn_peak cov95",
+   "got": 0.5039313795568263,
+   "expected": 0.5039313795568263,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs rev_summary turn_peak WIS",
+   "got": 253.14851736119687,
+   "expected": 253.14851736119687,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs rev_summary post_peak WIS",
+   "got": 108.92992650103463,
+   "expected": 108.92992650103463,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs rev_summary turn_trough WIS",
+   "got": 81.16252255444871,
+   "expected": 81.16252255444871,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs rev_summary stable WIS",
+   "got": 34.51965096002867,
+   "expected": 34.51965096002867,
+   "tol": 1e-06,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "authors per-model table: models present in my table",
+   "got": 71,
+   "expected": 71,
+   "tol": 0.0,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "informational: models identical to the saved per-model table (14 differ by design, loader fix)",
+   "got": 57,
+   "expected": 57,
+   "tol": 0.0,
+   "pass": true,
+   "required": false
+  },
+  {
+   "check": "models with >= 200 pre-peak rows (authors: 71)",
+   "got": 71,
+   "expected": 71,
+   "tol": 0.0,
+   "pass": true,
+   "required": false
+  },
+  {
+   "check": "vs independent recompute: all-phase delta",
+   "got": -2.953461679372552,
+   "expected": -2.953461679372552,
+   "tol": 1e-09,
+   "pass": true,
+   "required": true
+  },
+  {
+   "check": "vs independent recompute: trigger rate",
+   "got": 0.15593527215118252,
+   "expected": 0.15593527215118252,
+   "tol": 1e-12,
+   "pass": true,
+   "required": true
+  }
+ ],
+ "n_models_in_table": 139,
+ "n_rows_table": 703008,
+ "models_with_ge200_prepeak_rows": 71,
+ "per_model_identical_to_authors": 57,
+ "per_model_not_identical": [
+  {
+   "model": "Gatech-ensemble_point",
+   "n_auth": 327,
+   "n_mine": 384,
+   "wis0_auth": 460.4877928466959,
+   "wis0_mine": 454.48545063405794
+  },
+  {
+   "model": "Gatech-ensemble_prob",
+   "n_auth": 750,
+   "n_mine": 891,
+   "wis0_auth": 412.72730260869565,
+   "wis0_mine": 402.5074464451276
+  },
+  {
+   "model": "Google_SAI-FluEns",
+   "n_auth": 423,
+   "n_mine": 513,
+   "wis0_auth": 233.54965376563717,
+   "wis0_mine": 217.2501782607877
+  },
+  {
+   "model": "JHU_CSSE-CSSE_Ensemble",
+   "n_auth": 506,
+   "n_mine": 507,
+   "wis0_auth": 327.10643376101405,
+   "wis0_mine": 326.77305013383767
+  },
+  {
+   "model": "LUcompUncertLab-chimera",
+   "n_auth": 1409,
+   "n_mine": 1410,
+   "wis0_auth": 345.01363464391414,
+   "wis0_mine": 344.83442577568076
+  },
+  {
+   "model": "NEU_ISI-FluBcast",
+   "n_auth": 784,
+   "n_mine": 794,
+   "wis0_auth": 376.8045136424135,
+   "wis0_mine": 374.81931661373335
+  },
+  {
+   "model": "NIH-Flu_ARIMA",
+   "n_auth": 936,
+   "n_mine": 939,
+   "wis0_auth": 328.43784694594797,
+   "wis0_mine": 327.53843634411925
+  },
+  {
+   "model": "Stevens-GBR",
+   "n_auth": 490,
+   "n_mine": 496,
+   "wis0_auth": 188.88993019046595,
+   "wis0_mine": 186.872815525007
+  },
+  {
+   "model": "UGuelph-CompositeCurve",
+   "n_auth": 940,
+   "n_mine": 943,
+   "wis0_auth": 293.47456967795773,
+   "wis0_mine": 292.6334545823895
+  },
+  {
+   "model": "UMass-trends_ensemble",
+   "n_auth": 502,
+   "n_mine": 1399,
+   "wis0_auth": 109.39749220509268,
+   "wis0_mine": 256.1717380427013
+  },
+  {
+   "model": "UVAFluX-CESGCN",
+   "n_auth": 466,
+   "n_mine": 526,
+   "wis0_auth": 597.6635086984988,
+   "wis0_mine": 576.5968123495228
+  },
+  {
+   "model": "cfa-flumech",
+   "n_auth": 460,
+   "n_mine": 463,
+   "wis0_auth": 115.15866830471487,
+   "wis0_mine": 114.49095492349669
+  },
+  {
+   "model": "cfarenewal-cfaepimlight",
+   "n_auth": 496,
+   "n_mine": 499,
+   "wis0_auth": 109.23526034800139,
+   "wis0_mine": 108.64325402979871
+  },
+  {
+   "model": "fjordhest-ensemble",
+   "n_auth": 541,
+   "n_mine": 868,
+   "wis0_auth": 115.36863033834285,
+   "wis0_mine": 218.18408433680622
+  }
+ ]
+}

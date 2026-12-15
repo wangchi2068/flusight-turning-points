@@ -1,0 +1,27 @@
+\begin{table}[!tbp]
+\centering
+\caption{Points on the coverage–WIS curve of the log-location shift with relative log-width multiplier $\lambda$, against the unshifted original and the alternative corrections.}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{llrrr}
+\toprule
+Phase & Forecast & $\lambda$ & 95\% coverage & Mean WIS \\
+\midrule
+Pre-peak & Original & — & 0.504 & 253.1 \\
+ & Fixed-width shift (additive) & — & 0.598 & 205.9 \\
+ & Online scale update (single-level, ACI-like), $\gamma$ = 0.05 & — & 0.578 & 241.8 \\
+ & Widening curve: log-location shift & 1.00 & 0.827 & 165.4 \\
+ & Widening curve: log-location + widening & 1.45 & 0.950 & 162.8 \\
+\midrule
+Stable & Original & — & 0.936 & 34.5 \\
+ & Widening curve: log-location shift & 1.00 & 0.913 & 50.4 \\
+ & Widening curve: log-location + widening & 1.15 & 0.942 & 49.9 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Samples are those of Table 1 (subnational panel, ensemble). Widening-curve rows come from the 25-point scan of the relative log-width multiplier $\lambda$ (0.4 to 4.0 in steps of 0.15) around the log-location-shifted median, using the same parameterisation as panel B of Table 3; $\lambda$ = 1.00 is the log-location shift itself, and $\lambda$ = 1.45 (pre-peak) and $\lambda$ = 1.15 (stable) are the smallest scanned multipliers reaching coverage 0.950 (to three decimals) and the original stable-phase coverage of 0.936, respectively.
+\end{minipage}
+\end{table}

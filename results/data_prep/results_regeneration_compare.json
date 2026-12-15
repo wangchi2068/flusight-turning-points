@@ -1,0 +1,524 @@
+{
+ "missing_in_out": [
+  "diag3_B.csv",
+  "diag3_C.csv",
+  "rev2_aci.csv"
+ ],
+ "files": {
+  "aci2.csv": {
+   "n_compared": 53022,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 17674,
+   "top_diffs": [
+    {
+     "path": "3068/idx",
+     "saved": 108089,
+     "new": 108499
+    },
+    {
+     "path": "16256/idx",
+     "saved": 108090,
+     "new": 108500
+    },
+    {
+     "path": "3069/idx",
+     "saved": 108091,
+     "new": 108501
+    },
+    {
+     "path": "3070/idx",
+     "saved": 108092,
+     "new": 108502
+    },
+    {
+     "path": "3071/idx",
+     "saved": 108093,
+     "new": 108503
+    },
+    {
+     "path": "3072/idx",
+     "saved": 108094,
+     "new": 108504
+    },
+    {
+     "path": "3073/idx",
+     "saved": 108095,
+     "new": 108505
+    },
+    {
+     "path": "3074/idx",
+     "saved": 108096,
+     "new": 108506
+    }
+   ]
+  },
+  "causal_aci.json": {
+   "n_compared": 528,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 40,
+   "top_diffs": [
+    {
+     "path": "/quant_0.15/d_wis",
+     "saved": 0.2675672877348775,
+     "new": 0.26744291884090576
+    },
+    {
+     "path": "/quant_0.05/d_wis",
+     "saved": -0.5416852972032475,
+     "new": -0.5418807801390928
+    },
+    {
+     "path": "/quant_0.05/shoulder/d_wis",
+     "saved": -6.942679127369809,
+     "new": -6.944245389640062
+    },
+    {
+     "path": "/quant_0.05/turn_peak/d_wis",
+     "saved": -19.785439758011734,
+     "new": -19.787812233695863
+    },
+    {
+     "path": "/quant_0.15/post_peak/d_wis",
+     "saved": 22.967686831574046,
+     "new": 22.965161970620734
+    },
+    {
+     "path": "/quant_0.15/shoulder/lwis",
+     "saved": 0.37061086984743014,
+     "new": 0.3706483137499111
+    },
+    {
+     "path": "/quant_0.05/turn_trough/lwis",
+     "saved": 0.3242392404451725,
+     "new": 0.32420706142563155
+    },
+    {
+     "path": "/quant_0.15/turn_peak/lwis",
+     "saved": 0.4849617366333106,
+     "new": 0.4850029945573211
+    }
+   ]
+  },
+  "causal_aci_shared.json": {
+   "n_compared": 132,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "causal_aci_tables.json": {
+   "n_compared": 551,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 26,
+   "top_diffs": [
+    {
+     "path": "/quant_0.15/shoulder/lwis",
+     "saved": 0.37061086984743014,
+     "new": 0.3706483137499111
+    },
+    {
+     "path": "/quant_0.05/turn_trough/lwis",
+     "saved": 0.3242392404451725,
+     "new": 0.32420706142563155
+    },
+    {
+     "path": "/quant_0.15/turn_peak/lwis",
+     "saved": 0.4849617366333106,
+     "new": 0.4850029945573211
+    },
+    {
+     "path": "/quant_0.15/post_peak/lwis",
+     "saved": 0.2518841793014785,
+     "new": 0.25187591678015503
+    },
+    {
+     "path": "/quant_0.05/turn_peak/lwis",
+     "saved": 0.5232724328313869,
+     "new": 0.5232575137580124
+    },
+    {
+     "path": "/quant_0.15/stable/lwis",
+     "saved": 0.31263901010732686,
+     "new": 0.3126473314108979
+    },
+    {
+     "path": "/quant_0.3/stable/lwis",
+     "saved": 0.32206994602083466,
+     "new": 0.3220614361125686
+    },
+    {
+     "path": "/quant_0.15/post_peak/wis",
+     "saved": 131.8976133326087,
+     "new": 131.89508847165536
+    }
+   ]
+  },
+  "diag3_A.json": {
+   "n_compared": 120,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "event_sensitivity.json": {
+   "n_compared": 13,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "events.csv": {
+   "n_compared": 666,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "gate.json": {
+   "n_compared": 219,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "leading_ed.json": {
+   "n_compared": 685,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 5,
+   "top_diffs": [
+    {
+     "path": "/robustness/vintages_2526_simultaneous/rt_ed_t1_available_share",
+     "saved": 0.7554945054945055,
+     "new": 0.9271978021978022
+    },
+    {
+     "path": "/robustness/vintages_2526_simultaneous/rt_both_trigger",
+     "saved": 0.08997252747252747,
+     "new": 0.09134615384615384
+    },
+    {
+     "path": "/robustness/vintages_2526_simultaneous/rt_both_ci[1]",
+     "saved": -0.9820797916183346,
+     "new": -0.9821071456281548
+    },
+    {
+     "path": "/robustness/vintages_2526_simultaneous/rt_both_ci[0]",
+     "saved": -2.0695791046929544,
+     "new": -2.069597459470429
+    },
+    {
+     "path": "/robustness/vintages_2526_simultaneous/rt_both_delta",
+     "saved": -1.4940295721868615,
+     "new": -1.4940392728040743
+    }
+   ]
+  },
+  "per_model.csv": {
+   "n_compared": 497,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 131,
+   "top_diffs": [
+    {
+     "path": "70/dWISpct",
+     "saved": 1.4728993846073772,
+     "new": -18.10572762384873
+    },
+    {
+     "path": "61/n",
+     "saved": 511,
+     "new": 1447
+    },
+    {
+     "path": "61/wis1",
+     "saved": 167.1629465815365,
+     "new": 468.2351411148753
+    },
+    {
+     "path": "16/dWISpct",
+     "saved": 0.9311651275433138,
+     "new": 2.5992334412171028
+    },
+    {
+     "path": "61/dWISpct",
+     "saved": -21.90131752695593,
+     "new": 3.930910255679294
+    },
+    {
+     "path": "61/wis0",
+     "saved": 214.04067429592445,
+     "new": 450.52539226585736
+    },
+    {
+     "path": "70/wis0",
+     "saved": 187.17007596047432,
+     "new": 379.5020370820818
+    },
+    {
+     "path": "70/dCOV",
+     "saved": 0.0945454545454546,
+     "new": 0.17667044167610413
+    }
+   ]
+  },
+  "prose_diagnostics.json": {
+   "n_compared": 166,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev2_decomp.csv": {
+   "n_compared": 192,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 2,
+   "top_diffs": [
+    {
+     "path": "10/pbelow",
+     "saved": 0.10653624507127692,
+     "new": 0.10646041856232939
+    },
+    {
+     "path": "10/cov",
+     "saved": 0.8516075219896876,
+     "new": 0.8516833484986351
+    }
+   ]
+  },
+  "rev2_extra.json": {
+   "n_compared": 270,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 1,
+   "top_diffs": [
+    {
+     "path": "/counts/us",
+     "saved": 340.0,
+     "new": 13231.0
+    }
+   ]
+  },
+  "rev2_gate.csv": {
+   "n_compared": 130,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev2_growth_post_peak.csv": {
+   "n_compared": 25,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev2_growth_turn_peak.csv": {
+   "n_compared": 25,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev2_horizon.csv": {
+   "n_compared": 40,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev2_lambda.csv": {
+   "n_compared": 144,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev2_season.csv": {
+   "n_compared": 90,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "rev3_boot.json": {
+   "n_compared": 72,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 3,
+   "top_diffs": [
+    {
+     "path": "/stable_mult_amp/mult_amp_cdiff[0]",
+     "saved": -0.09381546350782755,
+     "new": -0.09368396642937576
+    },
+    {
+     "path": "/stable_mult_amp/point/mult_amp_cdiff",
+     "saved": -0.0843190779496512,
+     "new": -0.08424325144070367
+    },
+    {
+     "path": "/stable_mult_amp/mult_amp_cdiff[1]",
+     "saved": -0.07499733084660828,
+     "new": -0.07496774748524651
+    }
+   ]
+  },
+  "rev_per_model.csv": {
+   "n_compared": 781,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 177,
+   "top_diffs": [
+    {
+     "path": "61/wis_ls",
+     "saved": 81.03948727953241,
+     "new": 280.4383739461265
+    },
+    {
+     "path": "61/n",
+     "saved": 502,
+     "new": 1399
+    },
+    {
+     "path": "61/dWIS_ls",
+     "saved": -25.921988113215765,
+     "new": 9.472799805644518
+    },
+    {
+     "path": "61/wis0",
+     "saved": 109.39749220509268,
+     "new": 256.1717380427013
+    },
+    {
+     "path": "61/wis_add",
+     "saved": 94.50614195392345,
+     "new": 214.81468082792057
+    },
+    {
+     "path": "68/dWIS_add",
+     "saved": 0.23203456987316023,
+     "new": 0.0072649587043307215
+    },
+    {
+     "path": "70/dCOV_add",
+     "saved": 0.03881700554528644,
+     "new": 0.07603686635944706
+    },
+    {
+     "path": "22/dWIS_ls",
+     "saved": -23.271192538331533,
+     "new": -1.77620884822889
+    }
+   ]
+  },
+  "rev_summary.json": {
+   "n_compared": 377,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 5,
+   "top_diffs": [
+    {
+     "path": "/per_model/ls_dWIS_med",
+     "saved": -14.2323334543779,
+     "new": -10.627600519803323
+    },
+    {
+     "path": "/per_model/add_dWIS_med",
+     "saved": -14.62894047835142,
+     "new": -15.402815386057238
+    },
+    {
+     "path": "/per_model/ls_wis_better",
+     "saved": 52.0,
+     "new": 51.0
+    },
+    {
+     "path": "/stable/logscale/cov95",
+     "saved": 0.9002881407340007,
+     "new": 0.9001364877161055
+    },
+    {
+     "path": "/stable/logshift28/cov95",
+     "saved": 0.8982408249924173,
+     "new": 0.8983166515013649
+    }
+   ]
+  },
+  "robustness_extra.json": {
+   "n_compared": 268,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 7,
+   "top_diffs": [
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/stable/lwis",
+     "saved": 0.32206994602083466,
+     "new": 0.3220614361125686
+    },
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/all/lwis",
+     "saved": 0.33426012046994796,
+     "new": 0.33425425239496315
+    },
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/post_peak/lwis",
+     "saved": 0.2657950322452583,
+     "new": 0.265797576804853
+    },
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/turn_peak/lwis",
+     "saved": 0.4789208189916917,
+     "new": 0.4789240362882531
+    },
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/stable/per100k_wis",
+     "saved": 0.6359391377655669,
+     "new": 0.6359354696157199
+    },
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/post_peak/per100k_wis",
+     "saved": 2.2937991942866955,
+     "new": 2.2938080694193212
+    },
+    {
+     "path": "/scale_free_robustness/arms/aci_quant_0.3/all/per100k_wis",
+     "saved": 1.1147820591210669,
+     "new": 1.114780354057407
+    }
+   ]
+  },
+  "sensitivity.json": {
+   "n_compared": 106,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "table4.json": {
+   "n_compared": 93,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "us_series.json": {
+   "n_compared": 34,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  },
+  "vintage_sensitivity.json": {
+   "n_compared": 111,
+   "n_only_saved": 0,
+   "n_only_new": 0,
+   "n_diff": 0,
+   "top_diffs": []
+  }
+ }
+}

@@ -1,0 +1,43 @@
+\begin{table}[!tbp]
+\centering
+\caption{Causal online adaptation on the real timeline: step-size sweep for the symmetric single-level scale update (A) and side-by-side comparison of symmetric, median-anchored per-quantile, and unanchored additive log-space pinball variants (B).}
+\label{tab:aci}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\emph{A. Single-level online scale update (ACI-like), step-size sweep}} \\
+ & \multicolumn{2}{c}{Pre-peak} & \multicolumn{2}{c}{Post-peak} & \multicolumn{2}{c}{Stable} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & Cov. & WIS & Cov. & WIS & Cov. & WIS \\
+\midrule
+Original & 0.504 & 253.1 & 0.915 & 108.9 & 0.936 & 34.5 \\
+$\gamma$ = 0.05 & 0.578 & 241.8 & 0.969 & 108.0 & 0.944 & 35.2 \\
+$\gamma$ = 0.15 & 0.678 & 227.2 & 0.986 & 114.1 & 0.950 & 37.3 \\
+$\gamma$ = 0.30 & 0.738 & 218.7 & 0.987 & 123.1 & 0.954 & 39.0 \\
+Log-location shift & 0.827 & 165.4 & 0.520 & 413.3 & 0.913 & 50.4 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{10}{l}{\emph{B. Symmetric vs. asymmetric online variants ($\gamma$ = 0.15 and 0.30)}} \\
+ &  & \multicolumn{4}{c}{Pre-peak} & \multicolumn{2}{c}{Post-peak} & \multicolumn{2}{c}{Stable} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Variant & $\gamma$ & Cov. & WIS & Log WIS & \% cov. gap & Cov. & WIS & Cov. & WIS \\
+\midrule
+Symmetric scale & 0.15 & 0.678 & 227.2 & 0.558 & 53.8\% & 0.986 & 114.1 & 0.950 & 37.3 \\
+Symmetric scale & 0.30 & 0.738 & 218.7 & 0.580 & 72.3\% & 0.987 & 123.1 & 0.954 & 39.0 \\
+Per-quantile (\texttt{quant}) & 0.15 & 0.701 & 211.2 & 0.485 & 61.1\% & 0.911 & 131.9 & 0.936 & 37.8 \\
+Per-quantile (\texttt{quant}) & 0.30 & 0.777 & 205.7 & 0.479 & 84.5\% & 0.906 & 141.6 & 0.937 & 38.6 \\
+Additive log (\texttt{add\_quant}) & 0.15 & 0.770 & 184.0 & 0.425 & 82.3\% & 0.911 & 217.2 & 0.943 & 45.8 \\
+Additive log (\texttt{add\_quant}) & 0.30 & 0.856 & 188.7 & 0.417 & 108.8\% & 0.898 & 299.0 & 0.948 & 54.9 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Samples are those of Table 1 (subnational panel, ensemble). Panel A: per-horizon symmetric scale updated on the real timeline (outcomes available 7 days after their target week, no state reset at phase or season boundaries, target miscoverage 0.05, scale clipped to [0.5, 3] with an \emph{m} $\le$ 0 guard); log-location shift repeated from Table 2. Panel B: \% cov. gap is (\emph{C}\textsubscript{variant} $-$ \emph{C}\textsubscript{orig})/(\emph{C}\textsubscript{log-loc.} $-$ \emph{C}\textsubscript{orig}), and all gap percentages and changes are computed from unrounded means. Per-quantile (\texttt{quant}) keeps the median fixed; at $\gamma$ = 0.30 it recovers 84.5\% of the coverage gap and 54.1\% of the WIS gap with +29.9\% post-peak WIS. Unanchored additive log (\texttt{add\_quant}) updates all 23 quantiles (including the median) on the log scale with offsets clipped to [$-$1.5, 1.5], closing 108.8\% of the coverage gap and 73.5\% of the WIS gap at +174.5\% post-peak WIS.
+\end{minipage}
+\end{table}

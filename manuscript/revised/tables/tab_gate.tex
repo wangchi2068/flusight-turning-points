@@ -1,0 +1,33 @@
+\begin{table}[!tbp]
+\centering
+\caption{Strictly causal lag-1 growth gate across thresholds $\theta$: correction is applied only when \emph{g}\textsubscript{0}(\emph{t}) > $\theta$, pooled over three complete seasons (\emph{n} = 17,674), subnational panel.}
+\label{tab:gate}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+$\theta$ & Trigger rate & Recall & Precision & $\Delta$ pre-peak & $\Delta$ post-peak & $\Delta$ shoulder & $\Delta$ stable & All-phase WIS & Mean $\Delta$ \\
+\midrule
+\multicolumn{10}{l}{\emph{A. Log-location arm}} \\
+Original & — & — & — & — & — & — & — & 65.2 & — \\
+Unconditional & 100.0\% & — & — & $-$87.7 & +304.4 & +23.6 & +15.8 & 100.1 & +34.9 \\
+0.05 & 41.7\% & 77.8\% & 14.8\% & $-$59.0 & +215.1 & +24.6 & +4.0 & 85.3 & +20.1 \\
+0.10 & 37.8\% & 74.8\% & 15.7\% & $-$57.7 & +198.9 & +24.2 & +3.2 & 83.4 & +18.2 \\
+0.15 & 34.3\% & 70.3\% & 16.2\% & $-$53.5 & +172.3 & +24.1 & +2.3 & 80.6 & +15.5 \\
+0.20 & 30.6\% & 65.3\% & 16.9\% & $-$45.8 & +140.9 & +22.4 & +1.4 & 77.4 & +12.2 \\
+0.30 & 24.2\% & 55.5\% & 18.1\% & $-$38.2 & +113.9 & +18.6 & +0.8 & 74.9 & +9.7 \\
+\midrule
+\multicolumn{10}{l}{\emph{B. Multiplicative fixed-width arm (same causal gate)}} \\
+0.05 & 41.7\% & 77.8\% & 14.8\% & $-$47.9 & +281.4 & +40.8 & +6.5 & 95.4 & +30.3 \\
+0.10 & 37.8\% & 74.8\% & 15.7\% & $-$46.9 & +261.0 & +40.2 & +5.5 & 92.9 & +27.7 \\
+0.15 & 34.3\% & 70.3\% & 16.2\% & $-$43.2 & +226.6 & +39.7 & +4.2 & 89.1 & +24.0 \\
+0.20 & 30.6\% & 65.3\% & 16.9\% & $-$36.5 & +185.4 & +36.5 & +2.9 & 84.5 & +19.4 \\
+0.30 & 24.2\% & 55.5\% & 18.1\% & $-$30.4 & +149.3 & +29.4 & +1.9 & 80.5 & +15.3 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Pooled over the three complete seasons, subnational panel, all phases (\emph{n} = 17,674; shoulder included). Trigger rate = share of forecasts for which \emph{g}\textsubscript{0}(\emph{t}) > $\theta$; recall and precision refer to pre-peak turning points. $\Delta$ columns: change in mean WIS relative to original forecasts by phase (negative = improvement); mean $\Delta$ = change in all-phase mean WIS relative to original 65.2, computed from unrounded means (+14.9\% to +53.6\% on the log-location arm). Trough $\Delta$WIS (not shown as a column; \emph{n} = 91) is +186.7 unconditional and +90.2 at $\theta$ = 0.20 on the log-location arm.
+\end{minipage}
+\end{table}

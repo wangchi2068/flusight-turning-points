@@ -49,16 +49,18 @@ def save(fig, name):
 
 
 # ---------------- Figure 1: anatomy of the failure ----------------
-us = truth[truth.location == 'US'].sort_values('date')
-us = us[us.date >= '2023-08-01']
+sub = truth[truth.location != 'US']
+agg = sub[sub.date >= '2023-08-01'].groupby('date').value.sum().reset_index()
 fig, ax = plt.subplots(1, 2, figsize=(12.4, 4.2), gridspec_kw={'width_ratios': [1.55, 1]})
-ax[0].plot(us.date, us.value, color=NAVY, lw=1.6)
-ue = ev[(ev.location == 'US') & (ev.season >= 2023)]
-for _, r in ue.iterrows():
-    ax[0].scatter(r.event_date, r.level, marker='v' if r.type == 'peak' else '^', s=48,
-                  color=RUST if r.type == 'peak' else GREEN, zorder=5,
-                  edgecolor='white', linewidth=.8)
-ax[0].set_title('A  US national weekly admissions, detected peaks',
+ax[0].plot(agg.date, agg.value, color=NAVY, lw=1.6, label='Admissions, 52 jurisdictions (sum)')
+ue = ev[(ev.location != 'US') & (ev.season >= 2023) & (ev.type == 'peak')]
+cnt = ue.groupby('event_date').size()
+ax2 = ax[0].twinx()
+ax2.bar(cnt.index, cnt.values, width=5, color=RUST, alpha=.55, label='Jurisdictions with a season peak')
+ax2.set_ylabel('Jurisdictions peaking in the week', color=RUST)
+ax2.set_ylim(0, max(55, cnt.max() * 1.25)); ax[0].set_ylim(bottom=0)
+ax2.spines['top'].set_visible(False)
+ax[0].set_title('A  Admissions of the analysis panel and timing of the 168 season peaks',
                 loc='left', fontsize=10.5, color=NAVY)
 ax[0].set_ylabel('Weekly admissions')
 ax[0].xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 7]))
@@ -103,7 +105,7 @@ for k, (v, lab, c) in enumerate(V):
     vals = [e[e.ph4 == p][f'{v}_cov95'].mean() for p in PH]
     ax[0].bar(x + (k - 1.5) * w, vals, w, color=c, label=lab)
 ax[0].bar(x + 1.5 * w, [aci_cov[p] for p in PH], w, color=GREEN,
-          label='Online scale (ACI-style)')
+          label='Online scale (single-level, ACI-like)')
 ax[0].axhline(.95, color='#0F172A', ls='--', lw=1)
 ax[0].text(0.02, .965, 'nominal 95%', fontsize=8, color='#0F172A')
 ax[0].set_xticks(x); ax[0].set_xticklabels(PL); ax[0].set_ylim(0, 1.05)
@@ -119,7 +121,7 @@ rows = []
 for p, plab in [('turn_peak', 'Pre-peak'), ('post_peak', 'Post-peak')]:
     for corr, lab, c in [('Fixed-width, additive', 'Fixed-width shift', GOLD),
                          ('Log-location', 'Log-location shift', NAVY),
-                         ('Online scale (ACI-style)', 'Online scale (ACI-style)', GREEN)]:
+                         ('Online scale (ACI-style)', 'Online scale (ACI-like)', GREEN)]:
         row = next(r for r in T4['rows'] if r['phase'] == plab and r['correction'] == corr)
         est, ci = row['d_wis'], row['d_wis_ci']
         base = e[e.ph4 == p].orig_wis.mean()
@@ -228,10 +230,10 @@ ax.scatter(st0['cov95'], st0['wis'], s=65, marker='s', color=RUST, zorder=5)
 ax.annotate('Original (stable)', (st0['cov95'], st0['wis']),
             textcoords='offset points', xytext=(-108, -14), fontsize=8.2, color=RUST,
             arrowprops=dict(arrowstyle='->', color=RUST, lw=0.8, shrinkA=2, shrinkB=4))
-# Causal Online scale (ACI-style, gamma=0.05)
+# Causal Online scale (ACI-like, gamma=0.05)
 ax.scatter(CA['scalar_0.05']['turn_peak']['cov'], CA['scalar_0.05']['turn_peak']['wis'],
            s=80, marker='D', color=GREEN, zorder=5)
-ax.annotate('Online scale (ACI-style)', (CA['scalar_0.05']['turn_peak']['cov'],
+ax.annotate('Online scale (ACI-like)', (CA['scalar_0.05']['turn_peak']['cov'],
                                          CA['scalar_0.05']['turn_peak']['wis']),
             textcoords='offset points', xytext=(10, 4), fontsize=8.2, color=GREEN)
 # Fixed-width shift

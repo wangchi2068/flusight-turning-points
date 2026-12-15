@@ -1,0 +1,116 @@
+{
+ "hub_commit": "2eb3924b079a4e4ea2a8efa920c26cce5933a634",
+ "files": {
+  "in_git_tree_window": 4929,
+  "on_disk": 4929,
+  "missing": [],
+  "n_missing": 0,
+  "n_empty": 0,
+  "csv": 4810,
+  "parquet": 119,
+  "models_with_files": 160,
+  "total_size_mb": 2054.9
+ },
+ "files_per_season": {
+  "2023": 1128,
+  "2024": 1326,
+  "2025": 1664,
+  "2026": 811
+ },
+ "forecast_table": {
+  "files_total": 4929,
+  "files_with_hosp_quantile_rows": 4379,
+  "files_without_hosp_quantile_rows": 550,
+  "models_with_hosp_quantile_rows": 146,
+  "models_without_hosp_quantile_rows": [
+   "CFA-NowcastAutoGP",
+   "CFA-PyRenew_E",
+   "CFA_Pyrenew-Pyrenew_E_Flu",
+   "FluSight-base_seasonal",
+   "FluSight-baseline_cat",
+   "FluSight-dist_cat",
+   "FluSight-ens_q_cat",
+   "FluSight-ens_q_cat_sub",
+   "FluSight-equal_cat",
+   "FluSight-national_cat",
+   "MetroCast-ensemble",
+   "PSI-CAT_MOA",
+   "SigSci-BECAM",
+   "UMass-peakGB"
+  ],
+  "forecasts_total": 839420,
+  "forecasts_complete23": 839420,
+  "rows_nonstandard_levels": 0,
+  "rows_duplicate_keys": 0,
+  "forecasts_per_file_min_median_max": [
+   1,
+   212.0,
+   212
+  ],
+  "files_whose_reference_date_column_differs_from_file_name": 0,
+  "files_with_more_than_one_reference_date": 0
+ },
+ "ensemble_files": {
+  "n_files": 95,
+  "forecasts_per_file": [
+   212
+  ],
+  "expected_forecasts_per_file": 212
+ },
+ "baseline_files": {
+  "n_files": 95,
+  "forecasts_per_file": [
+   212
+  ]
+ },
+ "truth_hospital": {
+  "rows": 13409,
+  "locations": 53,
+  "date_min": "2022-02-05",
+  "date_max": "2026-12-05",
+  "duplicate_date_location": 0,
+  "has_US": true
+ },
+ "truth_ed": {
+  "rows": 11388,
+  "locations": 52,
+  "date_min": "2022-10-01",
+  "date_max": "2026-12-05",
+  "has_US": true
+ },
+ "rows_without_truth": {
+  "n": 42175,
+  "by_location": {
+   "27": 889,
+   "25": 884,
+   "06": 816,
+   "45": 803,
+   "02": 798,
+   "04": 798,
+   "05": 798,
+   "08": 798,
+   "17": 798,
+   "18": 798
+  },
+  "target_dates": [
+   "2024-05-18",
+   "2024-05-25",
+   "2026-12-12",
+   "2026-12-19",
+   "2026-12-26",
+   "2027-01-02"
+  ]
+ },
+ "scoring_table": {
+  "rows": 703008,
+  "models": 139,
+  "rows_non_US": 689777,
+  "jurisdictions": 53,
+  "rows_per_season": {
+   "2023": 196627,
+   "2024": 225512,
+   "2025": 271431,
+   "2026": 9438
+  }
+ }
+}

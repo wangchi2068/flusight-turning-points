@@ -1,0 +1,9 @@
+# Versions with which the code in this repository was run and verified (Python 3.11.2, Linux x86_64).
+numpy==2.4.6
+pandas==3.1.1
+scipy==1.17.1
+pyarrow==26.0.1
+matplotlib==3.11.2
+PyYAML==6.0.4
+scikit-learn>=1.5.0
+Pillow>=10.0.0

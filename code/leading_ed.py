@@ -1,4 +1,4 @@
-"""Leading-ED Asymmetric Upper-Tail Recalibration (Plan B core method).
+"""Leading-ED Asymmetric Upper-Tail Recalibration (core method of the manuscript).
 
 Evaluates exogenous NSSP emergency-department influenza-visit proportion
 (hub/target-data/target-ed-visits-prop.csv) paired with a parameter-free
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import rankdata
 
-from paths import P
+from paths import P, VINT_DIR, VINT_ED_DIR
 
 LEV = np.array([
     0.01, 0.025, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5,
@@ -295,123 +295,134 @@ def main():
     robustness['lag14_double_delay'] = summarize_arm(Q14, on14, e, w0, lw0, pop_100k, cl)
 
     # 2024-26 real-time hospital vintages & 2025-26 simultaneous ED+hosp vintages
-    vint_h_dir = Path(os.environ.get('FLUSIGHT_VINTAGES', str(Path(P('hub')).parent.parent / 'vintages')))
-    vint_ed_dir = Path(os.environ.get('FLUSIGHT_VINTAGES_ED', str(Path(P('hub')).parent.parent / 'vintages_ed')))
+    vint_h_dir = VINT_DIR()
+    vint_ed_dir = VINT_ED_DIR()
+    if not (vint_h_dir / 'manifest.json').exists():
+        raise FileNotFoundError(
+            f'Historical hospital snapshots not found ({vint_h_dir}/manifest.json). Run '
+            '`python3 code/build_vintages.py $FLUSIGHT_STUDY/hub $FLUSIGHT_STUDY` (or set FLUSIGHT_VINTAGES).')
+    if not (vint_ed_dir / 'manifest.json').exists():
+        raise FileNotFoundError(
+            f'Historical ED snapshots not found ({vint_ed_dir}/manifest.json). Run '
+            '`python3 code/build_vintages.py $FLUSIGHT_STUDY/hub $FLUSIGHT_STUDY` (or set FLUSIGHT_VINTAGES_ED).')
+    man_h = json.loads((vint_h_dir / 'manifest.json').read_text(encoding='utf-8'))
+    need_h = set(e.loc[e['season'].isin([2024, 2025]), 'reference_date'].dt.strftime('%Y-%m-%d'))
+    if need_h - set(man_h):
+        raise ValueError(f'Hospital snapshot manifest lacks reference dates: {sorted(need_h - set(man_h))[:5]} ...')
+    snap_h = {}
+    for _, sha in man_h.items():
+        if sha not in snap_h:
+            dv = pd.read_csv(vint_h_dir / f'{sha}.csv')
+            dv['date'] = pd.to_datetime(dv['date'])
+            dv['location'] = dv['location'].astype(str)
+            dv['value'] = pd.to_numeric(dv['value'], errors='coerce')
+            snap_h[sha] = dv[['date', 'location', 'value']].dropna().drop_duplicates(['date', 'location'])
 
-    if (vint_h_dir / 'manifest.json').exists():
-        man_h = json.loads((vint_h_dir / 'manifest.json').read_text(encoding='utf-8'))
-        snap_h = {}
-        for _, sha in man_h.items():
-            if sha not in snap_h:
-                dv = pd.read_csv(vint_h_dir / f'{sha}.csv')
-                dv['date'] = pd.to_datetime(dv['date'])
-                dv['location'] = dv['location'].astype(str)
-                dv['value'] = pd.to_numeric(dv['value'], errors='coerce')
-                snap_h[sha] = dv[['date', 'location', 'value']].dropna().drop_duplicates(['date', 'location'])
+    b_rt = np.zeros(len(e))
+    for loc, idx in e.groupby('location', sort=False).groups.items():
+        sub = e.loc[idx].sort_values(['reference_date', 'horizon'])
+        t_dates = sub['target_end_date'].to_numpy()
+        med_logs = sub['med_log'].to_numpy(float)
+        refs = sub['reference_date'].to_numpy()
+        for ii, rd in zip(sub.index, refs):
+            sha = man_h.get(pd.Timestamp(rd).strftime('%Y-%m-%d'))
+            if not sha:
+                continue
+            sv = snap_h[sha]
+            sv_loc = sv[sv['location'] == loc].set_index('date')['value']
+            m = (t_dates <= rd - np.timedelta64(7, 'D')) & (t_dates >= rd - np.timedelta64(56, 'D'))
+            if m.sum() >= 6:
+                ys = pd.to_datetime(t_dates[m]).map(sv_loc).to_numpy(float)
+                ok = np.isfinite(ys)
+                if ok.sum() >= 6:
+                    b_rt[ii] = float(np.clip(np.median(np.log1p(ys[ok]) - med_logs[m][ok]), -1.5, 1.5))
 
-        b_rt = np.zeros(len(e))
-        for loc, idx in e.groupby('location', sort=False).groups.items():
-            sub = e.loc[idx].sort_values(['reference_date', 'horizon'])
-            t_dates = sub['target_end_date'].to_numpy()
-            med_logs = sub['med_log'].to_numpy(float)
-            refs = sub['reference_date'].to_numpy()
-            for ii, rd in zip(sub.index, refs):
-                sha = man_h.get(pd.Timestamp(rd).strftime('%Y-%m-%d'))
-                if not sha:
-                    continue
-                sv = snap_h[sha]
-                sv_loc = sv[sv['location'] == loc].set_index('date')['value']
-                m = (t_dates <= rd - np.timedelta64(7, 'D')) & (t_dates >= rd - np.timedelta64(56, 'D'))
-                if m.sum() >= 6:
-                    ys = pd.to_datetime(t_dates[m]).map(sv_loc).to_numpy(float)
-                    ok = np.isfinite(ys)
-                    if ok.sum() >= 6:
-                        b_rt[ii] = float(np.clip(np.median(np.log1p(ys[ok]) - med_logs[m][ok]), -1.5, 1.5))
+    m2426 = (e['season'].isin([2024, 2025])).to_numpy()
+    on_fin2426 = arms_spec['ed_accel_upper'][0][m2426]
+    on_rt2426 = (np.isfinite(ged0) & np.isfinite(ged1) & (ged0 > 0) & (ged0 >= ged1) & (b_rt > 0))[m2426]
 
-        m2426 = (e['season'].isin([2024, 2025])).to_numpy()
-        on_fin2426 = arms_spec['ed_accel_upper'][0][m2426]
-        on_rt2426 = (np.isfinite(ged0) & np.isfinite(ged1) & (ged0 > 0) & (ged0 >= ged1) & (b_rt > 0))[m2426]
+    Q_fin2426 = np.where(on_fin2426[:, None], np.expm1(np.log1p(Q0[m2426]) + b56[m2426, None] * W_UPPER_2T1[None, :]), Q0[m2426])
+    Q_rt2426 = np.where(on_rt2426[:, None], np.expm1(np.log1p(Q0[m2426]) + b_rt[m2426, None] * W_UPPER_2T1[None, :]), Q0[m2426])
+    wf24, cf24, _ = score_all(Q_fin2426, Y[m2426])
+    wr24, cr24, _ = score_all(Q_rt2426, Y[m2426])
+    df24, cif24 = boot_ci(wf24 - w0[m2426], cl[m2426])
+    dr24, cir24 = boot_ci(wr24 - w0[m2426], cl[m2426])
+    robustness['vintages_2426'] = {
+        'n': int(m2426.sum()),
+        'orig_wis': float(w0[m2426].mean()),
+        'final_wis': float(wf24.mean()),
+        'final_delta': df24,
+        'final_ci': cif24,
+        'final_trigger': float(on_fin2426.mean()),
+        'rt_hosp_wis': float(wr24.mean()),
+        'rt_hosp_delta': dr24,
+        'rt_hosp_ci': cir24,
+        'rt_hosp_trigger': float(on_rt2426.mean()),
+    }
 
-        Q_fin2426 = np.where(on_fin2426[:, None], np.expm1(np.log1p(Q0[m2426]) + b56[m2426, None] * W_UPPER_2T1[None, :]), Q0[m2426])
-        Q_rt2426 = np.where(on_rt2426[:, None], np.expm1(np.log1p(Q0[m2426]) + b_rt[m2426, None] * W_UPPER_2T1[None, :]), Q0[m2426])
-        wf24, cf24, _ = score_all(Q_fin2426, Y[m2426])
-        wr24, cr24, _ = score_all(Q_rt2426, Y[m2426])
-        df24, cif24 = boot_ci(wf24 - w0[m2426], cl[m2426])
-        dr24, cir24 = boot_ci(wr24 - w0[m2426], cl[m2426])
-        robustness['vintages_2426'] = {
-            'n': int(m2426.sum()),
-            'orig_wis': float(w0[m2426].mean()),
-            'final_wis': float(wf24.mean()),
-            'final_delta': df24,
-            'final_ci': cif24,
-            'final_trigger': float(on_fin2426.mean()),
-            'rt_hosp_wis': float(wr24.mean()),
-            'rt_hosp_delta': dr24,
-            'rt_hosp_ci': cir24,
-            'rt_hosp_trigger': float(on_rt2426.mean()),
-        }
+    # Simultaneous ED + hosp real-time snapshots on 2025-26 season
+    man_ed = json.loads((vint_ed_dir / 'manifest.json').read_text(encoding='utf-8'))
+    need_e = set(e.loc[e['season'] == 2025, 'reference_date'].dt.strftime('%Y-%m-%d'))
+    if need_e - set(man_ed):
+        raise ValueError(f'ED snapshot manifest lacks reference dates: {sorted(need_e - set(man_ed))[:5]} ...')
+    snap_ed = {}
+    for _, sha in man_ed.items():
+        if sha not in snap_ed:
+            de = pd.read_csv(vint_ed_dir / f'{sha}.csv')
+            de['date'] = pd.to_datetime(de['date'])
+            de['location'] = de['location'].astype(str).str.zfill(2)
+            de['value'] = pd.to_numeric(de['value'], errors='coerce')
+            de = de.dropna().drop_duplicates(['date', 'location']).sort_values(['location', 'date'])
+            de['led'] = np.log(np.clip(de['value'], 0, None) + 1e-3)
+            snap_ed[sha] = de
 
-        # Simultaneous ED + hosp real-time snapshots on 2025-26 season
-        if (vint_ed_dir / 'manifest.json').exists():
-            man_ed = json.loads((vint_ed_dir / 'manifest.json').read_text(encoding='utf-8'))
-            snap_ed = {}
-            for _, sha in man_ed.items():
-                if sha not in snap_ed:
-                    de = pd.read_csv(vint_ed_dir / f'{sha}.csv')
-                    de['date'] = pd.to_datetime(de['date'])
-                    de['location'] = de['location'].astype(str).str.zfill(2)
-                    de['value'] = pd.to_numeric(de['value'], errors='coerce')
-                    de = de.dropna().drop_duplicates(['date', 'location']).sort_values(['location', 'date'])
-                    de['led'] = np.log(np.clip(de['value'], 0, None) + 1e-3)
-                    snap_ed[sha] = de
+    ged0_rt = np.full(len(e), np.nan)
+    ged1_rt = np.full(len(e), np.nan)
+    for loc, idx in e[e['season'] == 2025].groupby('location', sort=False).groups.items():
+        sub = e.loc[idx]
+        for ii, rd in zip(sub.index, sub['reference_date']):
+            sha = man_ed.get(pd.Timestamp(rd).strftime('%Y-%m-%d'))
+            if not sha:
+                continue
+            de_loc = snap_ed[sha]
+            de_loc = de_loc[de_loc['location'] == loc].set_index('date')['led']
+            t1 = pd.Timestamp(rd) - pd.Timedelta(days=7)
+            t2 = pd.Timestamp(rd) - pd.Timedelta(days=14)
+            t3 = pd.Timestamp(rd) - pd.Timedelta(days=21)
+            if t1 in de_loc.index and t2 in de_loc.index and t3 in de_loc.index:
+                ged0_rt[ii] = float(de_loc.loc[t1] - de_loc.loc[t2])
+                ged1_rt[ii] = float(de_loc.loc[t2] - de_loc.loc[t3])
 
-            ged0_rt = np.full(len(e), np.nan)
-            ged1_rt = np.full(len(e), np.nan)
-            for loc, idx in e[e['season'] == 2025].groupby('location', sort=False).groups.items():
-                sub = e.loc[idx]
-                for ii, rd in zip(sub.index, sub['reference_date']):
-                    sha = man_ed.get(pd.Timestamp(rd).strftime('%Y-%m-%d'))
-                    if not sha:
-                        continue
-                    de_loc = snap_ed[sha]
-                    de_loc = de_loc[de_loc['location'] == loc].set_index('date')['led']
-                    t1 = pd.Timestamp(rd) - pd.Timedelta(days=7)
-                    t2 = pd.Timestamp(rd) - pd.Timedelta(days=14)
-                    t3 = pd.Timestamp(rd) - pd.Timedelta(days=21)
-                    if t1 in de_loc.index and t2 in de_loc.index and t3 in de_loc.index:
-                        ged0_rt[ii] = float(de_loc.loc[t1] - de_loc.loc[t2])
-                        ged1_rt[ii] = float(de_loc.loc[t2] - de_loc.loc[t3])
-
-            m25 = (e['season'] == 2025).to_numpy()
-            on_fin25 = arms_spec['ed_accel_upper'][0][m25]
-            on_both25 = (np.isfinite(ged0_rt) & np.isfinite(ged1_rt) & (ged0_rt > 0) & (ged0_rt >= ged1_rt) & (b_rt > 0))[m25]
-            Q_fin25 = np.where(on_fin25[:, None], np.expm1(np.log1p(Q0[m25]) + b56[m25, None] * W_UPPER_2T1[None, :]), Q0[m25])
-            Q_both25 = np.where(on_both25[:, None], np.expm1(np.log1p(Q0[m25]) + b_rt[m25, None] * W_UPPER_2T1[None, :]), Q0[m25])
-            wf25, _, _ = score_all(Q_fin25, Y[m25])
-            wb25, _, _ = score_all(Q_both25, Y[m25])
-            Q_ls_fin25 = np.expm1(np.log1p(Q0[m25]) + b56[m25, None])
-            Q_ls_rt25 = np.expm1(np.log1p(Q0[m25]) + b_rt[m25, None])
-            w_ls_fin25, _, _ = score_all(Q_ls_fin25, Y[m25])
-            w_ls_rt25, _, _ = score_all(Q_ls_rt25, Y[m25])
-            pk25 = (e.loc[m25, 'ph4'] == 'turn_peak').to_numpy()
-            df25, cif25 = boot_ci(wf25 - w0[m25], cl[m25])
-            db25, cib25 = boot_ci(wb25 - w0[m25], cl[m25])
-            robustness['vintages_2526_simultaneous'] = {
-                'n': int(m25.sum()),
-                'orig_wis': float(w0[m25].mean()),
-                'final_wis': float(wf25.mean()),
-                'final_delta': df25,
-                'final_ci': cif25,
-                'final_trigger': float(on_fin25.mean()),
-                'final_prepeak_logshift_wis': float(w_ls_fin25[pk25].mean()),
-                'rt_both_wis': float(wb25.mean()),
-                'rt_both_delta': db25,
-                'rt_both_ci': cib25,
-                'rt_both_trigger': float(on_both25.mean()),
-                'rt_hosp_prepeak_logshift_wis': float(w_ls_rt25[pk25].mean()),
-                'rt_ed_t1_available_share': float(np.isfinite(ged0_rt[m25]).mean()),
-                'ed_snapshots_used': len(snap_ed),
-            }
+    m25 = (e['season'] == 2025).to_numpy()
+    on_fin25 = arms_spec['ed_accel_upper'][0][m25]
+    on_both25 = (np.isfinite(ged0_rt) & np.isfinite(ged1_rt) & (ged0_rt > 0) & (ged0_rt >= ged1_rt) & (b_rt > 0))[m25]
+    Q_fin25 = np.where(on_fin25[:, None], np.expm1(np.log1p(Q0[m25]) + b56[m25, None] * W_UPPER_2T1[None, :]), Q0[m25])
+    Q_both25 = np.where(on_both25[:, None], np.expm1(np.log1p(Q0[m25]) + b_rt[m25, None] * W_UPPER_2T1[None, :]), Q0[m25])
+    wf25, _, _ = score_all(Q_fin25, Y[m25])
+    wb25, _, _ = score_all(Q_both25, Y[m25])
+    Q_ls_fin25 = np.expm1(np.log1p(Q0[m25]) + b56[m25, None])
+    Q_ls_rt25 = np.expm1(np.log1p(Q0[m25]) + b_rt[m25, None])
+    w_ls_fin25, _, _ = score_all(Q_ls_fin25, Y[m25])
+    w_ls_rt25, _, _ = score_all(Q_ls_rt25, Y[m25])
+    pk25 = (e.loc[m25, 'ph4'] == 'turn_peak').to_numpy()
+    df25, cif25 = boot_ci(wf25 - w0[m25], cl[m25])
+    db25, cib25 = boot_ci(wb25 - w0[m25], cl[m25])
+    robustness['vintages_2526_simultaneous'] = {
+        'n': int(m25.sum()),
+        'orig_wis': float(w0[m25].mean()),
+        'final_wis': float(wf25.mean()),
+        'final_delta': df25,
+        'final_ci': cif25,
+        'final_trigger': float(on_fin25.mean()),
+        'final_prepeak_logshift_wis': float(w_ls_fin25[pk25].mean()),
+        'rt_both_wis': float(wb25.mean()),
+        'rt_both_delta': db25,
+        'rt_both_ci': cib25,
+        'rt_both_trigger': float(on_both25.mean()),
+        'rt_hosp_prepeak_logshift_wis': float(w_ls_rt25[pk25].mean()),
+        'rt_ed_t1_available_share': float(np.isfinite(ged0_rt[m25]).mean()),
+        'ed_snapshots_used': len(snap_ed),
+    }
 
     # 6. US national series check for ED-accel + upper-tail
     us_df = rev[(rev['model'] == 'FluSight-ensemble') & (rev['location'] == 'US') & (rev['season'] < 2026)].copy()

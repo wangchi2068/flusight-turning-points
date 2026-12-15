@@ -1,0 +1,15 @@
+\section*{Data and code availability}
+
+The forecasts are public submissions to the CDC FluSight Forecast Hub~\cite{flusight_hub}. Truth data are the hub's hospital-admission file (\nolinkurl{target-hospital-admissions.csv}) and the NSSP ED influenza-visit file~\cite{cdc_nssp} (\nolinkurl{target-ed-visits-prop.csv}) in \url{https://github.com/cdcepi/FluSight-forecast-hub}, pinned to commit \texttt{2eb3924b079a\allowbreak{}4e4ea2a8ef\allowbreak{}a920c26cce\allowbreak{}5933a634}. Historical hospital and ED snapshots are rebuilt from the same repository's commit history. All analysis scripts, table and figure generators, automated manuscript number checks, and saved summary results are archived at \url{https://github.com/wangchi2068/flusight-turning-points} together with an environment file and MIT licence. The pipeline executes under Python 3.11 (\texttt{numpy}, \texttt{pandas}, \texttt{scipy}, \texttt{pyarrow}, \texttt{scikit-learn}, \texttt{matplotlib}, \texttt{PyYAML}) via \texttt{code/run\_all.sh} and \texttt{code/run\_revision\_experiments.sh}; hub files are downloaded by \texttt{code/fetch\_hub.py} and are not redistributed.
+
+\section*{Declarations}
+
+\noindent Author contributions: Apevon Science conceived the study, curated the FluSight hub archive and historical truth snapshots, developed and verified the analysis and reproducibility pipeline, and drafted and revised the manuscript.
+
+\noindent Funding: No external funding was received for this work.
+
+\noindent Competing interests: The author declares no competing interests.
+
+\noindent Use of AI-assisted tools: AI-assisted coding and editing tools were used during analysis implementation, automated figure and table generation, bibliographic metadata verification, and manuscript editing; every reported number is generated programmatically from saved result files with automated consistency checks, and all scientific judgements and conclusions remain the responsibility of the author.
+
+\noindent Ethics statement: This study analyses aggregate, publicly released, de-identified jurisdictional influenza hospital-admission counts, NSSP emergency-department influenza-visit proportions and public forecast-hub submissions; no individual patient records were accessed.

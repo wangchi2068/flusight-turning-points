@@ -18,15 +18,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from paths import P
+from paths import P, VINT_DIR
 
 REV = P('out/rev.pkl')
 TRUTH = P('hub/target-data/target-hospital-admissions.csv')
 OUT = P('out/vintage_sensitivity.json')
-VINT_DIR = Path(os.environ.get(
-    'FLUSIGHT_VINTAGES',
-    str(Path(P('hub')).parent.parent / 'vintages')
-))
 
 LEV = np.array([0.01, 0.025, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5,
                 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.975, 0.99])
@@ -151,63 +147,63 @@ def main():
         R[tag] = res
 
     # 2. Real-time vintage comparison on 2024-25 & 2025-26 seasons (where snapshots exist)
-    manifest_path = VINT_DIR / 'manifest.json'
-    if manifest_path.exists():
-        man = json.loads(manifest_path.read_text(encoding='utf-8'))
-        snap_cache = {}
-        for rd_str, sha in man.items():
-            if sha not in snap_cache:
-                df_v = pd.read_csv(VINT_DIR / f'{sha}.csv')
-                df_v['date'] = pd.to_datetime(df_v['date'])
-                df_v['location'] = df_v['location'].astype(str)
-                df_v['value'] = pd.to_numeric(df_v['value'], errors='coerce')
-                snap_cache[sha] = df_v[['date', 'location', 'value']].dropna().drop_duplicates(['date', 'location'])
+    manifest_path = VINT_DIR() / 'manifest.json'
+    if not manifest_path.exists():
+        raise FileNotFoundError(
+            f'Historical hospital snapshots not found ({manifest_path}). Build them with '
+            '`python3 code/build_vintages.py $FLUSIGHT_STUDY/hub $FLUSIGHT_STUDY` (or set FLUSIGHT_VINTAGES).')
+    man = json.loads(manifest_path.read_text(encoding='utf-8'))
+    snap_cache = {}
+    for rd_str, sha in man.items():
+        if sha not in snap_cache:
+            df_v = pd.read_csv(VINT_DIR() / f'{sha}.csv')
+            df_v['date'] = pd.to_datetime(df_v['date'])
+            df_v['location'] = df_v['location'].astype(str)
+            df_v['value'] = pd.to_numeric(df_v['value'], errors='coerce')
+            snap_cache[sha] = df_v[['date', 'location', 'value']].dropna().drop_duplicates(['date', 'location'])
 
-        def rt_truth(rd):
-            sha = man.get(rd.strftime('%Y-%m-%d'))
-            return snap_cache.get(sha) if sha else None
+    def rt_truth(rd):
+        sha = man.get(rd.strftime('%Y-%m-%d'))
+        return snap_cache.get(sha) if sha else None
 
-        b_rt, g_rt = est_b_with_lag(e, rt_truth, max_lag_days=7)
-        m2425 = (e['season'].isin([2024, 2025])).to_numpy()
+    b_rt, g_rt = est_b_with_lag(e, rt_truth, max_lag_days=7)
+    m2425 = (e['season'].isin([2024, 2025])).to_numpy()
 
-        v_res = {}
-        for tag, bb, gg in [('final_2426', b_lag7, g_lag7), ('vintage_2426', b_rt, g_rt)]:
-            Q_sh = np.expm1(np.log1p(Q0) + bb[:, None])
-            ws, cs = score_metrics(Q_sh, Y)
-            u20 = np.where(np.isfinite(gg), gg > 0.20, False)
-            gw20 = np.where(u20, ws, w0)
-            sub = {
-                'n_all': int(m2425.sum()),
-                'orig_all_wis': float(w0[m2425].mean()),
-                'logshift_all_wis': float(ws[m2425].mean()),
-                'gate_0.20_wis': float(gw20[m2425].mean()),
-                'gate_0.20_delta': float((gw20[m2425] - w0[m2425]).mean()),
-                'gate_0.20_trigger': float(u20[m2425].mean()),
+    v_res = {}
+    for tag, bb, gg in [('final_2426', b_lag7, g_lag7), ('vintage_2426', b_rt, g_rt)]:
+        Q_sh = np.expm1(np.log1p(Q0) + bb[:, None])
+        ws, cs = score_metrics(Q_sh, Y)
+        u20 = np.where(np.isfinite(gg), gg > 0.20, False)
+        gw20 = np.where(u20, ws, w0)
+        sub = {
+            'n_all': int(m2425.sum()),
+            'orig_all_wis': float(w0[m2425].mean()),
+            'logshift_all_wis': float(ws[m2425].mean()),
+            'gate_0.20_wis': float(gw20[m2425].mean()),
+            'gate_0.20_delta': float((gw20[m2425] - w0[m2425]).mean()),
+            'gate_0.20_trigger': float(u20[m2425].mean()),
+        }
+        for ph in ['turn_peak', 'post_peak', 'stable']:
+            m = m2425 & (e.ph4 == ph).to_numpy()
+            sub[ph] = {
+                'n': int(m.sum()),
+                'orig_cov': float(c0[m].mean()),
+                'orig_wis': float(w0[m].mean()),
+                'shift_cov': float(cs[m].mean()),
+                'shift_wis': float(ws[m].mean()),
             }
-            for ph in ['turn_peak', 'post_peak', 'stable']:
-                m = m2425 & (e.ph4 == ph).to_numpy()
-                sub[ph] = {
-                    'n': int(m.sum()),
-                    'orig_cov': float(c0[m].mean()),
-                    'orig_wis': float(w0[m].mean()),
-                    'shift_cov': float(cs[m].mean()),
-                    'shift_wis': float(ws[m].mean()),
-                }
-            for s in [2024, 2025]:
-                ms = (e.season == s).to_numpy()
-                sub[f'season_{s}'] = {
-                    'n': int(ms.sum()),
-                    'orig_wis': float(w0[ms].mean()),
-                    'gate_0.20_wis': float(gw20[ms].mean()),
-                    'gate_0.20_delta': float((gw20[ms] - w0[ms]).mean()),
-                    'gate_0.20_trigger': float(u20[ms].mean()),
-                }
-            v_res[tag] = sub
-        R['realtime_vintages_2426'] = v_res
-        R['vintage_snapshots_used'] = len(snap_cache)
-    else:
-        print(f'WARNING: manifest missing at {manifest_path}; skipping real-time vintage sensitivity.')
-
+        for s in [2024, 2025]:
+            ms = (e.season == s).to_numpy()
+            sub[f'season_{s}'] = {
+                'n': int(ms.sum()),
+                'orig_wis': float(w0[ms].mean()),
+                'gate_0.20_wis': float(gw20[ms].mean()),
+                'gate_0.20_delta': float((gw20[ms] - w0[ms]).mean()),
+                'gate_0.20_trigger': float(u20[ms].mean()),
+            }
+        v_res[tag] = sub
+    R['realtime_vintages_2426'] = v_res
+    R['vintage_snapshots_used'] = len(snap_cache)
     json.dump(R, open(OUT, 'w'), indent=1)
     print('saved', OUT)
     print('lag7 vs lag14 turn_peak shift:',

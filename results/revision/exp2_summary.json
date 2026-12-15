@@ -1,0 +1,77 @@
+{
+ "meta": {
+  "seed": 20261214,
+  "B": 5000,
+  "threads": 2,
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "hub_commit": "FluSight-forecast-hub commit 2eb3924b079a4e4ea2a8efa920c26cce5933a634\nhttps://github.com/cdcepi/FluSight-forecast-hub/tree/2eb3924b079a4e4ea2a8efa920c26cce5933a634"
+ },
+ "n_models_with_rows": 82,
+ "n_qualifying_71": 71,
+ "qualifying_includes_ensemble_and_baseline": true,
+ "n_qualifying_declaring_ED": 10,
+ "n_qualifying_not_declaring_ED": 57,
+ "n_qualifying_metadata_missing": 4,
+ "trigger_rates_ensemble": {
+  "upper_any_sign": 1.0,
+  "uncond_upper": 0.6307570442457847,
+  "hosp_pos_upper": 0.3050809098110218,
+  "hosp_accel_upper": 0.18784655426049565,
+  "ed_pos_upper": 0.27520651804911167,
+  "ed_accel_upper": 0.15593527215118252,
+  "ed_accel_upper_anysign": 0.2607219644675795,
+  "ed_accel_sym": 0.15593527215118252,
+  "hosp_accel_sym": 0.18784655426049565,
+  "ed_pos_sym": 0.27520651804911167,
+  "hosp_pos_sym": 0.3050809098110218,
+  "uncond_sym": 1.0,
+  "uncond_sym_bpos": 0.6307570442457847,
+  "ed_accel_step50": 0.15593527215118252,
+  "hosp_accel_step50": 0.18784655426049565
+ },
+ "ed_minus_hosp_all": {
+  "week": {
+   "est": -0.5722983881053363,
+   "lo": -1.753178013416448,
+   "hi": 0.5567454168554715
+  },
+  "mbb2": {
+   "est": -0.5722983881053363,
+   "lo": -1.587615414993639,
+   "hi": 0.28460689651769716
+  },
+  "mbb4": {
+   "est": -0.5722983881053363,
+   "lo": -1.5992388378735813,
+   "hi": 0.13654894422086405
+  },
+  "mbb8": {
+   "est": -0.5722983881053363,
+   "lo": -1.5454281947292245,
+   "hi": 0.021020065106003856
+  },
+  "legacy": {
+   "est": -0.5722983881053363,
+   "lo": -1.0492888519746,
+   "hi": -0.09247126190365634
+  }
+ },
+ "ed_minus_hosp_by_season_week": {
+  "2023-24": {
+   "est": -0.6199786451761112,
+   "lo": -1.639870497573571,
+   "hi": 0.4038040713172181
+  },
+  "2024-25": {
+   "est": 0.21792773069869836,
+   "lo": -2.3322150928904146,
+   "hi": 2.584964337993943
+  },
+  "2025-26": {
+   "est": -1.2832652769487851,
+   "lo": -3.8811991505684174,
+   "hi": 0.8188325036865537
+  }
+ }
+}

@@ -1,0 +1,26 @@
+\begin{table}[!tbp]
+\centering
+\caption{Turning-point phases and the number of ensemble forecasts in each phase of the subnational panel.}
+\label{tab:phases}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lp{0.42\linewidth}r}
+\toprule
+Phase & Definition & \emph{n} \\
+\midrule
+Pre-peak turning point & target within 1 week of a peak; issued $\ge$ 7 days before it & 1,399 \\
+Post-peak reversal & target 1–3 weeks after a peak; issued no earlier than 7 days before it (excluding pre-peak rows) & 1,578 \\
+Trough turning point & target within 1 week of a trough; issued $\ge$ 7 days before it & 91 \\
+Stable phase & target $\ge$ 4 weeks from any event & 13,188 \\
+Shoulder (gating only) & within 4 weeks of an event; outside the three event classes & 1,418 \\
+\midrule
+Total scored ensemble forecasts, subnational &  & 17,674 \\
+Events detected, subnational (peaks / troughs) &  & 180 (168 / 12) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Events are extrema of the 3-week centred moving average of weekly hospital admissions, with topographic prominence (SciPy \texttt{find\_peaks}) at least 20\% of the seasonal range and at least 4 weeks between extrema of the same type. Across all 53 jurisdictions 183 events are detected, of which 3 peaks belong to the US national series. Together the five phase classes partition all 17,674 scored ensemble forecasts of the subnational panel; shoulder forecasts enter only the all-phase gating and ED-gated evaluations. The US national series is excluded from the main panel.
+\end{minipage}
+\end{table}

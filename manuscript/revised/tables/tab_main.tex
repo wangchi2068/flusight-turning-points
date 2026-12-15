@@ -1,0 +1,41 @@
+\begin{table}[!tbp]
+\centering
+\caption{Empirical 95\% interval coverage and mean WIS of the original ensemble forecasts and of the corrections, subnational panel. Panel A: pre-peak turning points with all correction variants; panel B: all four event phases for the main variants.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\emph{A. Pre-peak turning points (\emph{n} = 1,399)}} \\
+Correction & 95\% coverage & Mean WIS & $\Delta$WIS (\%) & 90\% width & Log WIS \\
+\midrule
+Original & 0.504 & 253.1 & — & 444 & 0.559 \\
+Fixed-width shift, additive & 0.598 & 205.9 & $-$18.7\% & 444 & 0.454 \\
+Fixed-width shift, multiplicative & 0.639 & 179.1 & $-$29.3\% & 444 & 0.358 \\
+Log-location shift & 0.827 & 165.4 & $-$34.6\% & 757 & 0.342 \\
+Log-scale rescaling & 0.764 & 217.4 & $-$14.1\% & 914 & 0.520 \\
+Log-location + scale & 0.874 & 189.6 & $-$25.1\% & 1,725 & 0.360 \\
+Online scale update (single-level, ACI-like), $\gamma$ = 0.05 & 0.578 & 241.8 & $-$4.5\% & 531 & 0.550 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\multicolumn{9}{l}{\emph{B. Coverage (Cov.) and mean WIS by phase}} \\
+ & \multicolumn{2}{c}{Original} & \multicolumn{2}{c}{Fixed-width} & \multicolumn{2}{c}{Log-location} & \multicolumn{2}{c}{Online scale} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Phase & Cov. & WIS & Cov. & WIS & Cov. & WIS & Cov. & WIS \\
+\midrule
+Pre-peak & 0.504 & 253.1 & 0.598 & 205.9 & 0.827 & 165.4 & 0.578 & 241.8 \\
+Post-peak & 0.915 & 108.9 & 0.706 & 169.7 & 0.520 & 413.3 & 0.969 & 108.0 \\
+Trough & 0.945 & 81.2 & 0.725 & 129.3 & 0.484 & 267.8 & 0.967 & 81.0 \\
+Stable & 0.936 & 34.5 & 0.830 & 49.5 & 0.913 & 50.4 & 0.944 & 35.2 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Samples are those of Table 1 (subnational panel, ensemble). The pre-peak row of panel B repeats panel A for comparison. Mean WIS is on the count scale (lower is better); the fixed-width column is the additive shift; $\Delta$WIS is the change relative to the original forecast computed from unrounded means; 90\% width is the mean width of the 90\% interval; log WIS is the mean WIS on the log(1 + count) scale. Online scale update (single-level, ACI-like): causal per-horizon online scale update with step size $\gamma$ = 0.05 advanced along the real timeline without resetting across phases or seasons. The nominal coverage is 0.95.
+\end{minipage}
+\end{table}

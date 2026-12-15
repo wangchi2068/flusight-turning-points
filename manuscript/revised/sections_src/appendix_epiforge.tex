@@ -1,0 +1,40 @@
+\FloatBarrier
+\clearpage
+\appendix
+\section{EPIFORGE 2020 reporting checklist}\label{app:epiforge}
+
+Table~\ref{tab:epiforge} maps the 19 items of the EPIFORGE 2020 guideline~\cite{pollett2021} for epidemic forecasting and prediction research to their locations in this manuscript.
+
+\begin{table}[!htbp]
+\centering
+\caption{Compliance mapping against the 19-item EPIFORGE 2020 checklist.}
+\label{tab:epiforge}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}}
+\toprule
+\# & EPIFORGE 2020 item & Compliance summary & Location \\
+\midrule
+1 & Forecast research identified in title or abstract & Influenza hospital-admission interval forecasts and turning points & Title, Abstract \\
+2 & Purpose and forecasting targets defined & Weekly incident influenza hospital admissions; coverage around turning points & Sec.~\ref{sec:intro}, \ref{sec:data} \\
+3 & Methods fully documented & Scoring, phase rules, probes, gates, rule, inference, additional analyses & Sec.~\ref{sec:methods} \\
+4 & Prospective, real-time or retrospective nature identified & Retrospective evaluation; rebuilt real-time snapshots; nine out-of-development weeks & Sec.~\ref{sec:methods_eval}, \ref{sec:sens} \\
+5 & Origin of input data described & Public CDC FluSight Forecast Hub and NSSP ED visits & Sec.~\ref{sec:data} \\
+6 & Source data provided or availability documented & Pinned hub commit; fetch script in the repository & Data and code availability \\
+7 & Input data processing described & Smoothing, prominence-based events, clipping and monotonicity rules & Sec.~\ref{sec:data}--\ref{sec:events} \\
+8 & Model type and assumptions documented & Hub ensemble, \nm{j|exp2_summary|n_qualifying_71|i} member models, correction families, baselines & Sec.~\ref{sec:methods}, \ref{sec:models} \\
+9 & Model code available & Scripts for every table, figure and in-text number & Data and code availability \\
+10 & Model validation described and justified & Causal residual windows, LOSO, nested specification search, 2026--27 check & Sec.~\ref{sec:gate_method}, \ref{sec:specrisk} \\
+11 & Accuracy evaluation method described & WIS decomposition, directional coverage, per-100,000 and log WIS & Sec.~\ref{sec:methods} \\
+12 & Comparator comparison with justification & Fixed-width, log-shift, online trackers, standard ACI, regression, hospital gate & Sec.~\ref{sec:methods}, \ref{sec:aci}, \ref{sec:baselines} \\
+13 & Forecast horizon described and justified & Horizons 0--3 weeks; fixed-distance controls & Sec.~\ref{sec:data}, \ref{sec:lag} \\
+14 & Uncertainty of results explained & Week-cluster and block bootstrap intervals, descriptive seasons & Sec.~\ref{sec:inference}, \ref{sec:rule} \\
+15 & Nontechnical summary & Author summary & Author summary \\
+16 & Version number for data and code & Pinned commit and companion repository & Data and code availability \\
+17 & Limitations described & Data, design and baseline limitations & Sec.~\ref{sec:limits} \\
+18 & Public health implications discussed & Phase-wise reporting, origin-observable strata, prospective evaluation & Sec.~\ref{sec:discussion} \\
+19 & Generalisability discussed & Subnational versus national series; one target, one country, three seasons & Sec.~\ref{sec:sens}, \ref{sec:limits} \\
+\bottomrule
+\end{tabular}
+\end{table}

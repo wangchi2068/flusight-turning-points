@@ -1,0 +1,58 @@
+\begin{table}[!tbp]
+\centering
+\caption{Robustness to real-time surveillance vintages and reporting delays (A), and scale-free scoring metrics (B), subnational panel, hub ensemble.}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\emph{A. Real-time truth vintages and 14-day reporting delay (\emph{n} = 11,440; 5,824; 17,674)}} \\
+ &  & Pre-peak & Hosp. gate & ED-accel + upper-tail & ED \\
+Truth / visibility regime & Orig. WIS & log-loc. WIS & WIS ($\Delta$) & WIS ($\Delta$ [95\% CI]) & trig. \\
+\midrule
+Final truth, 2024–26 (lag 7) & 81.6 & 217.3 & 96.4 (+14.7) & 77.6 ($-$4.02 [$-$5.13, $-$3.02]) & 13.3\% \\
+Real-time hosp., 2024–26 (55 snap.) & 81.6 & 221.6 & 94.4 (+12.8) & 78.2 ($-$3.48 [$-$4.43, $-$2.62]) & 12.5\% \\
+\midrule
+Final truth, 2025–26 (lag 7) & 63.9 & 218.3 & 88.0 (+24.0) & 62.1 ($-$1.87 [$-$2.55, $-$1.25]) & 13.9\% \\
+Real-time hosp. + ED, 2025–26 (28 snap.) & 63.9 & 220.8 & 84.6 (+20.6) & 62.5 ($-$1.49 [$-$2.07, $-$0.98]) & 9.1\% \\
+\midrule
+Final truth, 2023–26 (lag 7) & 65.2 & 165.4 & 77.4 (+12.2) & 62.2 ($-$2.95 [$-$3.73, $-$2.26]) & 15.6\% \\
+14-day double lag, 2023–26 (lag 14) & 65.2 & 175.1 & 88.8 (+23.7) & 64.0 ($-$1.19 [$-$1.99, $-$0.50]) & 16.0\% \\
+\midrule
+\multicolumn{6}{l}{\emph{ED-accel + upper-tail by season, 14-day double lag}} \\
+2023–24 (\emph{n} = 6,234) & 34.9 & — & — & 34.8 ($-$0.14 [$-$0.39, +0.12]) & — \\
+2024–25 (\emph{n} = 5,616) & 100.0 & — & — & 95.1 ($-$4.95 [$-$6.94, $-$3.20]) & — \\
+2025–26 (\emph{n} = 5,824) & 63.9 & — & — & 65.3 (+1.30 [+0.81, +1.88]) & — \\
+\multicolumn{6}{l}{\emph{ED-accel + upper-tail by season, final truth (lag 7)}} \\
+2023–24 (\emph{n} = 6,234) & 34.9 & — & — & 33.9 ($-$1.00 [$-$1.50, $-$0.55]) & — \\
+2024–25 (\emph{n} = 5,616) & 100.0 & — & — & 93.8 ($-$6.25 [$-$8.16, $-$4.52]) & — \\
+2025–26 (\emph{n} = 5,824) & 63.9 & — & — & 62.1 ($-$1.87 [$-$2.55, $-$1.25]) & — \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\multicolumn{7}{l}{\emph{B. Scale-free scoring: WIS per 100,000 population and log WIS across correction arms (2023–26)}} \\
+ & \multicolumn{2}{c}{Pre-peak} & \multicolumn{2}{c}{Post-peak} & \multicolumn{2}{c}{All phases} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Treatment & Per-100k & Log WIS & Per-100k & Log WIS & Per-100k & Log WIS \\
+\midrule
+Original & 4.40 & 0.559 & \textbf{1.80} & \textbf{0.226} & 1.09 & 0.324 \\
+Fixed-width, additive & 3.67 & 0.454 & 2.61 & 0.297 & 1.26 & 0.429 \\
+Log-location shift & \textbf{2.99} & \textbf{0.342} & 7.18 & 0.554 & 1.75 & 0.362 \\
+Online scale update (symmetric, $\gamma$ = 0.30) & 3.84 & 0.580 & 2.04 & 0.286 & 1.11 & 0.402 \\
+Online per-quantile (\texttt{quant}, $\gamma$ = 0.30) & 3.65 & 0.479 & 2.29 & 0.266 & 1.11 & 0.334 \\
+Unanchored \texttt{add\_quant} ($\gamma$ = 0.30) & 3.33 & 0.417 & 4.69 & 0.410 & 1.53 & 0.371 \\
+Hosp-accel + upper-tail & 3.95 & 0.512 & 1.92 & 0.231 & 1.05 & 0.318 \\
+ED-accel + sym. & 3.70 & 0.448 & 2.22 & 0.254 & 1.06 & \textbf{0.310} \\
+ED-pos + upper-tail & 3.70 & 0.479 & 2.09 & 0.239 & \textbf{1.04} & 0.314 \\
+ED-accel + upper-tail & 3.98 & 0.510 & 1.85 & 0.228 & 1.04 & 0.317 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Panel A: 55 archived FluSight hospital snapshots (2024–26, selected on or before reference date $-$ 3 days, paired with final ED proxy) and 28 archived ED snapshots (2025–26, 2025-11-22 to 2026-05-30, simultaneous ED + hospital visibility) test real-time revisions; the 14-day double delay shifts both hospital residual/growth cutoffs and ED growth signals back by 7 days over 2023–26. All $\Delta$ and intervals are computed from unrounded means (\emph{B} = 10,000). All intervals in this table use the season $\times$ jurisdiction scheme and understate uncertainty; dependence-robust week-cluster intervals for final-truth pooled and per-season changes are reported in Tables 13 and 14. The per-season rows give the paired differences of ED-accel + upper-tail from the original forecast under the 14-day double lag and, for comparison, on final truth; dashes mark quantities that are not stored per season. Panel A uses the 55 hospital and 28 ED snapshots rebuilt from the hub git history (rule: last commit on the first-parent history dated at least 3 days before the reference date; rebuilt ED snapshots give 92.7\% real-time ED availability and a 9.1\% trigger rate in 2025–26); an archived snapshot set with 75.5\% ED availability (9.0\% trigger rate) gives the same paired WIS change ($-$1.49). Panel B: CDC population-normalised WIS (per 100k residents) and log(1 + count) WIS across all 52 subnational jurisdictions (pre-peak \emph{n} = 1,399, post-peak \emph{n} = 1,578, all phases \emph{n} = 17,674); bold marks the lowest unrounded value in each column (ED-pos + upper-tail is 1.0408 vs. 1.0422 for ED-accel + upper-tail on all-phase per-100k WIS). The all-phase paired difference of ED-accel + upper-tail from the original is $-$0.044 [$-$0.053, $-$0.036] per 100k ($-$0.015 [$-$0.025, $-$0.006] under the 14-day lag) and $-$0.0071 [$-$0.0082, $-$0.0061] on log WIS ($-$0.0034 [$-$0.0043, $-$0.0026] under the 14-day lag). ED-accel + sym. has the lower all-phase log WIS (0.310 vs. 0.317), at a higher post-peak log WIS (0.254 vs. 0.228). Leave-one-season-out changes of the lag-1 hospital gate (2023–24, 2024–25, 2025–26): +0.059, +0.004, +0.366 per 100k; +0.009, $-$0.009, +0.013 log WIS.
+\end{minipage}
+\end{table}

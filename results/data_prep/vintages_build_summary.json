@@ -1,0 +1,23 @@
+{
+ "hosp": {
+  "n_reference_dates": 55,
+  "n_unique_snapshots": 55,
+  "staleness_days_max": 6,
+  "staleness_days_mean": 0.10909090909090909,
+  "last_data_lag_days_values": [
+   7,
+   14
+  ],
+  "share_of_cells_revised_after_snapshot_mean": 0.09384053972190501
+ },
+ "ed": {
+  "n_reference_dates": 28,
+  "n_unique_snapshots": 28,
+  "staleness_days_max": 0,
+  "staleness_days_mean": 0.0,
+  "last_data_lag_days_values": [
+   7,
+   14
+  ]
+ }
+}

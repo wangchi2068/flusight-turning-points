@@ -3,8 +3,15 @@ import numpy as np, pandas as pd
 META = ["reference_date","target_end_date","location","horizon"]
 
 def extract_file(path, truth, model):
-    d = pd.read_csv(path, usecols=["reference_date","target","horizon","location",
-                                   "target_end_date","output_type","output_type_id","value"])
+    cols = ["reference_date","target","horizon","location","target_end_date","output_type","output_type_id","value"]
+    if str(path).endswith(".parquet"):
+        d = pd.read_parquet(path, columns=cols)
+    else:
+        # dtype=str keeps FIPS codes such as "01" intact. Without it, a file with no "US" row is parsed
+        # as integers ("1"), the rows no longer match the truth locations ("01") and states with codes
+        # below 10 silently disappear from that model's scores (affected 12 models in the original
+        # cross-model table; see data_manifest.md).
+        d = pd.read_csv(path, usecols=cols, dtype={"location": str})
     d = d[(d.target=="wk inc flu hosp") & (d.output_type=="quantile")]
     d = d[(d.horizon>=0) & (d.horizon<=3)]
     if d.empty: return None
@@ -23,7 +30,8 @@ def extract_file(path, truth, model):
     piv = piv.merge(t, on=["target_end_date","location"], how="left")
     qmap = {round(float(c),4): c for c in piv.columns if isinstance(c,(int,float)) and 0<c<1}
     levels = sorted(qmap)
-    if 0.5 not in levels: return None
+    if 0.5 not in levels:
+        raise ValueError(f"{path}: quantile forecasts without a 0.5 level (levels: {levels})")
 
     y  = piv["y"].to_numpy(float)
     med= piv[qmap[0.5]].to_numpy(float)
@@ -39,7 +47,8 @@ def extract_file(path, truth, model):
             pen_below += np.where(y<l, (l-y), 0.0)   # obs below lower bound: forecast too HIGH
             pen_above += np.where(y>u, (y-u), 0.0)   # obs above upper bound: forecast too LOW
         K+=1
-    if K==0: return None
+    if K==0:
+        raise ValueError(f"{path}: no symmetric central interval among the quantile levels {levels}")
     den=K+0.5
     w=width/den; pb=pen_below/den; pa=pen_above/den
     wis=0.5*np.abs(y-med)/den + w + pb + pa

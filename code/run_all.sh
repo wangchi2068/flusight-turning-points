@@ -1,10 +1,27 @@
 #!/usr/bin/env bash
 # Full reproducible analysis chain.
-# Layout: FLUSIGHT_STUDY (default /workspace/study) holds hub/ (FluSight hub
-# clone) and out/ (intermediates); figures go to FLUSIGHT_FIGS (default
-# /workspace/out). Override either variable to run elsewhere.
+#
+#   export FLUSIGHT_STUDY=$PWD/study       # workspace: hub/ (hub clone), out/ (intermediates), vintages*/ (snapshots)
+#   bash code/run_all.sh                   # everything (downloads about 2 GB on the first run)
+#   bash code/run_all.sh smoke             # ensemble-only smoke test (about 5 s once the hub is fetched)
+#
+# Optional: FLUSIGHT_FIGS (default $FLUSIGHT_STUDY/figs), FIG_OUT (manuscript figures, default figures/en),
+# SKIP_FETCH=1 (do not touch the network; hub and snapshots must already exist).
+# Every step fails loudly: a missing hub file or snapshot stops the run (set -e), nothing is skipped.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+: "${FLUSIGHT_STUDY:?set FLUSIGHT_STUDY to the study workspace (see README, Reproducing)}"
+STUDY="$FLUSIGHT_STUDY"
+FIG_OUT="${FIG_OUT:-figures/en}"
+mkdir -p "$STUDY/out"
+
+if [ "${SKIP_FETCH:-0}" != "1" ]; then
+python3 code/fetch_hub.py "$STUDY/hub"                   # pinned hub commit: submissions, target data, full history
+fi
+python3 code/smoke_test.py "$STUDY/hub"                  # ensemble-only headline numbers (fails if they change)
+if [ "${1:-}" = "smoke" ]; then exit 0; fi
+
+python3 code/build_vintages.py "$STUDY/hub" "$STUDY"     # 55 hospital + 28 ED historical snapshots from the hub git log
 
 python3 code/pass1.py               # score all quantile forecasts
 python3 code/events.py              # peaks and troughs from the truth series
@@ -22,11 +39,22 @@ python3 code/event_sensitivity.py   # 25%/6-week event definition and 2026-27 pa
 python3 code/causal_aci.py          # causal online scale, add_quant, and shared-h0 control
 python3 code/table4.py              # Table 4 under one seed (B=10,000)
 python3 code/causal_aci_tables.py   # online-scale & add_quant tables and B=10,000 intervals
-python3 code/vintage_sensitivity.py # real-time vintages (2024-26) & lag-2 sensitivity (if vintages staged)
+python3 code/vintage_sensitivity.py # real-time vintages (2024-26) & lag-2 sensitivity (requires the snapshots above)
 python3 code/robustness_extra.py    # (h,d) disaggregation, null peak check, per-100k & log-WIS
 python3 code/prose_diagnostics.py   # WIS shares, target-week bins, precedence overlap check
-python3 code/leading_ed.py          # Leading-ED asymmetric upper-tail recalibration & ablations
-python3 code/diag_fig.py            # three-panel diagnostic figure (figures/diag-three-checks.png)
-python3 code/figs_manuscript.py figures/en  # all 8 manuscript figures in English
+python3 code/aci2.py               # legacy scale-tracker table kept in results/ (aci2.csv)
+python3 code/rev3_boot.py           # cluster-bootstrap intervals for the tracker arms (rev3_boot.json)
+python3 code/infer.py               # phase-blind recentering summary (per_model.csv)
+python3 code/leading_ed.py          # Leading-ED asymmetric upper-tail recalibration & ablations (requires the snapshots)
+python3 code/diag_fig.py            # three-panel diagnostic figure
+python3 code/figs_manuscript.py "$FIG_OUT"   # all manuscript figures in English
 
-echo "done: tables in FLUSIGHT_STUDY/out, figures in figures/en and FLUSIGHT_FIGS"
+# compact all-model scoring table and its verification against the manuscript numbers
+python3 code/build_model_metadata.py "$STUDY/hub" "$STUDY/out/model_metadata.csv"   # declared data inputs per model (ED use)
+python3 code/build_forecast_table.py "$STUDY/hub" "$STUDY/out"
+python3 code/build_scoring_table.py "$STUDY/hub" "$STUDY/out"
+python3 code/qa_hub_data.py "$STUDY/hub" "$STUDY/out" "$STUDY/out/data_qa.json"
+python3 code/verify_scoring_table.py "$STUDY/hub" "$STUDY/out" results "$STUDY/out/data_checks.json"
+python3 code/compare_results.py results "$STUDY/out" "$STUDY/out/results_regeneration_compare.json"   # summary comparison vs saved files
+
+echo "done: tables in $STUDY/out, figures in $FIG_OUT and ${FLUSIGHT_FIGS:-$STUDY/figs}"

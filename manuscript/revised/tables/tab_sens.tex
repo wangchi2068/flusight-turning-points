@@ -1,0 +1,42 @@
+\begin{table}[!tbp]
+\centering
+\caption{Sensitivity of the location-correction results across seasons (A), for the US national series, and under an alternative event definition (B).}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\multicolumn{10}{l}{\emph{A. Per season, ensemble forecasts (subnational)}} \\
+ & \multicolumn{6}{c}{Pre-peak} & \multicolumn{3}{c}{Post-peak} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-10}
+Season & \emph{n} & WIS orig. & WIS fixed & WIS log-loc. & Cov. orig. & Cov. log-loc. & \emph{n} & WIS orig. & WIS log-loc. \\
+\midrule
+2023–24 & 502 & 105.1 & 89.2 & 72.8 & 0.695 & 0.878 & 540 & 66.6 & 196.6 \\
+2024–25 & 384 & 418.6 & 313.3 & 215.8 & 0.245 & 0.820 & 508 & 115.8 & 510.0 \\
+2025–26 & 513 & 274.2 & 239.7 & 218.3 & 0.511 & 0.782 & 530 & 145.5 & 541.4 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\adjustbox{max width=\linewidth}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+\multicolumn{8}{l}{\emph{B. US national series and alternative event definition}} \\
+ &  & \multicolumn{2}{c}{Original} & \multicolumn{2}{c}{Log-location} & \multicolumn{2}{c}{ED rule} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Setting / phase & \emph{n} & Cov. & WIS & Cov. & WIS & Cov. & WIS \\
+\midrule
+\multicolumn{8}{l}{\emph{US national series (all phases, \emph{n} = 340)}} \\
+Pre-peak & 24 & 0.417 & 11,039 & 0.917 & 6,345 & 0.708 & 9,866 \\
+Post-peak & 30 & 0.900 & 4,773 & 0.333 & 16,943 & 0.900 & 4,815 \\
+All phases & 340 & 0.871 & 2,755 & — & — & — & 2,582 \\
+\multicolumn{8}{l}{\emph{Alternative event definition, subnational (25\% prominence, 6-week minimum spacing)}} \\
+Pre-peak & 1,354 & 0.498 & 252.8 & 0.826 & 164.3 & — & — \\
+Stable & — & — & 35.6 & — & 51.3 & — & — \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+Panel A compares original forecasts against the fixed-width (additive) and log-location shifts for the hub ensemble (subnational; log-location columns repeat the by-season values of the main analysis). Panel B: WIS of the US national series is on the national count scale, hence much larger than subnational WIS; ED rule is the focal ED-accel + upper-tail rule applied to the US national series, whose all-phase WIS changes from 2,755 to 2,582 ($\Delta$ = $-$173.0, trigger rate 16.5\%). The US national series is excluded from the subnational panel. The alternative event definition uses a 25\% prominence threshold and a 6-week minimum separation on the subnational panel (main: 20\%, 4 weeks); original and log-location values are for the hub ensemble. Forecasts from the incomplete 2026–27 season (including its 30 pre-peak ensemble rows) are excluded from all tables. A dash marks a quantity that is not stored in the result files.
+\end{minipage}
+\end{table}

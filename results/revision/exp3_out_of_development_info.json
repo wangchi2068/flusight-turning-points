@@ -1,0 +1,97 @@
+{
+ "check_b56_rebuild": {
+  "n_dev_rows_matched": 17674,
+  "max_abs_diff_b56_vs_scoring_table": 0.0,
+  "max_abs_diff_b28_vs_rev_pkl": 0.0,
+  "focal_delta_on_dev_rows_via_OOD_path": -2.953461679372552,
+  "n_dev_rows_ood_path": 17674
+ },
+ "ood_info": {
+  "FluSight-ensemble": {
+   "model": "FluSight-ensemble",
+   "n_rows": 1560,
+   "n_reference_weeks": 9,
+   "reference_dates": [
+    "2026-10-10",
+    "2026-10-17",
+    "2026-10-24",
+    "2026-10-31",
+    "2026-11-07",
+    "2026-11-14",
+    "2026-11-21",
+    "2026-11-28",
+    "2026-12-05"
+   ],
+   "n_jurisdictions": 52,
+   "rows_by_horizon": {
+    "0": 468,
+    "1": 416,
+    "2": 364,
+    "3": 312
+   },
+   "share_rows_b56_positive": 0.47307692307692306,
+   "share_rows_ED_growth_available": 0.9807692307692307,
+   "orig_wis": 33.60786399108138,
+   "orig_cov95": 0.9865384615384616
+  },
+  "FluSight-baseline": {
+   "model": "FluSight-baseline",
+   "n_rows": 1560,
+   "n_reference_weeks": 9,
+   "reference_dates": [
+    "2026-10-10",
+    "2026-10-17",
+    "2026-10-24",
+    "2026-10-31",
+    "2026-11-07",
+    "2026-11-14",
+    "2026-11-21",
+    "2026-11-28",
+    "2026-12-05"
+   ],
+   "n_jurisdictions": 52,
+   "rows_by_horizon": {
+    "0": 468,
+    "1": 416,
+    "2": 364,
+    "3": 312
+   },
+   "share_rows_b56_positive": 0.5871794871794872,
+   "share_rows_ED_growth_available": 0.9807692307692307,
+   "orig_wis": 69.24516778149386,
+   "orig_cov95": 0.9647435897435898
+  }
+ },
+ "season_context_Oct7_to_Dec5": [
+  {
+   "season": "2023-24",
+   "weeks": 9,
+   "median_US_weekly_flu_admissions_Oct7_Dec5": 2010.0,
+   "max_US_weekly_flu_admissions_Oct7_Dec5": 5945.0,
+   "median_US_ED_prop": 0.0085
+  },
+  {
+   "season": "2024-25",
+   "weeks": 8,
+   "median_US_weekly_flu_admissions_Oct7_Dec5": 1631.5,
+   "max_US_weekly_flu_admissions_Oct7_Dec5": 4436.0,
+   "median_US_ED_prop": 0.0037999999999999996
+  },
+  {
+   "season": "2025-26",
+   "weeks": 8,
+   "median_US_weekly_flu_admissions_Oct7_Dec5": 1572.0,
+   "max_US_weekly_flu_admissions_Oct7_Dec5": 5221.0,
+   "median_US_ED_prop": 0.0035499999999999998
+  },
+  {
+   "season": "2026-27",
+   "weeks": 9,
+   "median_US_weekly_flu_admissions_Oct7_Dec5": 10415.0,
+   "max_US_weekly_flu_admissions_Oct7_Dec5": 21665.0,
+   "median_US_ED_prop": 0.0223
+  }
+ ],
+ "labelled_rows_in_scoring_table_2026_ensemble_subnational": 150,
+ "note": "Event labels in the scoring table for 2026-27 come from a truncated series and are not used; all rows with truth are scored."
+}
