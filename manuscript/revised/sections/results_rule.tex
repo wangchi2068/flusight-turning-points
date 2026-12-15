@@ -7,7 +7,7 @@ The rule of Sec.~\ref{sec:leading_method} (ED-accel + upper-tail) triggers on 15
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_08_arms.png}
-\caption{Dependence-robust 95\% intervals for the change in mean WIS of the ablation arms, pooled and by season (count scale; negative is better). Grey squares: season $\times$ jurisdiction clusters; blue circles: season $\times$ week clusters; orange diamonds: moving blocks of 8 weeks. Axes are clipped at $-14$ and $+16$ for legibility: the unconditional symmetric shift falls outside the right bound in panel A ($+34.9$), as do the right tails of the hospital gate across panels and several left-hand bounds in 2024--25.}
+\caption{Dependence-robust 95\% intervals for the change in mean WIS of the ablation arms, pooled and by season (count scale; negative is better). Grey squares: season $\times$ jurisdiction clusters; blue circles: season $\times$ week clusters; orange diamonds: moving blocks of 8 weeks. Axes are clipped at $-14$ and $+16$ for legibility: the unconditional symmetric shift falls outside the right bound in panels A, C and D ($+34.9$ pooled), as do the hospital gate point estimate in panel D ($+24.0$) and right tails across panels, alongside several left-hand bounds in 2024--25.}
 \label{fig:arms}
 \end{figure}
 
@@ -47,7 +47,7 @@ Selecting the specification on two seasons and scoring it on the third gives a p
 \label{fig:specrisk}
 \end{figure}
 
-The ED floor $\epsilon$ matters little for WIS (Table~\ref{tab:spec}B): the pooled change is $-$2.95 [$-$4.99, $-$1.10], $-$2.95 [$-$5.00, $-$1.10] and $-$3.29 [$-$5.59, $-$1.22] at $\epsilon = 10^{-4}$, $10^{-3}$ and $10^{-2}$. The median off-season ED proportion is 0.0010 to 0.0021 between June and October, so $\epsilon = 10^{-3}$ is comparable to the signal in the off-season, and the share of off-season origins at which the ED growth condition holds changes little with $\epsilon$ (32\% to 33\%).
+The ED floor $\epsilon$ matters little for WIS (Table~\ref{tab:spec}B): the pooled change is $-$2.95 [$-$4.99, $-$1.10], $-$2.95 [$-$5.00, $-$1.10] and $-$3.29 [$-$5.59, $-$1.22] at $\epsilon = 10^{-4}$, $10^{-3}$ and $10^{-2}$. The median off-season ED proportion is 0.0007 to 0.0021 between June and October, so $\epsilon = 10^{-3}$ is comparable to the signal in the off-season, and the share of off-season origins at which the ED growth condition holds changes little with $\epsilon$ (32\% to 33\%).
 
 Table~\ref{tab:spec}C gives the operating characteristics of the gate. The focal gate fires on 47\% of pre-peak rows (recall; interval [32\%, 60\%]) with a precision of 24\% against a base rate of 8\%, and on 16\% of post-peak rows. The hospital-acceleration gate with $b_{56} > 0$ has the same pre-peak recall (47\%) but fires on 28\% of post-peak rows. The ED gate therefore fires less often after the peak at the same recall, which is the operating-point counterpart of its higher AUC.
 
@@ -78,7 +78,7 @@ The rule was applied to each of the 71 models that have at least 200 pre-peak su
 
 \subsection{Real-time vintages, reporting delay, scale-free scores, the national series and event definitions}\label{sec:sens}
 
-Real-time checks use historical truth snapshots rebuilt from the hub's git history (Table~\ref{tab:robust}A). On 55 hospital snapshots covering 2024--26 (with final ED truth as a historical proxy) the rule changes WIS by $-$3.48, against $-$4.02 on final truth. On 28 simultaneous ED and hospital snapshots covering 2025--26 rebuilt from the hub history, ED growth is available for 92.7\% of rows (trigger rate 9.1\%), reducing WIS by $-$1.49; an archived snapshot set with 75.5\% ED availability (trigger rate 9.0\% vs.\ 13.9\% on final truth) yields the identical paired WIS change ($-$1.49). Real-time intervals in Table~\ref{tab:robust}A use the season $\times$ jurisdiction cluster scheme.
+Real-time checks use historical truth snapshots rebuilt from the hub's git history (Table~\ref{tab:robust}A). On 55 hospital snapshots covering 2024--26 rebuilt from the hub's git history (with final ED truth as a historical proxy) the rule changes WIS by $-$3.48, against $-$4.02 on final truth. On 28 simultaneous ED and hospital snapshots covering 2025--26 rebuilt from the hub history, ED growth is available for 92.7\% of rows (trigger rate 9.1\% vs.\ 13.9\% on final truth), reducing WIS by $-$1.49. Real-time intervals in Table~\ref{tab:robust}A use the season $\times$ jurisdiction cluster scheme.
 
 A synthetic 14-day reporting delay applied to both streams lowers the pooled gain to $-$1.19 and reverses the sign in one season: the change is $-$0.14 in 2023--24, $-$4.95 in 2024--25 and +1.30 in 2025--26 (season $\times$ jurisdiction intervals in Table~\ref{tab:robust}A). The delayed rule is neutral in one season and harmful in another, and 2024--25 again drives the pooled result. Scale-free scoring leaves the qualitative conclusions unchanged (Table~\ref{tab:robust}B), and the relative changes of the focal rule are given in Sec.~\ref{sec:rule}.
 

@@ -17,8 +17,8 @@ BLUE, ORANGE, GREY, INK, MUTED = '#2a78d6', '#eb6834', '#8a8985', '#0b0b0b', '#5
 if os.environ.get('FIG_NOTITLE') == '1':   # manuscript variant: the caption carries the title
     matplotlib.figure.Figure.suptitle = lambda self, *a, **k: None
 plt.rcParams.update({'font.size': 9, 'axes.edgecolor': MUTED, 'axes.labelcolor': INK, 'text.color': INK, 'xtick.color': MUTED,
-                     'ytick.color': MUTED, 'axes.spines.top': False, 'axes.spines.right': False, 'figure.facecolor': '#fcfcfb',
-                     'axes.facecolor': '#fcfcfb', 'savefig.facecolor': '#fcfcfb', 'axes.grid': True, 'grid.color': '#e6e5e1', 'grid.linewidth': .6})
+                     'ytick.color': MUTED, 'axes.spines.top': False, 'axes.spines.right': False, 'figure.facecolor': 'white',
+                     'axes.facecolor': 'white', 'savefig.facecolor': 'white', 'axes.grid': True, 'grid.color': '#e6e5e1', 'grid.linewidth': .6})
 
 
 def forest(ax, labels, series, xlabel, title=None, zero=True):
@@ -28,7 +28,7 @@ def forest(ax, labels, series, xlabel, title=None, zero=True):
     for i, (nm, col, mk, d) in enumerate(series):
         off = (i - (k - 1) / 2) * 0.22
         ax.hlines(ys + off, d['lo'], d['hi'], color=col, lw=1.6)
-        ax.plot(d['est'], ys + off, mk, color=col, ms=4.5, label=nm, mec='#fcfcfb', mew=.8)
+        ax.plot(d['est'], ys + off, mk, color=col, ms=4.5, label=nm, mec='white', mew=.8)
     ax.set_yticks(ys)
     ax.set_yticklabels(labels)
     if zero:
@@ -68,7 +68,7 @@ steps = ['chainA 1 upper-tail operator, any sign of b56', 'chainA 2 + require b5
          'chainA 4 hospital trigger replaced by ED trigger (ED increment)', 'total: focal minus original']
 slab = ['1 upper-tail operator', r'2 + $b_{56} > 0$', '3 + hospital acceleration', r'4 hospital $\to$ ED trigger', 'Total (focal)']
 ser = []
-for sch, nm, col, mk in [('legacy', 'season × jurisdiction', GREY, 's'), ('week', 'week clusters', BLUE, 'o'), ('mbb4', 'moving block 4', ORANGE, 'D')]:
+for sch, nm, col, mk in [('legacy', 'season × jurisdiction', GREY, 's'), ('week', 'season × week clusters', BLUE, 'o'), ('mbb4', 'moving block, 4 weeks', ORANGE, 'D')]:
     d = pd.DataFrame([ca[(ca.contrast == s) & (ca.scope == 'all') & (ca.metric == 'd_wis') & (ca.scheme == sch)].iloc[0] for s in steps])
     ser.append((nm, col, mk, d))
 forest(axs[0], slab, ser, 'change in mean WIS', 'A. Decomposition of the focal gain')
@@ -76,7 +76,7 @@ axs[0].legend(fontsize=7.5, frameon=False, loc='upper center', bbox_to_anchor=(.
 cn = 'ED-accel minus Hosp-accel (upper-tail)'
 sc_l = ['all', '2023-24', '2024-25', '2025-26']
 ser = []
-for sch, nm, col, mk in [('legacy', 'season × jurisdiction', GREY, 's'), ('week', 'week clusters', BLUE, 'o'), ('mbb4', 'moving block 4', ORANGE, 'D')]:
+for sch, nm, col, mk in [('legacy', 'season × jurisdiction', GREY, 's'), ('week', 'season × week clusters', BLUE, 'o'), ('mbb4', 'moving block, 4 weeks', ORANGE, 'D')]:
     d = pd.DataFrame([ca[(ca.contrast == cn) & (ca.scope == s) & (ca.metric == 'd_wis') & (ca.scheme == sch)].iloc[0] for s in sc_l])
     ser.append((nm, col, mk, d))
 forest(axs[1], ['Pooled', '2023–24', '2024–25', '2025–26'], ser, 'ED minus hospital trigger, change in mean WIS', 'B. ED vs hospital trigger (upper-tail operator)')

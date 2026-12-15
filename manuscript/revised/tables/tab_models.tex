@@ -7,19 +7,19 @@
 \adjustbox{max width=\linewidth}{%
 \begin{tabular}{lrrr}
 \toprule
-Model group / forecaster & Models & WIS improved (\%) & Median relative $\Delta$WIS [95\% CI] \\
+Model group / forecaster & Models & WIS improved (\%) & Relative $\Delta$WIS: median or model [95\% CI] \\
 \midrule
 Qualifying models (ED-accel + upper-tail) & 71 & 65 / 71 (92\%) & $-$3.2\% [$-$4.7\%, $-$1.1\%] \\
 Models not declaring ED data & 57 & 54 / 57 (95\%) & $-$3.4\% [$-$5.1\%, $-$1.3\%] \\
 Models declaring ED / NSSP data & 10 & 8 / 10 (80\%) & $-$1.6\% [$-$3.6\%, +0.5\%] \\
 Qualifying models (Hospital-accel + upper-tail) & 71 & 54 / 71 (76\%) & $-$2.4\% [$-$4.2\%, $-$0.3\%] \\
-\midrule
-FluSight-ensemble (hub ensemble) & 1 & 1 / 1 (100\%) & $-$4.5\% [$-$7.1\%, $-$1.9\%] \\
-FluSight-baseline (hub baseline) & 1 & 1 / 1 (100\%) & $-$6.9\% [$-$10.5\%, $-$3.2\%] \\
+\multicolumn{4}{l}{\emph{Reference hub forecasters (single-model relative $\Delta$WIS)}} \\
+FluSight-ensemble (hub ensemble) & 1 & — & $-$4.5\% [$-$7.0\%, $-$1.9\%] \\
+FluSight-baseline (hub baseline) & 1 & — & $-$6.9\% [$-$10.5\%, $-$3.2\%] \\
 \bottomrule
 \end{tabular}}
 \par\smallskip
 \begin{minipage}{0.97\linewidth}\footnotesize
-Models with at least 200 pre-peak subnational forecasts across 2023–26 (71 qualifying models: FluSight-ensemble, FluSight-baseline, and 69 individual models; 10 declare ED/NSSP use in hub metadata, 57 do not, and 4 lack metadata). Relative $\Delta$WIS is each model's paired change divided by its original all-phase mean WIS (season $\times$ week bootstrap intervals for the median across models or for single models). Median difference (declaring ED minus non-ED): +1.77 [0.39, 3.80] percentage points.
+Models with at least 200 pre-peak subnational forecasts across 2023–26 (71 qualifying models: FluSight-ensemble, FluSight-baseline, and 69 individual models; 10 declare ED/NSSP use in hub metadata, 57 do not, and 4 lack metadata). Relative $\Delta$WIS is each model's paired change divided by its original all-phase mean WIS (season $\times$ week bootstrap intervals for the group median or single model). Median difference (declaring ED minus non-ED): +1.77 [0.39, 3.80] percentage points.
 \end{minipage}
 \end{table}

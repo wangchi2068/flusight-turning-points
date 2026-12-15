@@ -235,7 +235,7 @@ oracle = None
 import robustness_extra as rx
 rev = pd.read_pickle(P('out/rev.pkl'))
 er = rev[(rev.model == 'FluSight-ensemble') & (rev.location != 'US') & (rev.season < 2026)].copy()
-truth = pd.read_csv(rx.TRUTH)
+truth = pd.read_csv(rx.TRUTH, dtype={'location': str})
 truth['location'] = truth['location'].astype(str)
 oracle = rx.calibrated_peak_null(er, truth)
 oracle['note'] = "calibrated_peak_null re-run (n_sim=100, seed=20261214); centred on the true smoothed trajectory = oracle forecaster"

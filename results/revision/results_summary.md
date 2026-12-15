@@ -24,7 +24,7 @@ Experiment labels: E1 = M2 (inference), E2 = M3/M6 (attribution, member models, 
 - **Post-peak cost is not 'essentially flat'.** Post-peak WIS change is +2.3 [+0.3, +4.3] (week CI), i.e. a small but non-zero cost; the trigger fires on 16% of post-peak rows (E3).
 - **Robustness to researcher choices ('threshold-free' fixed specification).** In a pre-declared grid of 384 specifications the focal rule ranks 67th in-sample (17% of specifications do better). Choosing the specification on two seasons and scoring on the third gives a pooled change of -2.19 [-5.67, +1.40] (week clusters), including a held-out 2025-26 change of +1.48; the grid was written after the three-season results were known, so even this is optimistic.
 - **Superiority over simple alternatives.** The focal rule beats standard Gibbs-Candes ACI (best configuration aci_sym_pooled_g0.02: -0.81 [-1.64, -0.10]), but a covariate recalibration (OLS of the log residual on b56 and ED growth, upper-tail operator) has a larger point estimate, -4.81 [-8.12, -1.63]; minus focal -1.86 [-3.80, -0.01] (week) / -1.86 [-4.45, +0.62] (block 4), with larger post-peak cost (+8.2 vs +2.3) and a smaller gain in 2023-24 (-0.59 vs -1.00).
-- **Conclusions about asymmetric online adaptation (Sec. 5.1).** Standard symmetric ACI is roughly neutral after the peak (pooled -0.77 [-1.69, +0.04]), while the asymmetric (per-level) ACI at larger gamma inherits a post-peak cost (post-peak change +81.4 at gamma = 0.1). The paper's statement holds for asymmetric ACI but not for symmetric ACI.
+- **Conclusions about asymmetric online adaptation (Sec. 3.5).** Standard symmetric ACI is roughly neutral after the peak (pooled -0.77 [-1.69, +0.04]), while the asymmetric (per-level) ACI at larger gamma inherits a post-peak cost (post-peak change +81.4 at gamma = 0.1). The paper's statement holds for asymmetric ACI but not for symmetric ACI.
 - **Hospital/ED member-model transfer.** The ED trigger is not shown to be what generates transfer: the hospital-accel version improves 54/71 models (median -2.4%); models that declare ED data benefit less (-1.6% vs -3.4%), as expected if the benefit is complementarity.
 
 ### Failed
@@ -37,7 +37,7 @@ Experiment labels: E1 = M2 (inference), E2 = M3/M6 (attribution, member models, 
 
 ### Not tested in this step
 
-- Real-time vintage and 14-day-delay claims (Table 14A), the event-definition grid (m6) and per-100k/log-scale phase tables beyond those in `exp1_arm_stats.csv` were not re-run here; the 55 + 28 snapshots built in the previous step are not used by these experiments, which score against final truth and final ED data.
+- Real-time vintage and 14-day-delay claims (Table 20A), the event-definition grid (m6) and per-100k/log-scale phase tables beyond those in `exp1_arm_stats.csv` were not re-run here; the 55 + 28 snapshots built in the previous step are not used by these experiments, which score against final truth and final ED data.
 - Wild-bootstrap or cluster-robust alternatives beyond week clusters and moving blocks; conformal PID with a scorecaster (only standard ACI and the regression baselines were implemented).
 
 ## 2. Caveats that the manuscript must carry

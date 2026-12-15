@@ -19,7 +19,7 @@ import matplotlib.dates as mdates
 OUT = sys.argv[1] if len(sys.argv) > 1 else F('en')
 os.makedirs(OUT, exist_ok=True)
 
-plt.rcParams['axes.unicode_minus'] = False
+plt.rcParams['axes.unicode_minus'] = True
 plt.rcParams['font.family'] = 'DejaVu Sans'
 NAVY = '#1E3A5F'; RUST = '#C85A32'; GREEN = '#2E6F5E'; GREY = '#64748B'; GOLD = '#9A6E42'
 
@@ -50,10 +50,10 @@ def save(fig, name):
 
 # ---------------- Figure 1: anatomy of the failure ----------------
 sub = truth[truth.location != 'US']
-agg = sub[sub.date >= '2023-08-01'].groupby('date').value.sum().reset_index()
+agg = sub[(sub.date >= '2023-08-01') & (sub.date < '2026-08-01')].groupby('date').value.sum().reset_index()
 fig, ax = plt.subplots(1, 2, figsize=(12.4, 4.2), gridspec_kw={'width_ratios': [1.55, 1]})
 ax[0].plot(agg.date, agg.value, color=NAVY, lw=1.6, label='Admissions, 52 jurisdictions (sum)')
-ue = ev[(ev.location != 'US') & (ev.season >= 2023) & (ev.type == 'peak')]
+ue = ev[(ev.location != 'US') & (ev.season >= 2023) & (ev.season < 2026) & (ev.type == 'peak')]
 cnt = ue.groupby('event_date').size()
 ax2 = ax[0].twinx()
 ax2.bar(cnt.index, cnt.values, width=5, color=RUST, alpha=.55, label='Jurisdictions with a season peak')

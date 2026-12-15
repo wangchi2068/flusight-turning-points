@@ -27,7 +27,7 @@ FluSight forecast hub: <https://github.com/cdcepi/FluSight-forecast-hub>, pinned
 - Forecasts: the hub holds 4,929 submission files in 160 model folders (4,810 CSV and 119 parquet files). Hospital-admission quantile forecasts (`wk inc flu hosp`, 23 quantiles, horizons 0-3) come from 146 of these folders; the original pipeline read only the CSV files. `code/fetch_hub.py` downloads all of them (about 2 GB) together with the target data and the full git history.
 - Truth: the hub's hospital-admission file (`target-hospital-admissions.csv`, 53 jurisdictions) and NSSP ED influenza-visit proportion file (`target-ed-visits-prop.csv`, 52 jurisdictions), 2022-02-05/2022-10-01 to 2026-12-05.
 - Main panel: 52 US subnational jurisdictions. The US national series (44.9% of ensemble total WIS) is reported separately.
-- Partial 2026-27 season is excluded from the main summaries (`season < 2026`); it is used only by `event_sensitivity.py`.
+- Partial 2026-27 season is excluded from the main summaries (`season < 2026`); its early weeks are evaluated by `event_sensitivity.py` and `exp3_spec_risk.py`.
 - Historical ("real-time") snapshots of the two truth files are not stored in this repository. `code/build_vintages.py` rebuilds them from the hub git history: 55 hospital snapshots (reference dates of 2024-25 and 2025-26) and 28 ED snapshots (2025-26). A snapshot is the latest version committed to the hub's main branch on or before `reference_date - 3 days` (Wednesday submission deadline; commit date in UTC). The Missouri ED series is absent from all 28 ED snapshots because it was added to the file later; this is recorded in `manifest_detail.csv` and is part of what was knowable in real time. The script stops with an error if a snapshot cannot be built.
 
 ## Environment
@@ -47,7 +47,7 @@ bash code/run_all.sh
 
 Before the chain, `run_all.sh` fetches the hub (`fetch_hub`), runs the smoke test and builds the snapshots (`build_vintages`); after it, it builds the all-model forecast and scoring tables (`build_forecast_table` -> `build_scoring_table`), records row-count checks (`qa_hub_data`) and verifies the ensemble subset against the manuscript numbers and the saved results (`verify_scoring_table`).
 
-Chain, in order: `aci2` -> `rev3_boot` -> `infer` -> `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `leading_ed` -> `diag_fig` -> `figs_manuscript`, followed by `build_model_metadata`, `build_forecast_table`, `build_scoring_table`, `qa_hub_data`, `verify_scoring_table`, and `compare_results`.
+Chain, in order: `pass1` -> `events` -> `phase` -> `recal` -> `rev_prep` -> `rev_score` -> `rev_summary` -> `rev2_extra` -> `rev2_lambda` -> `gate` -> `sensitivity` -> `us_series` -> `event_sensitivity` -> `causal_aci` -> `table4` -> `causal_aci_tables` -> `vintage_sensitivity` -> `robustness_extra` -> `prose_diagnostics` -> `aci2` -> `rev3_boot` -> `infer` -> `leading_ed` -> `diag_fig` -> `figs_manuscript`, followed by `build_model_metadata`, `build_forecast_table`, `build_scoring_table`, `qa_hub_data`, `verify_scoring_table`, and `compare_results`.
 
 ## Key results (revised analysis; every value is read from `results/` by the scripts named in the manuscript build)
 
@@ -55,13 +55,13 @@ Chain, in order: `aci2` -> `rev3_boot` -> `infer` -> `pass1` -> `events` -> `pha
 |---|---|
 | Pre-peak 95% coverage (n = 1,399); observations above the upper / below the lower bound | 0.504; 49.6% / 0.0% |
 | Post-peak WIS, original vs log-location shift | 108.9 vs 413.3 |
-| Focal rule (ED-accel + upper-tail), pooled change in mean WIS, season x week clusters | -2.95 [-5.00, -1.10] (-4.5% [-7.0, -1.9]); season x jurisdiction interval [-3.73, -2.23] |
+| Focal rule (ED-accel + upper-tail), pooled change in mean WIS, season x week clusters | -2.95 [-5.00, -1.10] (-4.5% [-7.0%, -1.9%]); season x jurisdiction interval [-3.73, -2.23] |
 | Per-season change, week clusters (2023-24 / 2024-25 / 2025-26) | -1.00 [-2.25, +0.02] / -6.25 [-12.07, -1.40] / -1.87 [-5.36, +0.30]; 2024-25 contributes 67% of the gain |
 | ED minus hospital trigger (same operator), week clusters | -0.57 [-1.75, +0.56] |
 | Rank of the focal rule among 384 specifications; nested leave-one-season-out result | 67 of 384; -2.19 [-5.67, +1.40] |
 | 2026-27 (9 weeks), ensemble / hub baseline | +0.79 [+0.09, +1.68] / -4.39 [-8.65, -1.46] |
 | Standard ACI, best configuration; OLS with ED growth | -0.81 [-1.64, -0.10]; -4.81 [-8.12, -1.63] (OLS minus focal: -1.86 [-3.80, -0.01]) |
-| Member models improved (71) | 65; median -3.2% |
+| Qualifying hub models improved (71) | 65; median -3.2% |
 | 14-day reporting delay, pooled / 2025-26 | -1.19 / +1.30 |
 | ED growth available, 2025-26 simultaneous check (rebuilt / archived snapshots) | 92.7% (9.1% trig.) / 75.5% (9.0% trig.), identical -1.49 WIS change |
 
@@ -86,7 +86,7 @@ python3 code/build_reading_html.py <RUN> <RUN>/reading.html   # optional reading
 python3 code/verify_manuscript_numbers.py <RUN>           # numbers and tables versus results
 ```
 
-`code/make_manuscript_numbers.py` resolves every `\nm{key}` of `sections_src/*.tex` from `results/**`; `code/make_tables_legacy.py` and `code/make_tables_revision.py` write the tables (LaTeX and HTML) with a hash manifest; `results/revision/legacy_table_audit.csv` compares every cell of the old hand-typed tables with the result files (708 compared cells agree and 21 cells are new; the 2 differing entries come from the old row with 668,633 scored forecasts, which has no source in any result file and was removed; 7 text-versus-result disagreements are listed with the label `text`).
+`code/make_manuscript_numbers.py` resolves every `\nm{key}` of `sections_src/*.tex` from `results/**`; `code/make_tables_legacy.py` and `code/make_tables_revision.py` write the tables (LaTeX and HTML) with a hash manifest; `results/revision/legacy_table_audit.csv` compares every cell of the old hand-typed tables with the result files (707 compared cells agree and 21 cells are new; 3 entries differ: the two old rows citing 668,633 scored forecasts without a saved result file, and the Table 20A rebuilt 28-snapshot ED trigger rate of 9.1% vs. the earlier archived 9.0%; 7 text-versus-result disagreements are listed with the label `text`).
 
 ## Regeneration status of the saved results
 

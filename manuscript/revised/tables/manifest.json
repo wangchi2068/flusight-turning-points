@@ -28,7 +28,7 @@
   {
    "id": "tab:attrib",
    "path": "tab_attrib.tex",
-   "sha256": "068bf1f6ca39a6686f85c74199f699a42c889683324e4ddfc8969e3d05940d18",
+   "sha256": "9a225e6cf21ca3a331107820401fac802a407b345be8a796d6d9f159f3234bb1",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp2_contrasts.csv",
@@ -122,7 +122,7 @@
   {
    "id": "tab:lag",
    "path": "tab_lag.tex",
-   "sha256": "1e1f5305e843418af4a144f6fedc2d43473868e086ab25cdc8ece3ad91048e45",
+   "sha256": "fe3d5d1ae7fbbfca653adf92df89749424a86b3e26534f43d64ec1387802357f",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/sensitivity.json"
@@ -133,7 +133,7 @@
   {
    "id": "tab:loso",
    "path": "tab_loso.tex",
-   "sha256": "d265c1276aa41d98c9b8b6a69efe80a832dd81f7146d8234e40d80099ab05d27",
+   "sha256": "ba2e957eaacb2ac32912690cc6f087b11d4c6e121d4c243b4c2173d70b5b3734",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/gate.json"
@@ -144,7 +144,7 @@
   {
    "id": "tab:main",
    "path": "tab_main.tex",
-   "sha256": "b13c80a544d9b4263f3b0b368c6421966c3c6bca6cd34c7083589c31e7c39918",
+   "sha256": "9da9fc8660f249dabd07bebb96aaed686bd232649718118ed4c9b20660e63b4e",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/rev_summary.json",
@@ -158,11 +158,12 @@
   {
    "id": "tab:models",
    "path": "tab_models.tex",
-   "sha256": "a3988c7d4c2fdbd892c3addd5088205609d26949f0edb451a76a2e51be894184",
+   "sha256": "de5db899f17dd62a9b3411805d3699da962cc8e8ed056a1661dad9e7a88f5694",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp2_model_aggregate.csv",
-    "results/revision/exp2_per_model.csv"
+    "results/revision/exp2_per_model.csv",
+    "results/revision/exp1_arm_stats.csv"
    ],
    "display": "mean_ci",
    "n_seeds": 5000
@@ -185,11 +186,12 @@
   {
    "id": "tab:robust",
    "path": "tab_robust.tex",
-   "sha256": "5098045b54f65307c2d902b7a14117f4b42bdf3e14f59bf2ce331f3e95508285",
+   "sha256": "f414b0e810d508ac9b4efa5ac038ce69ee885b2d0252bd1e582beac1cdbf1b79",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/vintage_sensitivity.json",
     "results/leading_ed.json",
+    "results/data_prep/leading_ed_rebuilt.json",
     "results/robustness_extra.json",
     "results/data_prep/results_regeneration_compare.json",
     "results/data_prep/vintages_ed_manifest.json"
@@ -200,7 +202,7 @@
   {
    "id": "tab:sdecomp",
    "path": "tab_sdecomp.tex",
-   "sha256": "34d3614008e0d37165379b4bfc0c38ebf6d42a38755ffe1c2a7bef374b64e0d3",
+   "sha256": "a61e44c7f8ce60f215f92a515f55fbcc289d8647b991b3f8e46588f360b46249",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/gate.json"
@@ -225,7 +227,7 @@
   {
    "id": "tab:sens",
    "path": "tab_sens.tex",
-   "sha256": "f53cf24619f10b407d375216adcfa73aec72e852927cfa0d73ba55eda751f7af",
+   "sha256": "cc57157bb6a11ef67bde02a08becd0be70d2e029fb5ed2ab7981d236b9de6b63",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/sensitivity.json",

@@ -78,7 +78,7 @@ def _esc(s: str, in_code: bool = False) -> str:
     return ''.join(_MATH.get(ch, _ESC.get(ch, ch)) for ch in s)
 
 
-def tex(s: str) -> str:
+def tex(s: str, in_emph: bool = False) -> str:
     out, stack = [], []
     for part in _TAG.split(s):
         if not part:
@@ -90,6 +90,8 @@ def tex(s: str) -> str:
         close, tag = m.group(1) == '/', m.group(2)
         if tag == 'br':
             out.append(r' ')
+        elif tag == 'i' and in_emph:
+            continue
         elif not close:
             out.append({'i': r'\emph{', 'b': r'\textbf{', 'code': r'\texttt{', 'sub': r'\textsubscript{',
                         'sup': r'\textsuperscript{'}[tag])
@@ -144,7 +146,7 @@ def _panel_tex(p: Panel) -> str:
     n = _ncols(p)
     lines = []
     if p.title:
-        lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(p.title)}}}}} \\')
+        lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(p.title, in_emph=True)}}}}} \\')
     lines.insert(0, rf'\begin{{tabular}}{{{p.colspec}}}')
     lines.insert(1, r'\toprule')
     if p.title:
@@ -160,7 +162,7 @@ def _panel_tex(p: Panel) -> str:
         if r == RULE:
             lines.append(r'\midrule')
         elif isinstance(r, Sub):
-            lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(r.text)}}}}} \\')
+            lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(r.text, in_emph=True)}}}}} \\')
         else:
             lines.append(_tex_row(r))
     lines.append(r'\bottomrule')

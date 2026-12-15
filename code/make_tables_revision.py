@@ -110,8 +110,8 @@ def t_attrib():
         d = CT if chain is None else CT[CT.contrast.str.startswith('chain' + chain)]
         return row(d, kind=kind, a=a, b=b, scope=scope, metric='d_wis', scheme=scheme)
 
-    chainA = [('Upper-tail operator, any sign of b<sub>56</sub>', 'upper_any_sign', 'original', '1 upper-tail'),
-              ('+ require b<sub>56</sub> > 0', 'uncond_upper', 'upper_any_sign', '2 + require'),
+    chainA = [('Upper-tail operator, any sign of <i>b</i><sub>56</sub>', 'upper_any_sign', 'original', '1 upper-tail'),
+              ('+ require <i>b</i><sub>56</sub> > 0', 'uncond_upper', 'upper_any_sign', '2 + require'),
               ('+ hospital growth > 0 and non-decelerating', 'hosp_accel_upper', 'uncond_upper', '3 + hospital'),
               ('Hospital trigger replaced by ED trigger (focal)', 'ed_accel_upper', 'hosp_accel_upper', '4 hospital')]
     bodyA = [Sub('Chain A: hospital gate first, ED trigger last')]
@@ -147,10 +147,10 @@ def t_attrib():
              line('Positive growth only, upper-tail', 'ED_vs_hospital', 'ed_pos_upper', 'hosp_pos_upper'),
              Sub('Leave one component out of the focal rule (variant minus focal)'),
              line('Drop upper ramp (symmetric shift)', 'leave_one_component_out', 'ed_accel_sym', 'ed_accel_upper'),
-             line('Drop b<sub>56</sub> > 0 condition', 'leave_one_component_out', 'ed_accel_upper_anysign', 'ed_accel_upper'),
+             line('Drop <i>b</i><sub>56</sub> > 0 condition', 'leave_one_component_out', 'ed_accel_upper_anysign', 'ed_accel_upper'),
              line('Drop non-deceleration (ED growth > 0 only)', 'leave_one_component_out', 'ed_pos_upper', 'ed_accel_upper'),
              line('Replace ED by hospital trigger', 'leave_one_component_out', 'hosp_accel_upper', 'ed_accel_upper'),
-             line('Drop all gates (unconditional, b<sub>56</sub> > 0)', 'leave_one_component_out', 'uncond_upper', 'ed_accel_upper')]
+             line('Drop all gates (unconditional, <i>b</i><sub>56</sub> > 0)', 'leave_one_component_out', 'uncond_upper', 'ed_accel_upper')]
     pB = Panel('lrrr', [['Contrast', 'Season × week clusters', 'Moving blocks, 4 weeks', 'Season × jurisdiction']], bodyB, 'B. Paired contrasts (change in mean WIS)')
     note = ('Hub ensemble, subnational panel, three seasons. Negative values favour the first-named arm in the ED-minus-hospital rows and the variant '
             'in the leave-one-out rows. Shares in panel A are shares of the focal rule\'s total change, with week-cluster intervals; they depend on the '
@@ -302,26 +302,31 @@ def t_models():
         return [label, int(r.n_models), imp, med]
 
     def mrow(label, model):
-        r = row(PM, model=model)
-        rel = f'{fmt(r.ed_accel_upper__rel_pct, "q1")} [{fmt(r.ed_accel_upper__rel_lo, "q1")}, {fmt(r.ed_accel_upper__rel_hi, "q1")}]'
-        return [label, 1, '1 / 1 (100%)', rel]
+        if model == 'FluSight-ensemble':
+            r = arm_row('ed_accel_upper', 'all', 'rel_wis', 'week')
+            rel = f'{fmt(r["est"], "q1")} [{fmt(r["lo"], "q1")}, {fmt(r["hi"], "q1")}]'
+        else:
+            r = row(PM, model=model)
+            rel = f'{fmt(r.ed_accel_upper__rel_pct, "q1")} [{fmt(r.ed_accel_upper__rel_lo, "q1")}, {fmt(r.ed_accel_upper__rel_hi, "q1")}]'
+        return [label, 1, '—', rel]
 
     body = [
         arow('Qualifying models (ED-accel + upper-tail)', 'ed_accel_upper', 'all'),
         arow('Models not declaring ED data', 'ed_accel_upper', 'no_ED'),
         arow('Models declaring ED / NSSP data', 'ed_accel_upper', 'declare_ED'),
         arow('Qualifying models (Hospital-accel + upper-tail)', 'hosp_accel_upper', 'all'),
-        RULE,
+        Sub('Reference hub forecasters (single-model relative ΔWIS)'),
         mrow('FluSight-ensemble (hub ensemble)', 'FluSight-ensemble'),
         mrow('FluSight-baseline (hub baseline)', 'FluSight-baseline'),
     ]
     note = (f'Models with at least 200 pre-peak subnational forecasts across 2023–26 (71 qualifying models: FluSight-ensemble, FluSight-baseline, '
             f'and 69 individual models; 10 declare ED/NSSP use in hub metadata, 57 do not, and 4 lack metadata). Relative ΔWIS is each model\'s '
-            f'paired change divided by its original all-phase mean WIS (season × week bootstrap intervals for the median across models or for single models). '
-            f'Median difference (declaring ED minus non-ED): +{fmt(ed_diff.median_rel_pct, "f2")} [{fmt(ed_diff.median_lo, "f2")}, {fmt(ed_diff.median_hi, "f2")}] percentage points.')
+            f'paired change divided by its original all-phase mean WIS (season × week bootstrap intervals for the group median or single model). '
+            f'Median difference (declaring ED minus non-ED): {fmt(ed_diff.median_rel_pct, "s2")} [{fmt(ed_diff.median_lo, "f2")}, {fmt(ed_diff.median_hi, "f2")}] percentage points.')
     return Table('tab:models', 'tab_models', 'Transfer of the focal upper-tail rule across the 71 qualifying hub models, stratified by declared ED data use.',
-                 [Panel('lrrr', [['Model group / forecaster', 'Models', 'WIS improved (%)', 'Median relative ΔWIS [95% CI]']], body)],
-                 note, 'scriptsize', 3.0, 'mean_ci', GEN, ['results/revision/exp2_model_aggregate.csv', 'results/revision/exp2_per_model.csv'], 5000)
+                 [Panel('lrrr', [['Model group / forecaster', 'Models', 'WIS improved (%)', 'Relative ΔWIS: median or model [95% CI]']], body)],
+                 note, 'scriptsize', 3.0, 'mean_ci', GEN,
+                 ['results/revision/exp2_model_aggregate.csv', 'results/revision/exp2_per_model.csv', 'results/revision/exp1_arm_stats.csv'], 5000)
 
 
 def main(run: Path):
