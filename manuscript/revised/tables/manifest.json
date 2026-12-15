@@ -158,7 +158,7 @@
   {
    "id": "tab:models",
    "path": "tab_models.tex",
-   "sha256": "de5db899f17dd62a9b3411805d3699da962cc8e8ed056a1661dad9e7a88f5694",
+   "sha256": "c23a27e74d275e679daf1e46bc76fcf64ea1a638ce6b3d8e716a07e1749449d1",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp2_model_aggregate.csv",
@@ -186,7 +186,7 @@
   {
    "id": "tab:robust",
    "path": "tab_robust.tex",
-   "sha256": "f414b0e810d508ac9b4efa5ac038ce69ee885b2d0252bd1e582beac1cdbf1b79",
+   "sha256": "aa114f170b4b0273b0a6db4dd1ddf9869d056beb7dc64a4bfe5b6707295005c5",
    "generator": "code/make_tables_legacy.py",
    "data_sources": [
     "results/vintage_sensitivity.json",

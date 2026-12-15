@@ -1038,7 +1038,7 @@ def build_robust():
             f'in 2025\u201326, WIS change {sg(v25_rb["rt_both_delta"], 2)}); the 14-day double delay shifts both '
             f'hospital residual/growth cutoffs and ED growth signals back by 7 days over 2023\u201326. All \u0394 and intervals are computed '
             f'from unrounded means (<i>B</i> = {B_BOOT:,}). All intervals in this table use the season \u00d7 jurisdiction scheme and understate uncertainty; '
-            f'dependence-robust week-cluster intervals for final-truth pooled and per-season changes are reported in Tables 13 and 14. The per-season rows give the paired differences of '
+            f'dependence-robust week-cluster intervals for final-truth pooled and per-season changes are reported in Tables 13 and 14 and Sec. 3.7. The per-season rows give the paired differences of '
             f'ED-accel + upper-tail from the original forecast under the 14-day double lag and, for comparison, on final '
             f'truth; dashes mark quantities that are not stored per season. '
             f'Panel B: CDC population-normalised WIS (per 100k residents) and log(1 + count) WIS across all {n_loc} subnational '

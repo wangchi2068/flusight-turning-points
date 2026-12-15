@@ -60,7 +60,7 @@
 "c|exp2_lead_lag|window=full_2022-10_to_2026-12,transform=levels_raw,lag_weeks_ED_leads=0|mean_corr|f4": "0.9071",
 "c|exp2_lead_lag|window=full_2022-10_to_2026-12,transform=levels_raw,lag_weeks_ED_leads=1|mean_corr|f4": "0.9079",
 "c|exp2_model_aggregate|arm=ed_accel_sym+MINUS+hosp_accel_sym,model_set=qualifying_71,subset=all|n_improved|i": "67",
-"c|exp2_model_aggregate|arm=ed_accel_upper,model_set=qualifying_71,subset=@median(declare_ED)|ci:median_rel_pct:median_lo:median_hi|f2": "1.77 [0.39, 3.80]",
+"c|exp2_model_aggregate|arm=ed_accel_upper,model_set=qualifying_71,subset=@median(declare_ED)|ci:median_rel_pct:median_lo:median_hi|s2": "+1.77 [+0.39, +3.80]",
 "c|exp2_model_aggregate|arm=ed_accel_upper,model_set=qualifying_71,subset=all|ci:median_rel_pct:median_lo:median_hi|q1": "−3.2% [−4.7%, −1.1%]",
 "c|exp2_model_aggregate|arm=ed_accel_upper,model_set=qualifying_71,subset=all|median_rel_pct|q1": "−3.2%",
 "c|exp2_model_aggregate|arm=ed_accel_upper,model_set=qualifying_71,subset=all|n_improved|i": "65",

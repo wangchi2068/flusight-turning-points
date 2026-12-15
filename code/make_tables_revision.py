@@ -322,7 +322,7 @@ def t_models():
     note = (f'Models with at least 200 pre-peak subnational forecasts across 2023–26 (71 qualifying models: FluSight-ensemble, FluSight-baseline, '
             f'and 69 individual models; 10 declare ED/NSSP use in hub metadata, 57 do not, and 4 lack metadata). Relative ΔWIS is each model\'s '
             f'paired change divided by its original all-phase mean WIS (season × week bootstrap intervals for the group median or single model). '
-            f'Median difference (declaring ED minus non-ED): {fmt(ed_diff.median_rel_pct, "s2")} [{fmt(ed_diff.median_lo, "f2")}, {fmt(ed_diff.median_hi, "f2")}] percentage points.')
+            f'Median difference (declaring ED minus non-ED): {fmt(ed_diff.median_rel_pct, "s2")} [{fmt(ed_diff.median_lo, "s2")}, {fmt(ed_diff.median_hi, "s2")}] percentage points.')
     return Table('tab:models', 'tab_models', 'Transfer of the focal upper-tail rule across the 71 qualifying hub models, stratified by declared ED data use.',
                  [Panel('lrrr', [['Model group / forecaster', 'Models', 'WIS improved (%)', 'Relative ΔWIS: median or model [95% CI]']], body)],
                  note, 'scriptsize', 3.0, 'mean_ci', GEN,

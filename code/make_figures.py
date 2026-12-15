@@ -58,7 +58,7 @@ h_, l_ = axs[0].get_legend_handles_labels()
 fig.legend(h_, l_, loc='lower center', ncol=3, fontsize=8, frameon=False)
 fig.suptitle('Exp. 1: dependence-robust 95% intervals for the ablation arms (x-axis clipped at -14/+16; unconditional symmetric reaches +86)', fontsize=9.5, x=.01, ha='left')
 fig.tight_layout(rect=(0, .06, 1, .97))
-fig.savefig(FIG / 'fig_exp1_ablation_intervals.png', dpi=170)
+fig.savefig(FIG / 'fig_exp1_ablation_intervals.png', dpi=170, bbox_inches='tight', pad_inches=0.08)
 plt.close(fig)
 
 # ------------------------------------------------------------------ Fig 2: M3/M6
@@ -72,7 +72,7 @@ for sch, nm, col, mk in [('legacy', 'season × jurisdiction', GREY, 's'), ('week
     d = pd.DataFrame([ca[(ca.contrast == s) & (ca.scope == 'all') & (ca.metric == 'd_wis') & (ca.scheme == sch)].iloc[0] for s in steps])
     ser.append((nm, col, mk, d))
 forest(axs[0], slab, ser, 'change in mean WIS', 'A. Decomposition of the focal gain')
-axs[0].legend(fontsize=7.5, frameon=False, loc='upper center', bbox_to_anchor=(.5, -.18), ncol=3)
+axs[0].legend(fontsize=7.5, frameon=False, loc='upper center', bbox_to_anchor=(1.1, -.18), ncol=3)
 cn = 'ED-accel minus Hosp-accel (upper-tail)'
 sc_l = ['all', '2023-24', '2024-25', '2025-26']
 ser = []
@@ -90,10 +90,10 @@ for tr, col, nm in [('levels_raw', GREY, 'levels'), ('diff_log_growth', BLUE, 'w
 axs[2].axvline(0, color=INK, lw=.8)
 axs[2].set_xlabel('lag L (weeks; L > 0: ED leads hospital)')
 axs[2].set_ylabel('mean jurisdiction correlation')
-axs[2].set_title('C. Lead-lag, 51 jurisdictions (block-bootstrap 95%)', fontsize=9, loc='left')
+axs[2].set_title('C. Lead–lag, 51 jurisdictions (95% block CI)', fontsize=9, loc='left')
 axs[2].legend(fontsize=7.5, frameon=False)
 fig.tight_layout()
-fig.savefig(FIG / 'fig_exp2_attribution_leadlag.png', dpi=170)
+fig.savefig(FIG / 'fig_exp2_attribution_leadlag.png', dpi=170, bbox_inches='tight', pad_inches=0.08)
 plt.close(fig)
 
 # ------------------------------------------------------------------ Fig 3: M1
@@ -131,7 +131,7 @@ ax.axhline(0, color=INK, lw=.8)
 ax.set_ylabel('change in mean WIS (subnational)')
 ax.set_title('C. 2026–27 weeks in the hub (ensemble, focal rule)', fontsize=9, loc='left')
 fig.tight_layout()
-fig.savefig(FIG / 'fig_exp3_specification_risk.png', dpi=170)
+fig.savefig(FIG / 'fig_exp3_specification_risk.png', dpi=170, bbox_inches='tight', pad_inches=0.08)
 plt.close(fig)
 
 # ------------------------------------------------------------------ Fig 4: M4
@@ -169,7 +169,7 @@ ax.set_ylabel('ensemble 95% coverage')
 ax.set_title('B. Origin-observable strata (no outcome-based label)', fontsize=9, loc='left')
 ax.legend(fontsize=7.5, frameon=False, loc='center left', bbox_to_anchor=(0, .35))
 fig.tight_layout()
-fig.savefig(FIG / 'fig_exp4_selection_null.png', dpi=170)
+fig.savefig(FIG / 'fig_exp4_selection_null.png', dpi=170, bbox_inches='tight', pad_inches=0.08)
 plt.close(fig)
 
 # ------------------------------------------------------------------ Fig 5: M5
@@ -189,6 +189,6 @@ for plet, ax, sc in zip(['A', 'B'], axs, ['all', 'phase:post_peak']):
 h_, l_ = axs[0].get_legend_handles_labels()
 fig.legend(h_, l_, loc='lower center', ncol=3, fontsize=8, frameon=False)
 fig.tight_layout(rect=(0, .05, 1, 1))
-fig.savefig(FIG / 'fig_exp5_baselines.png', dpi=170)
+fig.savefig(FIG / 'fig_exp5_baselines.png', dpi=170, bbox_inches='tight', pad_inches=0.08)
 plt.close(fig)
 print('figures written to', FIG)
