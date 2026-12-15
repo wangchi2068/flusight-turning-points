@@ -1,0 +1,27 @@
+We compared four additional recalibrations on the same ensemble forecasts (Table~\ref{tab:exp8}). At each reference date $t$, only outcomes with target dates through $t-7$ days entered the updates. We used the final surveillance series with this simulated delay. Each method retained the original forecast during warm-up. All corrections used the $\log(1+y)$ scale, with negative counts floored at zero and crossing quantiles sorted.
+
+The rolling methods pooled jurisdictions separately by horizon over the preceding eight target weeks, requiring 99 observations for the outermost ranks. Rolling probability integral transform (PIT) recalibration~\cite{rumack2022} inverted the log-quantile grid by linear interpolation, taking midpoints for ties and clipping at the grid endpoints. We evaluated each new forecast at empirical quantiles of these past PIT values. Our separate-tail adaptation of conformalised quantile regression (CQR)~\cite{romano2019} used the submitted quantiles as its starting estimates. To level $\tau$ we added the order statistic of observed minus forecast log values at rank $(n+1)\tau$, rounding down below the median and up above it, and averaging both ranks at the median.
+
+Two expanding-window models predicted the log residual of the ensemble median. We refitted them at each origin from 100 available rows onwards, pooling jurisdictions and horizons across seasons. Inputs were $b_{56}$, two lagged growth rates each for ED visits and admissions, horizon, log median and log-scale 95\% interval width. Missing ED growth was zero-filled with a missingness indicator. The pooled extremely randomised trees (64 trees, minimum leaf size 50) shifted all levels equally. Our PID-style adaptation~\cite{angelopoulos2023} used a ridge scorecaster $f$ (standardised inputs, penalty 100). For each jurisdiction, horizon and level, let $E$ sum $\tau-\mathbf{1}\{y\leq Q_{\tau}^{\rm issued}\}$ over $m$ revealed outcomes. The shift was $f+0.05E+0.10\tanh(E/\sqrt{1+m})$. Both models' shifts were clipped to $[-1.5,1.5]$.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Mean WIS changes from the original ensemble on 17,674 complete-season rows, their 1,578 post-peak rows and 1,560 rows with truth in the first nine reference weeks of 2026--27. Negative values favour recalibration. The last two columns give paired 95\% intervals for the complete-season difference from the focal ED rule (first row against the original), using 5,000 within-season reference-week or four-week moving-block resamples of fixed scores.}
+\label{tab:exp8}
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+Method & Pooled & Post-peak & 2026--27 & Week & Block \\
+\hline
+% exp8 begin
+ED upper & $-2.95$ & $+2.26$ & $+0.79$ & $[-5.00,-1.10]$ & $[-5.95,-0.94]$ \\
+Rolling PIT & $+21.19$ & $+154.91$ & $-0.08$ & $[+8.93,+42.01]$ & $[+4.22,+55.65]$ \\
+Two-tail CQR & $+44.74$ & $+298.83$ & $+2.34$ & $[+19.40,+81.31]$ & $[+13.08,+105.33]$ \\
+PID + ridge & $+7.19$ & $+119.47$ & $+13.35$ & $[-3.98,+27.76]$ & $[-4.58,+33.41]$ \\
+Pooled trees & $-1.81$ & $+55.34$ & $+16.16$ & $[-6.07,+9.68]$ & $[-6.78,+11.95]$ \\
+% exp8 end
+\hline
+\end{tabular}
+\end{table}
+
+Both rolling methods raised pooled WIS relative to the ED rule. For PID and pooled trees, both paired intervals included zero. The tree model came closest to the ED rule overall (difference $+1.14$), but its post-peak WIS was higher by $53.08$ (week interval $[8.23,99.74]$). In early 2026--27 the PIT estimate was close to the original ensemble ($-0.08$, week interval $[-1.76,1.65]$). Its difference from the ED rule depended on the resampling scheme (week interval $[-2.17,0.20]$, four-week block interval $[-1.72,-0.30]$), with only nine origins available.

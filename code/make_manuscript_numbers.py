@@ -52,7 +52,7 @@ def csv(name: str) -> pd.DataFrame:
 
 def js(name: str):
     if ('js', name) not in _cache:
-        _cache[('js', name)] = json.loads(_find(name, ['.json']).read_text(encoding='utf-8'))
+        _cache[('js', name)] = json.loads(_find(name, ['.json']).read_text())
     return _cache[('js', name)]
 
 
@@ -179,8 +179,7 @@ SHORT = [  # shorthand macros of the template sources -> generic keys
 
 
 def tex_escape(s: str) -> str:
-    return (s.replace('\\', r'\textbackslash{}').replace('%', r'\%').replace('&', r'\&')
-             .replace('#', r'\#').replace('_', r'\_').replace('\u2212', '$-$'))
+    return s.replace('\\', r'\textbackslash{}').replace('%', r'\%').replace('&', r'\&').replace('#', r'\#').replace('_', r'\_')
 
 
 def expand(text: str, values: dict, missing: list, name: str) -> str:

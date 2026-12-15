@@ -2,9 +2,9 @@
 
 Cell / caption / note text is plain Unicode with a few HTML-like markers:
   <i>..</i> italic, <b>..</b> bold (only for true optima), <code>..</code> monospace, <sub>..</sub>, <sup>..</sup>,
-  <br> line break (rendered as a single space in LaTeX cells and as `<br>` in HTML).
-Special characters (& % # _ $ { } ~ ^ \\) are escaped for LaTeX automatically; bare Unicode minus and math
-symbols (−, ×, γ, Δ, θ, λ, ε, ≤, ≥) are mapped to LaTeX math mode automatically outside <code> tags.
+  <br> line break inside a cell (LaTeX: \\ inside \shortstack is NOT used; cells with <br> become two-line cells).
+Special characters (& % # _ $ { } ~ ^ \\) are escaped for LaTeX automatically.  Write minus as U+2212 and
+non-breaking hyphen/en dash as they are.  Do not put LaTeX commands into text.
 
 Usage
 -----
@@ -66,32 +66,25 @@ class Table:
 
 _ESC = {'&': r'\&', '%': r'\%', '#': r'\#', '_': r'\_', '$': r'\$', '{': r'\{', '}': r'\}',
         '~': r'\textasciitilde{}', '^': r'\textasciicircum{}', '\\': r'\textbackslash{}'}
-_MATH = {'\u2212': '$-$', '\u00d7': r'$\times$', '\u03b3': r'$\gamma$', '\u0394': r'$\Delta$',
-         '\u03b8': r'$\theta$', '\u03bb': r'$\lambda$', '\u03b5': r'$\varepsilon$',
-         '\u2264': r'$\le$', '\u2265': r'$\ge$'}
 _TAG = re.compile(r'(</?(?:i|b|code|sub|sup)>|<br>)')
 
 
-def _esc(s: str, in_code: bool = False) -> str:
-    if in_code:
-        return ''.join(_ESC.get(ch, ch) for ch in s)
-    return ''.join(_MATH.get(ch, _ESC.get(ch, ch)) for ch in s)
+def _esc(s: str) -> str:
+    return ''.join(_ESC.get(ch, ch) for ch in s)
 
 
-def tex(s: str, in_emph: bool = False) -> str:
+def tex(s: str) -> str:
     out, stack = [], []
     for part in _TAG.split(s):
         if not part:
             continue
         m = re.fullmatch(r'<(/?)(i|b|code|sub|sup|br)>', part)
         if not m:
-            out.append(_esc(part, in_code=('code' in stack)))
+            out.append(_esc(part))
             continue
         close, tag = m.group(1) == '/', m.group(2)
         if tag == 'br':
             out.append(r' ')
-        elif tag == 'i' and in_emph:
-            continue
         elif not close:
             out.append({'i': r'\emph{', 'b': r'\textbf{', 'code': r'\texttt{', 'sub': r'\textsubscript{',
                         'sup': r'\textsuperscript{'}[tag])
@@ -107,7 +100,7 @@ def html(s: str) -> str:
     out = []
     for part in _TAG.split(s):
         if _TAG.fullmatch(part or 'x'):
-            out.append(part)
+            out.append(part if part != '<code>' else '<code>')
         else:
             out.append(part.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
     return ''.join(out)
@@ -146,7 +139,7 @@ def _panel_tex(p: Panel) -> str:
     n = _ncols(p)
     lines = []
     if p.title:
-        lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(p.title, in_emph=True)}}}}} \\')
+        lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(p.title)}}}}} \\')
     lines.insert(0, rf'\begin{{tabular}}{{{p.colspec}}}')
     lines.insert(1, r'\toprule')
     if p.title:
@@ -162,7 +155,7 @@ def _panel_tex(p: Panel) -> str:
         if r == RULE:
             lines.append(r'\midrule')
         elif isinstance(r, Sub):
-            lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(r.text, in_emph=True)}}}}} \\')
+            lines.append(rf'\multicolumn{{{n}}}{{l}}{{\emph{{{tex(r.text)}}}}} \\')
         else:
             lines.append(_tex_row(r))
     lines.append(r'\bottomrule')
@@ -228,7 +221,7 @@ def write_tables(tables: list[Table], tex_dir: Path, html_dir: Path, manifest_ex
     tex_dir.mkdir(parents=True, exist_ok=True)
     html_dir.mkdir(parents=True, exist_ok=True)
     mpath = tex_dir / 'manifest.json'
-    manifest = json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else {'schema_version': 1, 'tables': []}
+    manifest = json.loads(mpath.read_text()) if mpath.exists() else {'schema_version': 1, 'tables': []}
     by_id = {e['id']: e for e in manifest['tables']}
     for t in tables:
         s = table_tex(t)

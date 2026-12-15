@@ -19,7 +19,7 @@ import matplotlib.dates as mdates
 OUT = sys.argv[1] if len(sys.argv) > 1 else F('en')
 os.makedirs(OUT, exist_ok=True)
 
-plt.rcParams['axes.unicode_minus'] = True
+plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['font.family'] = 'DejaVu Sans'
 NAVY = '#1E3A5F'; RUST = '#C85A32'; GREEN = '#2E6F5E'; GREY = '#64748B'; GOLD = '#9A6E42'
 
@@ -50,15 +50,15 @@ def save(fig, name):
 
 # ---------------- Figure 1: anatomy of the failure ----------------
 sub = truth[truth.location != 'US']
-agg = sub[(sub.date >= '2023-08-01') & (sub.date < '2026-08-01')].groupby('date').value.sum().reset_index()
+agg = sub[sub.date >= '2023-08-01'].groupby('date').value.sum().reset_index()
 fig, ax = plt.subplots(1, 2, figsize=(12.4, 4.2), gridspec_kw={'width_ratios': [1.55, 1]})
 ax[0].plot(agg.date, agg.value, color=NAVY, lw=1.6, label='Admissions, 52 jurisdictions (sum)')
-ue = ev[(ev.location != 'US') & (ev.season >= 2023) & (ev.season < 2026) & (ev.type == 'peak')]
+ue = ev[(ev.location != 'US') & (ev.season >= 2023) & (ev.type == 'peak')]
 cnt = ue.groupby('event_date').size()
 ax2 = ax[0].twinx()
 ax2.bar(cnt.index, cnt.values, width=5, color=RUST, alpha=.55, label='Jurisdictions with a season peak')
 ax2.set_ylabel('Jurisdictions peaking in the week', color=RUST)
-ax2.set_ylim(0, max(55, cnt.max() * 1.25)); ax[0].set_ylim(bottom=0)
+ax2.set_ylim(0, max(cnt.max() * 3, 12))
 ax2.spines['top'].set_visible(False)
 ax[0].set_title('A  Admissions of the analysis panel and timing of the 168 season peaks',
                 loc='left', fontsize=10.5, color=NAVY)
@@ -121,7 +121,7 @@ rows = []
 for p, plab in [('turn_peak', 'Pre-peak'), ('post_peak', 'Post-peak')]:
     for corr, lab, c in [('Fixed-width, additive', 'Fixed-width shift', GOLD),
                          ('Log-location', 'Log-location shift', NAVY),
-                         ('Online scale (ACI-style)', 'Online scale (ACI-like)', GREEN)]:
+                         ('Online scale (ACI-style)', 'Online scale (ACI-style)', GREEN)]:
         row = next(r for r in T4['rows'] if r['phase'] == plab and r['correction'] == corr)
         est, ci = row['d_wis'], row['d_wis_ci']
         base = e[e.ph4 == p].orig_wis.mean()
@@ -230,10 +230,10 @@ ax.scatter(st0['cov95'], st0['wis'], s=65, marker='s', color=RUST, zorder=5)
 ax.annotate('Original (stable)', (st0['cov95'], st0['wis']),
             textcoords='offset points', xytext=(-108, -14), fontsize=8.2, color=RUST,
             arrowprops=dict(arrowstyle='->', color=RUST, lw=0.8, shrinkA=2, shrinkB=4))
-# Causal Online scale (ACI-like, gamma=0.05)
+# Causal Online scale (ACI-style, gamma=0.05)
 ax.scatter(CA['scalar_0.05']['turn_peak']['cov'], CA['scalar_0.05']['turn_peak']['wis'],
            s=80, marker='D', color=GREEN, zorder=5)
-ax.annotate('Online scale (ACI-like)', (CA['scalar_0.05']['turn_peak']['cov'],
+ax.annotate('Online scale (ACI-style)', (CA['scalar_0.05']['turn_peak']['cov'],
                                          CA['scalar_0.05']['turn_peak']['wis']),
             textcoords='offset points', xytext=(10, 4), fontsize=8.2, color=GREEN)
 # Fixed-width shift

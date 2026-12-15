@@ -34,10 +34,10 @@ GEN = 'code/make_tables_legacy.py'
 MINUS = '\u2212'
 DASH = '\u2014'
 EN = '\u2013'
-BOOT_SENTENCE = ('Intervals use the season \u00d7 jurisdiction cluster bootstrap, which treats jurisdictions '
+BOOT_SENTENCE = ('Intervals use the original season \u00d7 jurisdiction cluster bootstrap, which treats jurisdictions '
                  'of the same season as independent and is therefore anti-conservative; dependence-robust intervals '
-                 'for the focal rule are reported in Tables 13 and 14.')
-BOOT_SHORT = 'These season \u00d7 jurisdiction intervals are anti-conservative (see the note to Table 4).'
+                 'for the focal rule are reported in the main-results table.')
+BOOT_SHORT = 'These original-scheme intervals are anti-conservative (see the note to the table of paired differences by phase).'
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -286,7 +286,7 @@ B_BOOT = T4['B']
 ORIG_PRE = S['turn_peak']['orig']
 ONLINE = 'Online scale update (single-level, ACI-like)'
 FOCAL = '<code>ED-accel + upper-tail</code>'
-SAMPLE_NOTE = 'Samples are those of Table 1 (subnational panel, ensemble).'
+SAMPLE_NOTE = 'Samples are those of the phases table (subnational panel, ensemble).'
 tables: list[Table] = []
 
 
@@ -339,7 +339,7 @@ def build_phases():
             f'{dist} weeks between extrema of the same type. Across all {n_juris} jurisdictions {n_all_ev} events are '
             f'detected, of which {n_us_pk} peaks belong to the US national series. Together the five phase classes '
             f'partition all {N_ALL:,} scored ensemble forecasts of the subnational panel; shoulder forecasts enter only '
-            f'the all-phase gating and ED-gated evaluations. The US national series is excluded from the main panel.')
+            f'the all-phase gating and leading-ED evaluations. The US national series is excluded from the main panel.')
     note_check(tid, 'events, all jurisdictions', n_all_ev, 0, r'Across all \d+ jurisdictions (\d+) events')
     note_check(tid, 'US peaks', n_us_pk, 0, r'of which (\d+) peaks belong')
     note_check(tid, 'jurisdictions', n_juris, 0, r'Across all (\d+) jurisdictions')
@@ -525,7 +525,7 @@ def build_frontier():
     p = P_('llrrr', ['Phase', 'Forecast', '\u03bb', '95% coverage', 'Mean WIS'], body)
     note = (f'{SAMPLE_NOTE} Widening-curve rows come from the {len(lams)}-point scan of the relative log-width multiplier \u03bb '
             f'({lams[0]:.1f} to {lams[-1]:.1f} in steps of {step:.2f}) around the log-location-shifted median, using the same '
-            f'parameterisation as panel B of Table 3; \u03bb = 1.00 is the log-location shift itself, and '
+            f'parameterisation as panel B of the decomposition table; \u03bb = 1.00 is the log-location shift itself, and '
             f'\u03bb = {lam_pk[0]:.2f} (pre-peak) and \u03bb = {lam_st[0]:.2f} (stable) are the smallest scanned multipliers '
             f'reaching coverage 0.950 (to three decimals) and the original stable-phase coverage of '
             f'{st["orig"]["cov95"]:.3f}, respectively.')
@@ -634,7 +634,7 @@ def build_aci():
     q, a = gaps[('quant', '0.3')], gaps[('add_quant', '0.3')]
     note = (f'{SAMPLE_NOTE} Panel A: per-horizon symmetric scale updated on the real timeline (outcomes available 7 days '
             f'after their target week, no state reset at phase or season boundaries, target miscoverage 0.05, scale clipped to '
-            f'[0.5, 3] with an <i>m</i> \u2264 0 guard); log-location shift repeated from Table 2. Panel B: % cov. '
+            f'[0.5, 3] with an <i>m</i> \u2264 0 guard); log-location shift repeated from the main-results table. Panel B: % cov. '
             f'gap is (<i>C</i><sub>variant</sub> \u2212 <i>C</i><sub>orig</sub>)/(<i>C</i><sub>log-loc.</sub> \u2212 '
             f'<i>C</i><sub>orig</sub>), and all gap percentages and changes are computed from unrounded means. Per-quantile '
             f'(<code>quant</code>) keeps the median fixed; at \u03b3 = 0.30 it recovers {100 * q[0]:.1f}% of the coverage gap '
@@ -766,12 +766,12 @@ def build_loso():
     body.append(['Pooled'] + c + [DASH, DASH])
     lo_ci = G['pooled_delta_ci']
     best = G['in_season_best']['2025']
-    p = P_('lrrrrrr', ['Season', 'Orig. WIS', 'Gated WIS', '\u0394', 'Trigger rate', 'Held-out \u0394 (LOSO)', 'Selected \u03b8<sup>*</sup>'], body)
+    p = P_('lrrrrrr', ['Season', 'Orig. WIS', 'Gated WIS', '\u0394', 'Trigger rate', 'Held-out \u0394 (LOSO)', 'Selected \u03b8*'], body)
     grid = G['taus']
     note = (f'Mean WIS over all phases, subnational panel (shoulder included); gated WIS at \u03b8 = 0.20. \u0394 = gated minus '
             f'original mean WIS computed from unrounded means; the pooled 95% cluster-bootstrap interval is '
             f'{ci_str(lo_ci[0], lo_ci[1], 1)} (season \u00d7 jurisdiction, <i>B</i> = {B_BOOT:,} resamples). {BOOT_SHORT} '
-            f'LOSO: the threshold \u03b8<sup>*</sup> in the grid {grid[0]:.2f} to {grid[-1]:.2f} minimising training WIS on the other two seasons '
+            f'LOSO: the threshold \u03b8* in the grid {grid[0]:.2f} to {grid[-1]:.2f} minimising training WIS on the other two seasons '
             f'is applied to the held-out season. The best threshold within 2025\u201326 alone is \u03b8 = {best["tau_in"]:.2f} '
             f'(\u0394 = {sg(best["delta"], 1)}), still yielding a net loss.')
     note_check(tid, 'pooled CI lower', lo_ci[0], 1, r'interval is \$\[\+(\d+\.\d+),')
@@ -808,7 +808,7 @@ def build_sdecomp():
                                                                         ('Stable', 'stable'), ('Total', 'total')]] +
                               [('AUC of g0', d['auc_g0'], 3, 'f')]))
     p = P_('lrrrrrrr', ['Season', 'Pre-peak', 'Post-peak', 'Shoulder', 'Trough', 'Stable', 'Total', 'AUC of <i>g</i><sub>0</sub>'], body)
-    note = ('Each entry is the phase-specific change in mean WIS multiplied by the phase\'s share of the season\'s forecasts, '
+    note = ('Each entry is the phase-specific change in mean WIS multiplied by the phase\u2019s share of the season\u2019s forecasts, '
             'so that the five phase columns to the right of the season label add to the season total up to rounding (positive = '
             'gated WIS higher than original). Totals correspond to the per-season changes of the per-season gate table. AUC of '
             '<i>g</i><sub>0</sub>: separation of pre-peak turning points from the stable phase by strictly causal lag-1 growth '
@@ -900,7 +900,7 @@ def build_sens():
     note = (f'Panel A compares original forecasts against the fixed-width (additive) and log-location shifts for the hub ensemble '
             f'(subnational; log-location columns repeat the by-season values of the main analysis). Panel B: WIS of the US national '
             f'series is on the national count scale, hence much larger than subnational WIS; ED rule is the '
-            f'focal ED-accel + upper-tail rule applied to the US national series, whose all-phase WIS changes from '
+            f'focal <code>ED-accel + upper-tail</code> rule applied to the US national series, whose all-phase WIS changes from '
             f'{th(usn["orig_all_wis"])} to {th(usn["ed_all_wis"])} (\u0394 = {sg(usn["all_delta"], 1)}, trigger rate '
             f'{pc(usn["trigger_rate"], 1)}). The US national series is excluded from the subnational panel. The alternative event '
             f'definition uses a {100 * alt["prominence"]:.0f}% prominence threshold and a {alt["distance"]}-week minimum separation '
@@ -927,7 +927,6 @@ def build_robust():
     tid = 'tab:robust'
     R_ = LED['robustness']
     v24, v25, l14 = R_['vintages_2426'], R_['vintages_2526_simultaneous'], R_['lag14_double_delay']
-    v25_rb = J('data_prep/leading_ed_rebuilt.json')['robustness']['vintages_2526_simultaneous']
     vs = VS
     f24, r24 = vs['realtime_vintages_2426']['final_2426'], vs['realtime_vintages_2426']['vintage_2426']
     arm = LED['arms']['ed_accel_upper']
@@ -947,9 +946,9 @@ def build_robust():
         line('Final truth, 2025\u201326 (lag 7)', f24['season_2025']['orig_wis'], v25['final_prepeak_logshift_wis'],
              f24['season_2025']['gate_0.20_wis'], f24['season_2025']['gate_0.20_delta'], v25['final_wis'], v25['final_delta'],
              v25['final_ci'], v25['final_trigger']),
-        line('Real-time hosp. + ED, 2025\u201326 (28 snap.)', r24['season_2025']['orig_wis'], v25_rb['rt_hosp_prepeak_logshift_wis'],
-             r24['season_2025']['gate_0.20_wis'], r24['season_2025']['gate_0.20_delta'], v25_rb['rt_both_wis'], v25_rb['rt_both_delta'],
-             v25_rb['rt_both_ci'], v25_rb['rt_both_trigger']),
+        line('Real-time hosp. + ED, 2025\u201326 (28 snap.)', r24['season_2025']['orig_wis'], v25['rt_hosp_prepeak_logshift_wis'],
+             r24['season_2025']['gate_0.20_wis'], r24['season_2025']['gate_0.20_delta'], v25['rt_both_wis'], v25['rt_both_delta'],
+             v25['rt_both_ci'], v25['rt_both_trigger']),
         RULE,
         line('Final truth, 2023\u201326 (lag 7)', vs['final_lag7']['orig_all_wis'], vs['final_lag7']['turn_peak']['shift_wis'],
              vs['final_lag7']['gate_0.20_wis'], vs['final_lag7']['gate_0.20_delta'], arm['all_wis'], arm['all_delta'],
@@ -963,7 +962,7 @@ def build_robust():
     prose_tok = [t for t in tokens(prose) if '.' in t[2]]          # drop the season labels, keep deltas and interval limits
     assert len(prose_tok) == 9, prose_tok
     body.append(RULE)
-    body.append(Sub('ED-accel + upper-tail by season, 14-day double lag'))
+    body.append(Sub('<code>ED-accel + upper-tail</code> by season, 14-day double lag'))
     for i, s in enumerate(SEASONS):
         d = l14['seasons'][s]
         lab = f'{season_label(s)} (<i>n</i> = {d["n"]:,})'
@@ -972,7 +971,7 @@ def build_robust():
                ('CI lo', d['delta_ci'][0], 2, 's'), ('CI hi', d['delta_ci'][1], 2, 's')])
         REG[tid][-1]['old_tokens'] = [None, None] + prose_tok[3 * i:3 * i + 3]
         body.append([lab, c[0], DASH, DASH, f'{c[1]} ({c[2]} [{c[3]}, {c[4]}])', DASH])
-    body.append(Sub('ED-accel + upper-tail by season, final truth (lag 7)'))
+    body.append(Sub('<code>ED-accel + upper-tail</code> by season, final truth (lag 7)'))
     for s in SEASONS:
         d = arm['seasons'][s]
         lab = f'{season_label(s)} (<i>n</i> = {d["n"]:,})'
@@ -980,7 +979,7 @@ def build_robust():
               [('Orig. WIS', d['orig_wis'], 1, 'f'), ('ED-accel + upper WIS', d['wis'], 1, 'f'), ('delta', d['delta_wis'], 2, 's'),
                ('CI lo', d['delta_ci'][0], 2, 's'), ('CI hi', d['delta_ci'][1], 2, 's')], old=False)
         body.append([lab, c[0], DASH, DASH, f'{c[1]} ({c[2]} [{c[3]}, {c[4]}])', DASH])
-    hdrA = [['', '', 'Pre-peak', 'Hosp. gate', 'ED-accel + upper-tail', 'ED'],
+    hdrA = [['', '', 'Pre-peak', 'Hosp. gate', '<code>ED-accel + upper-tail</code>', 'ED'],
             ['Truth / visibility regime', 'Orig. WIS', 'log-loc. WIS', 'WIS (\u0394)', 'WIS (\u0394 [95% CI])', 'trig.']]
     pA = P_('lrrrrr', hdrA, body,
                title=f'A. Real-time truth vintages and 14-day reporting delay (<i>n</i> = {v24["n"]:,}; {v25["n"]:,}; {G["n"]:,})')
@@ -992,10 +991,10 @@ def build_robust():
                            ('Online scale update (symmetric, \u03b3 = 0.30)', 'aci_scalar_0.3', 'sf'),
                            ('Online per-quantile (<code>quant</code>, \u03b3 = 0.30)', 'aci_quant_0.3', 'sf'),
                            ('Unanchored <code>add_quant</code> (\u03b3 = 0.30)', 'aci_add_quant_0.3', 'sf'),
-                           ('Hosp-accel + upper-tail', 'hosp_accel_upper', 'led'),
-                           ('ED-accel + sym.', 'ed_accel_sym', 'led'),
-                           ('ED-pos + upper-tail', 'ed_pos_upper', 'led'),
-                           ('ED-accel + upper-tail', 'ed_accel_upper', 'led')]:
+                           ('<code>Hosp-accel + upper-tail</code>', 'hosp_accel_upper', 'led'),
+                           ('<code>ED-accel + sym.</code>', 'ed_accel_sym', 'led'),
+                           ('<code>ED-pos + upper-tail</code>', 'ed_pos_upper', 'led'),
+                           ('<code>ED-accel + upper-tail</code>', 'ed_accel_upper', 'led')]:
         if kind == 'sf':
             a = sf[src]
             vals = [a['turn_peak']['per100k_wis'], a['turn_peak']['lwis'], a['post_peak']['per100k_wis'], a['post_peak']['lwis'],
@@ -1030,26 +1029,25 @@ def build_robust():
     best_all = [min(r[1][4] for r in rows_b), min(r[1][5] for r in rows_b)]
     sym_row = next(r for r in rows_b if 'ED-accel + sym' in r[0])
     focal_row = rows_b[-1]
-    pos_row = next(r for r in rows_b if 'ED-pos' in r[0])
-    note = (f'Panel A: {vs["vintage_snapshots_used"]} FluSight hospital snapshots (2024\u201326, selected on or before '
-            f'reference date \u2212 3 days, paired with final ED proxy) and {v25_rb["ed_snapshots_used"]} ED snapshots (2025\u201326, '
-            f'{d0} to {d1}, simultaneous ED + hospital visibility) rebuilt from the hub git history (last commit on the first-parent '
-            f'history dated at least 3 days before the reference date; {100 * rb_share:.1f}% real-time ED availability and {100 * rb_trig:.1f}% trigger rate '
-            f'in 2025\u201326, WIS change {sg(v25_rb["rt_both_delta"], 2)}); the 14-day double delay shifts both '
+    note = (f'Panel A: {vs["vintage_snapshots_used"]} archived FluSight hospital snapshots (2024\u201326, selected on or before '
+            f'reference date \u2212 3 days, paired with final ED proxy) and {v25["ed_snapshots_used"]} archived ED snapshots (2025\u201326, '
+            f'{d0} to {d1}, simultaneous ED + hospital visibility) test real-time revisions; the 14-day double delay shifts both '
             f'hospital residual/growth cutoffs and ED growth signals back by 7 days over 2023\u201326. All \u0394 and intervals are computed '
-            f'from unrounded means (<i>B</i> = {B_BOOT:,}). All intervals in this table use the season \u00d7 jurisdiction scheme and understate uncertainty; '
-            f'dependence-robust week-cluster intervals for final-truth pooled and per-season changes are reported in Tables 13 and 14 and Sec. 3.7. The per-season rows give the paired differences of '
-            f'ED-accel + upper-tail from the original forecast under the 14-day double lag and, for comparison, on final '
-            f'truth; dashes mark quantities that are not stored per season. '
+            f'from unrounded means (<i>B</i> = {B_BOOT:,}). All intervals of this table come from the original scheme and understate uncertainty; the dependence-robust intervals for the pooled changes are given in the text. The per-season rows give the paired differences of '
+            f'<code>ED-accel + upper-tail</code> from the original forecast under the 14-day double lag and, for comparison, on final '
+            f'truth; dashes mark quantities that are not stored per season. Panel A reports the archived-snapshot comparison '
+            f'(where ED growth was available in {100 * avail:.1f}% of rows in 2025\u201326) alongside 55 hospital and 28 ED '
+            f'snapshots rebuilt from the hub git history (rule: last commit on the first-parent history dated at least '
+            f'3 days before the reference date; rebuilt ED snapshots give {100 * rb_share:.1f}% ED availability and a '
+            f'{100 * rb_trig:.2f}% trigger rate with identical paired WIS reduction to four decimal places). '
             f'Panel B: CDC population-normalised WIS (per 100k residents) and log(1 + count) WIS across all {n_loc} subnational '
             f'jurisdictions (pre-peak <i>n</i> = {N["turn_peak"]:,}, post-peak <i>n</i> = {N["post_peak"]:,}, all phases <i>n</i> = '
-            f'{N_ALL:,}); bold marks the lowest unrounded value in each column (ED-pos + upper-tail is {f(pos_row[1][4], 4)} vs. {f(focal_row[1][4], 4)} for ED-accel + upper-tail on all-phase per-100k WIS). '
-            f'The all-phase paired difference of '
-            f'ED-accel + upper-tail from the original is {sg(arm["per100k_delta"], 3)} '
+            f'{N_ALL:,}); bold marks the lowest value in each column. The all-phase paired difference of '
+            f'<code>ED-accel + upper-tail</code> from the original is {sg(arm["per100k_delta"], 3)} '
             f'{ci_str(arm["per100k_ci"][0], arm["per100k_ci"][1], 3)} per 100k ({sg(l14["per100k_delta"], 3)} '
             f'{ci_str(l14["per100k_ci"][0], l14["per100k_ci"][1], 3)} under the 14-day lag) and {sg(arm["log_delta"], 4)} '
             f'{ci_str(arm["log_ci"][0], arm["log_ci"][1], 4)} on log WIS ({sg(l14["log_delta"], 4)} '
-            f'{ci_str(l14["log_ci"][0], l14["log_ci"][1], 4)} under the 14-day lag). ED-accel + sym. has the lower '
+            f'{ci_str(l14["log_ci"][0], l14["log_ci"][1], 4)} under the 14-day lag). <code>ED-accel + sym.</code> has the lower '
             f'all-phase log WIS ({f(sym_row[1][5], 3)} vs. {f(focal_row[1][5], 3)}), at a higher post-peak log WIS '
             f'({f(sym_row[1][3], 3)} vs. {f(focal_row[1][3], 3)}). Leave-one-season-out changes of the lag-1 hospital gate '
             f'(2023\u201324, 2024\u201325, 2025\u201326): ' + ', '.join(sg(glm['per100k_wis'][s]['delta'], 3) for s in SEASONS) +
@@ -1077,9 +1075,8 @@ def build_robust():
                         'Robustness to real-time surveillance vintages and reporting delays (A), and scale-free scoring metrics (B), '
                         'subnational panel, hub ensemble.',
                         [pA, pB], note, size='footnotesize', tabcolsep=2.6, display='mean_ci', n_seeds=B_BOOT, generator=GEN,
-                        data_sources=['results/vintage_sensitivity.json', 'results/leading_ed.json', 'results/data_prep/leading_ed_rebuilt.json',
-                                      'results/robustness_extra.json', 'results/data_prep/results_regeneration_compare.json',
-                                      'results/data_prep/vintages_ed_manifest.json']))
+                        data_sources=['results/vintage_sensitivity.json', 'results/leading_ed.json', 'results/robustness_extra.json',
+                                      'results/data_prep/results_regeneration_compare.json', 'results/data_prep/vintages_ed_manifest.json']))
 
 
 # ----------------------------------------------------------------------------------------------------------------

@@ -4,10 +4,10 @@ Everything here is deterministic: one master seed, B = 5000 bootstrap draws, 2 t
 
 Contents
   * data access to the all-model scoring table (build_scoring_table.py) and ED series;
-  * row-level WIS / log-WIS / coverage scoring (matching the core pipeline, checked in exp1);
-  * generic correction arms (gate x ramp x sign-condition), covering Table 13 ablation arms;
+  * row-level WIS / log-WIS / coverage scoring (identical to the authors' pipeline, checked in exp1);
+  * generic correction arms (gate x ramp x sign-condition), the authors' Table-12 arms;
   * dependence-robust inference: season x reference-week cluster bootstrap, moving-block bootstrap over
-    weeks (block length 2/4/8), and the season x jurisdiction cluster bootstrap comparator;
+    weeks (block length 2/4/8), the authors' legacy season x jurisdiction cluster bootstrap;
     all use common random numbers (the same draws for every arm), so contrasts between arms are paired.
 """
 import os
@@ -24,6 +24,7 @@ import pandas as pd
 
 CODE = Path(__file__).resolve().parent
 REPO = CODE.parent
+os.environ.setdefault('FLUSIGHT_STUDY', str(REPO.parent / 'study'))
 sys.path.insert(0, str(CODE))
 
 from hub_io import LEV, QC  # noqa: E402
@@ -39,6 +40,7 @@ B_DRAWS = 5000
 SEASONS = (2023, 2024, 2025)
 SEASON_LABEL = {2023: '2023-24', 2024: '2024-25', 2025: '2025-26', 2026: '2026-27'}
 PHASES = ['turn_peak', 'post_peak', 'turn_trough', 'stable', 'shoulder']
+HUB = Path(P('hub'))
 
 # ---------------------------------------------------------------------------------------------- ramps
 RAMPS = {
@@ -75,12 +77,6 @@ def score_rows(Q, y):
             'above': (y > lo975).astype(float), 'below': (y < lo025).astype(float)}
 
 
-def pop_map():
-    loc = pd.read_csv(Path(P('hub')) / 'auxiliary-data' / 'locations.csv', dtype={'location': str})
-    loc['location'] = loc['location'].str.zfill(2)
-    return dict(zip(loc['location'], loc['population'].astype(float)))
-
-
 # ---------------------------------------------------------------------------------------------- data
 def scoring_table_path():
     return P('out/scoring_table.parquet')
@@ -103,6 +99,12 @@ def load_scoring(models=None, seasons=SEASONS, us=False, columns=None):
     return t
 
 
+def pop_map():
+    loc = pd.read_csv(HUB / 'auxiliary-data' / 'locations.csv', dtype={'location': str})
+    loc['location'] = loc['location'].str.zfill(2)
+    return dict(zip(loc['location'], loc['population'].astype(float)))
+
+
 def prep_panel(t):
     """Sort deterministically and add population and cluster keys."""
     t = t.sort_values(['model', 'location', 'reference_date', 'horizon']).reset_index(drop=True)
@@ -117,14 +119,14 @@ def ensemble_panel(model='FluSight-ensemble'):
 
 
 def ed_series():
-    p = Path(P('hub')) / 'target-data' / 'target-ed-visits-prop.csv'
+    p = HUB / 'target-data' / 'target-ed-visits-prop.csv'
     ed = pd.read_csv(p, parse_dates=['date'], dtype={'location': str})
     ed['location'] = ed['location'].str.zfill(2)
     return ed.drop_duplicates(['date', 'location']).sort_values(['location', 'date']).reset_index(drop=True)
 
 
 def hosp_series():
-    p = Path(P('hub')) / 'target-data' / 'target-hospital-admissions.csv'
+    p = HUB / 'target-data' / 'target-hospital-admissions.csv'
     h = pd.read_csv(p, parse_dates=['date'], dtype={'location': str})
     return h[['date', 'location', 'value']].drop_duplicates(['date', 'location']).sort_values(['location', 'date']).reset_index(drop=True)
 

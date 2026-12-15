@@ -1,5 +1,5 @@
 {
- "declared_before_scoring": true,
+ "declared_before_scoring": false,
  "n_specs": 384,
  "ramp_grid": [
   "lin2t1",

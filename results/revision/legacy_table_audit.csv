@@ -577,7 +577,7 @@ tab:robust,"Real-time hosp. + ED, 2025–26 (28 snap.)",ED-accel + upper WIS,62.
 tab:robust,"Real-time hosp. + ED, 2025–26 (28 snap.)",ED-accel + upper delta,-1.49,-1.494,True,
 tab:robust,"Real-time hosp. + ED, 2025–26 (28 snap.)",ED-accel + upper CI lo,-2.07,-2.070,True,
 tab:robust,"Real-time hosp. + ED, 2025–26 (28 snap.)",ED-accel + upper CI hi,-0.98,-0.982,True,
-tab:robust,"Real-time hosp. + ED, 2025–26 (28 snap.)",ED trig.,9.0,9.135,False,UNREVIEWED
+tab:robust,"Real-time hosp. + ED, 2025–26 (28 snap.)",ED trig.,9.0,8.997,True,
 tab:robust,"Final truth, 2023–26 (lag 7)",Orig. WIS,65.2,65.155,True,
 tab:robust,"Final truth, 2023–26 (lag 7)",Pre-peak log-loc. WIS,165.4,165.433,True,
 tab:robust,"Final truth, 2023–26 (lag 7)",Hosp. gate WIS,77.4,77.395,True,

@@ -1,0 +1,100 @@
+\clearpage
+\setcounter{section}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\section{Supplementary material}\label{sec:supplement}
+\setcounter{table}{0}\renewcommand{\thetable}{S\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHtable}{supp.\arabic{table}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+
+\subsection{Phase definitions and score components}
+\input{tables/tab_phases}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_03_decomposition.png}
+\caption{Decomposition of the pre-peak log WIS. (A) Components of the log-scale WIS at pre-peak turning points for the original and the log-location-shifted forecasts. The width term is the same in both; the reduction comes from the penalty above the upper bound. (B) Coverage and log WIS when the relative log width around the shifted centre is multiplied by $\lambda$ ($\lambda = 1$ is the log-location shift), for pre-peak and post-peak forecasts.}
+\label{fig:decomp}
+\end{figure}
+\input{tables/tab_decomp}
+\input{tables/tab_boot}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_04_frontier.png}
+\caption{Coverage--WIS trade-off of the log-location shift with relative log-width multiplier $\lambda$ (25 values from 0.4 to 4.0) for pre-peak turning points and the stable phase; open circles mark $\lambda = 1$, stars mark the scanned $\lambda$ closest to nominal coverage (pre-peak) or to the original stable-phase coverage. Points: original forecasts, fixed-width additive shift and the online scale update.}
+\label{fig:frontier}
+\end{figure}
+\input{tables/tab_frontier}
+\input{tables/tab_selection}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_05_selection_null.png}
+\caption{Origin-observable coverage strata and retrospective selection diagnostics.}
+\label{fig:selection}
+\end{figure}
+\FloatBarrier
+
+\subsection{Timing and lag corrections}\label{sec:aci}
+\input{tables/tab_lag}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_06_horizon.png}
+\caption{Pre-peak failure by forecast horizon (subnational panel, ensemble). (A) Coverage of the 95\% interval for the original forecasts and for the log-location shift with the 56-day window; the dashed line marks the nominal level. (B) Share of observations above the upper bound for the original forecasts.}
+\label{fig:horizon}
+\end{figure}
+\input{tables/tab_aci}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_07_growth.png}
+\caption{Coverage of the 95\% interval by the log growth rate of the series in the target week (subnational panel, ensemble, all phases; sample sizes in the bars; cut points $-0.15$, $-0.05$, $0.05$ and $0.15$). This stratification uses the target-week outcome and is not available at forecast origin; origin-observable strata are in Table~\ref{tab:growth} and Fig.~\ref{fig:selection}.}
+\label{fig:growth}
+\end{figure}
+\input{tables/tab_growth}
+\input{tables/tab_gate}
+\input{tables/tab_loso}
+\input{tables/tab_sdecomp}
+\FloatBarrier
+
+\subsection{Rule ablations and specification search}\label{sec:specrisk}
+\input{tables/tab_arms}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_08_arms.png}
+\caption{Dependence-robust 95\% intervals for the change in mean WIS of the ablation arms, pooled and by season (count scale; negative is better). Grey squares: season $\times$ jurisdiction clusters; blue circles: season $\times$ week clusters; orange diamonds: moving blocks of 8 weeks. All panels use a common inverse hyperbolic sine scale. Tick labels give changes in mean WIS on the original count scale.}
+\label{fig:arms}
+\end{figure}
+\input{tables/tab_attrib}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_09_attribution.png}
+\caption{Attribution of the focal gain. (A) Increment in mean WIS contributed by each step of the telescoping decomposition. (B) ED minus hospital trigger (both with the upper-tail operator), pooled and by season. (C) Lead--lag correlation between ED and hospital series on levels, weekly log growth and detrended log series (51 jurisdictions; positive lags mean ED leads), with block-bootstrap 95\% bands. Intervals in (A) and (B): season $\times$ jurisdiction clusters (grey), season $\times$ week clusters (blue), moving blocks of 4 weeks (orange).}
+\label{fig:attrib}
+\end{figure}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_10_specrisk.png}
+\caption{(A1) All 384 pooled WIS changes on a square-root frequency scale. (A2) Detail from $-4$ to $+2$. Vertical lines show the focal and nested estimates. (B) Within-season scores of the focal rule, the rule selected on other seasons and the best rule in hindsight. (C) Ensemble WIS changes in early 2026--27.}
+\label{fig:specrisk}
+\end{figure}
+\input{tables/tab_spec}
+\FloatBarrier
+
+\subsection{Baselines and sensitivity analyses}\label{sec:sens}
+\input{tables/tab_baselines}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_11_baselines.png}
+\caption{Baselines compared with the focal rule: pooled all-phase (A) and post-peak (B) changes in mean WIS for the focal rule, hospital-accel + upper-tail, standard ACI (four variants, nested choice of $\gamma$), covariate OLS and quantile regression (QR). Intervals: season $\times$ jurisdiction (grey), season $\times$ week clusters (blue), moving blocks of 4 weeks (orange). Separate linear scales display the full intervals.}
+\label{fig:baselines}
+\end{figure}
+\input{tables/tab_models}
+\input{tables/tab_sens}
+\input{tables/tab_robust}
+\FloatBarrier
+
+\subsection{Forecast-specific width and WIS decomposition}
+\input{sections/sharpness}
+\FloatBarrier
+
+\subsection{Additional diagnostic tables}
+\input{tables/tab_main}
+\FloatBarrier

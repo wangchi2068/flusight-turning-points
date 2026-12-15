@@ -69,14 +69,14 @@
   "Damped-trend (width-matched to ensemble)": 0.02142865814938233
  },
  "models_71_prepeak_cov_quantiles_min_q25_med_q75_max": [
-  0.0,
-  0.32726234952262345,
-  0.48034310221586846,
-  0.6139946640795537,
-  0.8617234468937875
+  0.3209435310936383,
+  0.3666904932094353,
+  0.41243745532523235,
+  0.45818441744102933,
+  0.5039313795568263
  ],
- "n_models_prepeak_cov": 71,
- "ensemble_rank_prepeak_cov_among_models(1=lowest)": 40,
+ "n_models_prepeak_cov": 2,
+ "ensemble_rank_prepeak_cov_among_models(1=lowest)": 2,
  "damped_trend_chosen_params_value_counts": [
   {
    "phi": 0.5,

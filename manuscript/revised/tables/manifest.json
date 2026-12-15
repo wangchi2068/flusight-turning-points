@@ -16,7 +16,7 @@
   {
    "id": "tab:arms",
    "path": "tab_arms.tex",
-   "sha256": "4fbf30dfe6103f0619c30020af92578367f160fce1b44cdddec1e7d2e41f40d3",
+   "sha256": "59a07a3e75376a131c865bb485c9414473e60c9ad522f4b1325a79e32f2f8a82",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp1_arm_stats.csv",
@@ -28,7 +28,7 @@
   {
    "id": "tab:attrib",
    "path": "tab_attrib.tex",
-   "sha256": "9a225e6cf21ca3a331107820401fac802a407b345be8a796d6d9f159f3234bb1",
+   "sha256": "82b1bb541639012b120ffe74ca0be7c3c46d9b55e526c45e64fe77b15a4e228b",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp2_contrasts.csv",
@@ -40,7 +40,7 @@
   {
    "id": "tab:baselines",
    "path": "tab_baselines.tex",
-   "sha256": "4c44767a53065a455c4e14206720927baaee7d1e3304c1d10503a7534246341c",
+   "sha256": "62c6bd2e585dc7175a3cee5bd83e128c95a98c7aface6f7bd4509a89bec04c6b",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp5_arm_stats.csv",
@@ -76,7 +76,7 @@
   {
    "id": "tab:focal",
    "path": "tab_focal.tex",
-   "sha256": "6e63644ae33c3f0970ab84b6f5e9439fd8c3a675dd8afaefae2c35a5ea4ec05d",
+   "sha256": "efb400ef1373a394b926a77293299fb1fae10185aba55e1a6d38d5de736f5dc4",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp1_arm_stats.csv"
@@ -213,7 +213,7 @@
   {
    "id": "tab:selection",
    "path": "tab_selection.tex",
-   "sha256": "02b8c459105bfee9422d7c37e80df6ad4ce60fc2ddbe7b4f7ed8293d1c2e5c47",
+   "sha256": "2460e0d37d3d5beaa9812756b8e374c4b390c50e024fe5fba53caec6161670d9",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp4_coverage_by_phase.csv",
@@ -241,7 +241,7 @@
   {
    "id": "tab:spec",
    "path": "tab_spec.tex",
-   "sha256": "050f312d9fc37fe955579b193fd3d92a0ca87dd50e44aed55409d17df9280267",
+   "sha256": "f979f31751d5d65727f7f725101a42d5c9e3a3f879522afb231e234df2b8d82c",
    "generator": "code/make_tables_revision.py",
    "data_sources": [
     "results/revision/exp3_nested_loso.csv",

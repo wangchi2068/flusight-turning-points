@@ -1,26 +1,26 @@
 \begin{table}[!tbp]
 \centering
-\caption{Pre-peak coverage and selection tilt of the ensemble and of causal forecasters scored with the same retrospective labels.}
+\caption{Pre-peak coverage, WIS and selection tilt of the ensemble and of causal forecasters scored with the same retrospective labels.}
 \label{tab:selection}
 \scriptsize
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.2pt}
 \adjustbox{max width=\linewidth}{%
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-Forecaster & Pre-peak coverage [95\% CI] & Stable coverage & Tilt [95\% CI] & Tilt relative to ensemble [95\% CI] \\
+Forecaster & Pre-peak coverage [95\% CI] & Pre-peak WIS [95\% CI] & Stable coverage & Tilt [95\% CI] & Tilt relative to ensemble [95\% CI] \\
 \midrule
-FluSight ensemble & 0.504 [0.394, 0.612] & 0.936 & 0.432 [0.325, 0.542] & 1.00 (ref.) \\
-FluSight baseline (hub) & 0.321 [0.242, 0.434] & 0.921 & 0.600 [0.488, 0.684] & 1.39 [1.14, 1.71] \\
-Random walk, log scale (causal) & 0.893 [0.818, 0.964] & 0.936 & 0.043 [$-$0.030, 0.121] & 0.10 [$-$0.08, 0.25] \\
-Damped trend (causal) & 0.948 [0.913, 0.980] & 0.951 & 0.003 [$-$0.032, 0.040] & 0.01 [$-$0.08, 0.08] \\
-Random walk, ensemble width & 0.748 [0.619, 0.879] & 0.826 & 0.077 [$-$0.054, 0.206] & 0.18 [$-$0.13, 0.44] \\
-Damped trend, ensemble width & 0.845 [0.741, 0.942] & 0.866 & 0.021 [$-$0.076, 0.127] & 0.05 [$-$0.20, 0.26] \\
+FluSight ensemble & 0.504 [0.394, 0.612] & 253.1 [186.1, 323.9] & 0.936 & 0.432 [0.325, 0.542] & 1 \\
+FluSight baseline (hub) & 0.321 [0.242, 0.434] & 312.5 [241.3, 377.5] & 0.921 & 0.600 [0.488, 0.684] & 1.39 [1.14, 1.71] \\
+Random walk, log scale (causal) & 0.893 [0.818, 0.964] & 219.2 [165.5, 270.2] & 0.936 & 0.043 [−0.030, 0.121] & 0.10 [−0.08, 0.25] \\
+Damped trend (causal) & 0.948 [0.913, 0.980] & 190.1 [144.4, 235.2] & 0.951 & 0.003 [−0.032, 0.040] & 0.01 [−0.08, 0.08] \\
+Random walk, ensemble width & 0.748 [0.619, 0.879] & 230.7 [167.3, 291.7] & 0.826 & 0.077 [−0.054, 0.206] & 0.18 [−0.13, 0.44] \\
+Damped trend, ensemble width & 0.845 [0.741, 0.942] & 189.5 [138.5, 240.7] & 0.866 & 0.021 [−0.076, 0.127] & 0.05 [−0.20, 0.26] \\
 \midrule
-Oracle trajectory-centred null (100 simulations) & 0.922 (sd 0.010) & 0.956 & — & — \\
+Oracle trajectory-centred null (100 simulations) & 0.922 (sd 0.010) & — & 0.956 & — & — \\
 \bottomrule
 \end{tabular}}
 \par\smallskip
 \begin{minipage}{0.97\linewidth}\footnotesize
-Coverage of the 95\% interval at retrospectively labelled pre-peak and stable rows (same rows and labels for every forecaster). Tilt is stable-phase minus pre-peak coverage; the last column is the forecaster's tilt as a fraction of the ensemble's. Intervals use season $\times$ week clusters. The oracle null centres each simulated forecast on the true smoothed trajectory and is not a causal forecaster.
+Coverage of the 95\% interval and mean WIS at retrospectively labelled pre-peak rows, with stable-phase coverage, for the same rows and labels for every forecaster. Tilt is stable-phase minus pre-peak coverage; the last column is the forecaster's tilt as a fraction of the ensemble's. Intervals use season × week clusters. The oracle null centres each simulated forecast on the true smoothed trajectory and is not a causal forecaster.
 \end{minipage}
 \end{table}

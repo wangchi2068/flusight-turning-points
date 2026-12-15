@@ -41,7 +41,7 @@ specs = []
 for ramp, gk, bp, win in itertools.product(RAMP_GRID, GATE_GRID, BPOS_GRID, WIN_GRID):
     for eps in (EPS_GRID if gk in ED_GATES else [None]):
         specs.append(dict(ramp=ramp, gate=gk, bpos=bp, eps=eps, win=win))
-decl = {'declared_before_scoring': True, 'n_specs': len(specs), 'ramp_grid': RAMP_GRID, 'gate_grid': GATE_GRID,
+decl = {'declared_before_scoring': False, 'n_specs': len(specs), 'ramp_grid': RAMP_GRID, 'gate_grid': GATE_GRID,
         'bpos_grid': BPOS_GRID, 'eps_grid_ED_gates_only': EPS_GRID, 'window_days_grid': WIN_GRID, 'focal': FOCAL,
         'ramp_definitions': {k: [float(x) for x in v] for k, v in RAMPS.items()},
         'selection_objectives': ['mean all-phase WIS (primary)', 'mean per-100k WIS (alternative)'],

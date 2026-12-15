@@ -1,89 +1,30 @@
-\subsection{The fixed-specification rule: pooled effect under dependence-robust inference}\label{sec:rule}
+\subsection{Where the exploratory rule changed scores}\label{sec:rule}
 
-The rule of Sec.~\ref{sec:leading_method} (ED-accel + upper-tail) triggers on 15.6\% of the 17,674 ensemble forecasts. It lowers pooled mean WIS from 65.16 to 62.20, a paired change of $-$2.95 [$-$5.00, $-$1.10] with season $\times$ week clusters (Table~\ref{tab:arms}, Fig.~\ref{fig:arms}). The interval is [$-$5.95, $-$0.94] with moving blocks of 4 weeks and [$-$6.39, $-$0.77] with blocks of 8 weeks. Ignoring spatial synchronisation by resampling season $\times$ jurisdiction clusters gives [$-$3.73, $-$2.23], about a third of the dependence-robust width. The pooled interval excludes zero under every dependence-robust scheme, though it is two to three times wider than under spatial independence. In relative terms the change is $-$4.5\% [$-$7.0\%, $-$1.9\%] on the count scale, $-$4.0\% [$-$6.5\%, $-$1.5\%] per 100,000 residents and $-$2.2\% [$-$3.4\%, $-$1.1\%] on log WIS; in absolute units the changes are $-$0.044 [$-$0.078, $-$0.014] per 100,000 residents and $-$0.0071 [$-$0.0113, $-$0.0034] on log WIS. Pre-peak 95\% coverage rises by +0.172 (interval [+0.095, +0.246]), from 0.504 to 0.675, which closes about 38\% of the gap to the nominal 0.95.
+The rule was developed after examining all three seasons. On those same seasons, its pooled mean WIS change was −2.95 [−5.00, −1.10] (reference-week clusters resampled within seasons); the 4- and 8-week block intervals were [−5.95, −0.94] and [−6.39, −0.77]. The count-scale relative change was −4.5\% [−7.0\%, −1.9\%] (Table~\ref{tab:arms}).
 
-\input{tables/tab_arms}
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_08_arms.png}
-\caption{Dependence-robust 95\% intervals for the change in mean WIS of the ablation arms, pooled and by season (count scale; negative is better). Grey squares: season $\times$ jurisdiction clusters; blue circles: season $\times$ week clusters; orange diamonds: moving blocks of 8 weeks. Axes are clipped at $-14$ and $+16$ for legibility: the unconditional symmetric shift falls outside the right bound in panels A, C and D ($+34.9$ pooled), as do the hospital gate point estimate in panel D ($+24.0$) and right tails across panels, alongside several left-hand bounds in 2024--25.}
-\label{fig:arms}
-\end{figure}
-
-By phase (Table~\ref{tab:focal}) the pre-peak change is $-$21.6 [$-$34.4, $-$9.8], while the post-peak change is +2.3 [+0.3, +4.3]---a small, non-zero cost with the rule firing on 16\% of post-peak rows (Sec.~\ref{sec:specrisk})---and the stable-phase change is $-$1.1 [$-$2.4, $-$0.2].
+By retrospective phase, WIS changed by −21.6 [−34.4, −9.8] for peak-adjacent targets and +2.3 [+0.3, +4.3] after peaks (Table~\ref{tab:focal}). The stable-phase estimate was −1.1 [−2.4, −0.2].
 
 \input{tables/tab_focal}
 
-Season-level effects are three descriptive replicates and not three independent tests. The change is $-$1.00 [$-$2.25, +0.02] in 2023--24, $-$6.25 [$-$12.07, $-$1.40] in 2024--25 and $-$1.87 [$-$5.36, +0.30] in 2025--26. Only 2024--25 lies clearly below zero (its upper limits are $-$1.40 with week clusters and $-$0.10 with blocks of 4 weeks); the 2025--26 interval includes zero under every dependence-robust scheme and the 2023--24 interval is borderline, so net significance rests on the pooled evidence rather than individual seasons. Season 2024--25 contributes 67\% [29\%, 96\%] of the pooled gain, and the equal-season-weight mean change is $-$3.04 [$-$5.17, $-$1.13]. Dropping 2024--25 leaves a pooled change of $-$1.42 [$-$3.19, $-$0.14], and dropping the five most populous states leaves $-$2.32 [$-$4.01, $-$0.86]. Across the 156 jurisdiction-seasons, the median skill relative to the ensemble (one minus the WIS ratio) is 3.0\% [0.1\%, 4.8\%], and the WIS improves in 81\% [51\%, 85\%] of them, so the gain is not confined to large states.
+\input{sections/concentration}
 
-\subsection{What carries the gain: operator, sign condition, growth gate and ED stream}\label{sec:attrib}
+At equal median and interval width on each forecast, allocating added width to the upper tail reduced peak-adjacent WIS relative to symmetric widening by −10.34 [−15.53, −5.04] (week-cluster interval; Table~\ref{tab:sharpness}). This isolates where the added width was placed. Full score decompositions and width-matched causal forecasts are reported in Supplementary Section~\ref{sec:supplement}.
 
-A telescoping decomposition adds one component at a time (Table~\ref{tab:attrib}A, Fig.~\ref{fig:attrib}A). The upper-tail operator alone (with any sign of $b_{56}$) accounts for 33\% of the focal gain, the condition $b_{56} > 0$ for 3\%, hospital acceleration (growth positive and non-decelerating) for 45\%, and replacing the hospital trigger by the ED trigger for 19\%. The intervals of the individual shares are wide (for instance [$-$63\%, 299\%] for the hospital-acceleration step) and the shares depend on the order of the steps. They show that most of the improvement arrives with the asymmetric operator and a growth gate on hospital data, and that the ED stream adds a smaller increment.
+\subsection{ED and hospital growth gates}\label{sec:attrib}
 
-With the same upper-tail operator the ED trigger changes WIS by $-$2.95 [$-$5.00, $-$1.10] and the hospital trigger by $-$2.38 [$-$4.60, $-$0.46]. The direct paired contrast, ED minus hospital, is $-$0.57 [$-$1.75, +0.56] with week clusters, [$-$1.60, +0.14] with blocks of 4 weeks and [$-$1.05, $-$0.09] under the season $\times$ jurisdiction scheme. Only the spatial-independence scheme excludes zero. In 2024--25 the contrast is +0.22 [$-$2.33, +2.58], so the hospital variant is marginally lower in the season that dominates the gain. Because a difference between a significant and a non-significant single-arm interval is not itself statistically significant~\cite{gelman2006}, this direct paired contrast shows that the upper-tail operator and growth gate---rather than ED data alone---drive most of the net WIS gain. The ED trigger is clearly better with the symmetric operator (ED minus hospital $-$5.72 [$-$10.47, $-$1.62]), consistent with the ED trigger mainly limiting the post-peak penalty of a symmetric shift. Leave-one-component-out contrasts from the focal rule (Table~\ref{tab:attrib}B) show that replacing the upper-tail ramp by the symmetric shift changes the pooled WIS by $-$0.66 [$-$2.86, +1.57], dropping the sign condition by +0.11 [+0.02, +0.23], dropping non-deceleration by $-$0.12 [$-$2.04, +1.92], and replacing the ED by the hospital trigger by +0.57 [$-$0.56, +1.75]. No single component is separated from zero by itself at this sample size, except the sign condition, whose contribution is small.
+With the upper-tail operator, the paired ED-minus-hospital contrast was −0.57 [−1.75, +0.56]. With the symmetric shift it was −5.72 [−10.47, −1.62]. At equal peak-adjacent recall, the ED gate fired on 16\% of post-peak forecasts versus 28\% for the hospital gate. Its AUC for separating retrospective event labels was 0.749, versus 0.636 for hospital growth; the direct contrast does not establish an independent ED contribution.
 
-\input{tables/tab_attrib}
+\subsection{Comparators and cross-target checks}\label{sec:baselines}\label{sec:models}
 
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_09_attribution.png}
-\caption{Attribution of the focal gain. (A) Increment in mean WIS contributed by each step of the telescoping decomposition. (B) ED minus hospital trigger (both with the upper-tail operator), pooled and by season. (C) Lead--lag correlation between ED and hospital series on levels, weekly log growth and detrended log series (51 jurisdictions; positive lags mean ED leads), with block-bootstrap 95\% bands. Intervals in (A) and (B): season $\times$ jurisdiction clusters (grey), season $\times$ week clusters (blue), moving blocks of 4 weeks (orange).}
-\label{fig:attrib}
-\end{figure}
+\input{sections/benchmarks}
 
-Two further analyses concern what the ED stream provides. First, ED growth separates pre-peak from post-peak rows better than hospital growth: the ROC-AUC is 0.749 [0.624, 0.850] for ED growth and 0.636 [0.514, 0.745] for hospital growth, and the paired difference on common rows is 0.110 [0.058, 0.167] (week-cluster intervals). Second, ED growth does not lead hospital admissions at weekly resolution. On levels the correlations at lags 0 and 1 are virtually tied (0.9071 and 0.9079), and after differencing, lag 1 is lower than lag 0 (0.445 at lag 0 vs.\ 0.369 at lag 1 on weekly log growth), with lag 0 maximising the correlation in 82\% of the 51 jurisdictions. ED and hospital series are therefore contemporaneous at the hub's weekly resolution; the ED stream adds value through turning-point discrimination rather than an earlier signal.
+On 10,192 matching forecasts in 2024--25 and 2025--26, mean WIS was 70.03 for the official ensemble and 67.36 after correction. Archived trained mean and median ensembles scored 70.70 and 70.43. Paired differences from the corrected ensemble were +3.34 [−0.02, +6.60] and +3.07 [+0.35, +5.81]; one interval included zero and one excluded zero. Both peak-adjacent contrasts were uncertain (Supplementary Section~\ref{sec:supplement}).
 
-\subsection{Specification risk and out-of-development checks}\label{sec:specrisk}
+\input{sections/members}
 
-Because the rule was developed on the same seasons (Sec.~\ref{sec:history}), its specification was probed with a grid of 384 specifications (Sec.~\ref{sec:specrisk_method}). In sample the focal rule ranks 67 of 384 (Fig.~\ref{fig:specrisk}A). A share of 17\% of the specifications has a lower pooled WIS. The best of them (square-root ramp, ED gate, $\epsilon = 0.01$) reaches $-$3.76 with a post-peak change of +5.1. 82\% of all specifications have a negative pooled change and 56\% are negative in all three seasons, so the direction of the effect is not specific to the chosen constants; the median pooled change over the grid is $-$2.03.
+\input{sections/vintage}
 
-Selecting the specification on two seasons and scoring it on the third gives a pooled held-out change of $-$2.19 [$-$5.67, +1.40] ([$-$6.26, +1.16] with blocks of 4 weeks), against $-$2.95 [$-$5.00, $-$1.10] for the fixed focal rule, and the difference between them is +0.76 [$-$1.32, +3.33] (Table~\ref{tab:spec}A, Fig.~\ref{fig:specrisk}B). The held-out change is $-$0.99 in 2023--24, $-$7.33 in 2024--25 and +1.48 [$-$6.90, +10.64] in 2025--26, where the selected specification increases WIS. The grid was written after the three-season results were known, so even this nested result is optimistic; it does not remove the concern that the specification was tuned to these seasons.
+The first nine later influenza origins had ensemble WIS change $+0.79$ over the original forecast; this same-hub temporal check overlaps the subsequent epidemic wave.
 
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_10_specrisk.png}
-\caption{Specification risk. (A) Distribution of the pooled change in mean WIS over the 384 specifications of the grid, with the focal rule and the nested-selection result marked (changes above 8 are clipped). (B) Held-out change by season for the focal rule, for the specification selected on the other two seasons and for the best specification in hindsight. (C) Change in mean WIS of the focal rule over the nine weeks of 2026--27 present in the hub (ensemble).}
-\label{fig:specrisk}
-\end{figure}
-
-The ED floor $\epsilon$ matters little for WIS (Table~\ref{tab:spec}B): the pooled change is $-$2.95 [$-$4.99, $-$1.10], $-$2.95 [$-$5.00, $-$1.10] and $-$3.29 [$-$5.59, $-$1.22] at $\epsilon = 10^{-4}$, $10^{-3}$ and $10^{-2}$. The median off-season ED proportion is 0.0007 to 0.0021 between June and October, so $\epsilon = 10^{-3}$ is comparable to the signal in the off-season, and the share of off-season origins at which the ED growth condition holds changes little with $\epsilon$ (32\% to 33\% in June--September).
-
-Table~\ref{tab:spec}C gives the operating characteristics of the gate. The focal gate fires on 47\% of pre-peak rows (recall; interval [32\%, 60\%]) with a precision of 24\% against a base rate of 8\%, and on 16\% of post-peak rows. The hospital-acceleration gate with $b_{56} > 0$ has the same pre-peak recall (47\%) but fires on 28\% of post-peak rows. The ED gate therefore fires less often after the peak at the same recall, which is the operating-point counterpart of its higher AUC.
-
-\input{tables/tab_spec}
-
-The partial 2026--27 season is the only data not used in development. Nine reference weeks are available (2026-10-10 to 2026-12-05), during an early and strong wave (median weekly US admissions 10,415 over the same calendar weeks, against 1,572 to 2,010 in earlier seasons). For the ensemble the focal rule raised mean WIS by +0.79 (+2.4\%; 9-week cluster interval [+0.09, +1.68]), so it did not help and cost a small amount; the hospital-gated version raised it by +0.99. For the hub baseline the rule lowered mean WIS by $-$4.39 ($-$6.3\%). Nine highly dependent weeks provide limited precision; the divergence between the ensemble (+0.79) and the hub baseline ($-$4.39) shows that the effect depends on how much of the turning-point bias the base forecaster already removes.
-
-\subsection{Published and regression baselines}\label{sec:baselines}
-
-Standard adaptive conformal inference (Fig.~\ref{fig:baselines}, Table~\ref{tab:baselines}) is much less effective than the focal rule on pooled WIS. The best configuration in sample (symmetric levels, pooled across jurisdictions, $\gamma = 0.02$) gives $-$0.81 [$-$1.64, $-$0.10]; with $\gamma$ chosen by nested leave-one-season-out selection, symmetric ACI with a series-wise state gives $-$0.77 [$-$1.69, +0.04] and is roughly neutral after the peak (post-peak change +0.4 [$-$1.4, +2.2]). The one-sided (per-level) form has a pooled change of $-$0.33 [$-$2.07, +1.40] and a post-peak change of +8.9 [+2.6, +15.2], and at $\gamma = 0.1$ it raises post-peak WIS by +81.4. The post-peak lag cost documented in Sec.~\ref{sec:aci} therefore applies specifically to the asymmetric ACI variant and the bespoke scale/quantile trackers, whereas standard symmetric ACI remains nearly neutral after the peak at roughly one-quarter the pooled gain of the focal rule.
-
-A covariate recalibration is a stronger comparator. Ordinary least squares of the log residual on $b_{56}$, ED growth and the upper-tail operator gives a pooled change of $-$4.81 [$-$8.12, $-$1.63], a larger pooled point reduction than the focal rule. The paired contrast (OLS minus focal) is $-$1.86 [$-$3.80, $-$0.01] under the primary week-cluster scheme (borderline below zero) and $-$1.86 [$-$4.45, +0.62] under moving blocks of 4 weeks. At the same time, OLS incurs more than three times the post-peak penalty (+8.2 against +2.3 for the focal rule), gains less in 2023--24 ($-$0.59 against $-$1.00), and requires an expanding training burn-in. Without the upper-tail operator the regression is unstable (symmetric: $-$2.95 [$-$13.54, +9.90]); quantile regressions refitting every level yield slightly larger pooled point reductions (e.g.\ $-$4.10 [$-$13.77, +7.29] with ED growth) but suffer extreme variance spanning zero and heavy post-peak penalties (+53.7). Overall, the fixed upper-tail rule trades a smaller pooled reduction than upper-tail OLS for no burn-in and roughly one-quarter the post-peak harm.
-
-\input{tables/tab_baselines}
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_11_baselines.png}
-\caption{Baselines compared with the focal rule: pooled all-phase (A) and post-peak (B) changes in mean WIS for the focal rule, hospital-accel + upper-tail, standard ACI (four variants, nested choice of $\gamma$), covariate OLS and quantile regression (QR). Intervals: season $\times$ jurisdiction (grey), season $\times$ week clusters (blue), moving blocks of 4 weeks (orange); x-axes are clipped at $-15$ and $+15$ (panel A) and $+80$ (panel B), truncating the wide QR intervals.}
-\label{fig:baselines}
-\end{figure}
-
-\subsection{Member models and the role of ED data}\label{sec:models}
-
-The rule was applied to each of the 71 models that have at least 200 pre-peak subnational forecasts (Table~\ref{tab:models}); this set contains the ensemble, the baseline and 69 other models, and 10 of the models declare ED or NSSP data in the hub metadata (4 have no metadata). ED-accel + upper-tail lowers the WIS of 65 of 71 models, with a median relative change of $-$3.2\% [$-$4.7\%, $-$1.1\%] (interval for the median); for the baseline it is $-$6.9\% [$-$10.5\%, $-$3.2\%] and for the ensemble $-$4.5\% [$-$7.0\%, $-$1.9\%]. The hospital-gated version improves 54 of 71 models (median $-$2.4\%), so most of the transfer to member models does not depend on the ED trigger. Models that declare ED data benefit less (median $-$1.6\%) than those that do not ($-$3.4\%); the difference is +1.77 [+0.39, +3.80] percentage points, which is consistent with the ED rule adding information that those models already use. With the symmetric operator the ED trigger is better than the hospital trigger for 67 of 71 models. For the two baseline pre-peak location corrections across the 71 models, the fixed-width shift improves pre-peak WIS for 68 models (median change $-$15.4 WIS units, $-$5.2\% relative) and coverage for 67 models, while the log-location shift improves pre-peak WIS for 51 models (median $-$10.6 WIS units, $-$4.3\% relative) and coverage for 67 models.
-
-\input{tables/tab_models}
-
-\subsection{Real-time vintages, reporting delay, scale-free scores, the national series and event definitions}\label{sec:sens}
-
-Real-time checks use historical truth snapshots rebuilt from the hub's git history (Table~\ref{tab:robust}A). On 55 hospital snapshots covering 2024--26 rebuilt from the hub's git history (with final ED truth as a historical proxy) the rule changes WIS by $-$3.48, against $-$4.02 on final truth. On 28 simultaneous ED and hospital snapshots covering 2025--26 rebuilt from the hub history, ED growth is available for 92.7\% of rows (trigger rate 9.1\% vs.\ 13.9\% on final truth), reducing WIS by $-$1.49. Real-time intervals in Table~\ref{tab:robust}A use the season $\times$ jurisdiction cluster scheme.
-
-A synthetic 14-day reporting delay applied to both streams lowers the pooled gain to $-$1.19 and reverses the sign in one season: the change is $-$0.14 in 2023--24, $-$4.95 in 2024--25 and +1.30 in 2025--26 (season $\times$ jurisdiction intervals in Table~\ref{tab:robust}A). The delayed rule is neutral in one season and harmful in another, and 2024--25 again drives the pooled result. Scale-free scoring leaves the qualitative conclusions unchanged (Table~\ref{tab:robust}B), and the relative changes of the focal rule are given in Sec.~\ref{sec:rule}.
-
-For the national series, which is excluded from the main panel (Table~\ref{tab:sens}B), the rule changes all-phase mean WIS from 2,755 to 2,582 ($n = 340$ forecasts, a single series, so no interval is attempted). With a 25\% prominence threshold and a 6-week separation the pre-peak coverage rises from 0.498 to 0.826 after the log-location shift, as with the main definition; only this one alternative was run, and a grid over event definitions is left for future work. The seasons agree in the direction of the descriptive findings and differ in size (Table~\ref{tab:sens}A): the pre-peak coverage of the original forecasts is 0.695, 0.245 and 0.511.
-
-\input{tables/tab_sens}
-\input{tables/tab_robust}
+\input{sections/transfer}
 \FloatBarrier

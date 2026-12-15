@@ -58,6 +58,7 @@ order = re.findall(r'^\\input\{sections/([^}]+)\}', main, flags=re.M)
 TABLES = {}
 FIGS = []        # (label, path, caption)
 EQ_COUNT = [0]
+final_figs = [l.strip() for l in (RUN / 'qa' / 'final-figures.txt').read_text().splitlines() if l.strip()]
 tab_order: list[str] = []
 
 
@@ -94,7 +95,7 @@ if m:
     rows = [r.strip() for r in body.split('\\\\') if r.strip()]
     trs = []
     for r in rows:
-        cells = [H.escape(c.strip()).replace('--', '\u2013').replace('~', '\u00a0').replace(r'\&amp;', '&amp;') for c in r.split('&')]
+        cells = [c.strip() for c in r.split('&')]
         trs.append('<tr>' + ''.join(f'<td>{c}</td>' for c in cells) + '</tr>')
     hdr = '<tr><th>#</th><th>EPIFORGE 2020 item</th><th>Compliance summary</th><th>Location</th></tr>'
     EPI_HTML = f'<div class="tablewrap" data-label="tab:epiforge"><div class="tcap">{cap}</div><table class="t"><thead>{hdr}</thead><tbody>{"".join(trs)}</tbody></table></div>'
@@ -206,7 +207,7 @@ def simple_math(s: str):
     return conv(s)
 
 
-COMPLEX: dict[str, tuple[int, bool]] = {}
+COMPLEX: dict[str, bool] = {}
 
 
 def math_repl(m):
@@ -217,10 +218,8 @@ def math_repl(m):
         s = simple_math(tex)
         if s is not None:
             return f'<span class="m">{s}</span>'
-    if tex not in COMPLEX:
-        COMPLEX[tex] = (len(COMPLEX), display)
-    idx, disp = COMPLEX[tex]
-    return f'MATHPNG{idx}ENDPH' + ('D' if disp else 'I')
+    COMPLEX[tex] = display
+    return f'MATHPNG{len(COMPLEX) - 1}ENDPH' + ('D' if display else 'I')
 
 
 pat = re.compile(r'<span class="math (inline|display)">\\[\(\[](.*?)\\[\)\]]</span>', re.S)
@@ -234,37 +233,31 @@ for i, (_, _, cap) in enumerate(FIGS):
 
 # render complex math to PNG
 MATHIMG: dict[int, str] = {}
-keys = [k for k, _ in sorted(COMPLEX.items(), key=lambda kv: kv[1][0])]
+keys = list(COMPLEX)
 if keys:
-    import shutil
     tmp = Path(tempfile.mkdtemp())
-    try:
-        doc = [r'\documentclass{article}\usepackage{amsmath,amssymb}\usepackage[paperwidth=22cm,paperheight=3cm,margin=3pt]{geometry}\pagestyle{empty}\begin{document}']
-        for k in keys:
-            _, disp = COMPLEX[k]
-            doc.append(r'\noindent' + (rf'\[{k}\]' if disp else rf'${k}$') + r'\newpage')
-        doc.append(r'\end{document}')
-        (tmp / 'm.tex').write_text('\n'.join(doc), encoding='utf-8')
-        subprocess.run(['pdflatex', '-interaction=nonstopmode', 'm.tex'], cwd=tmp, capture_output=True, check=True)
-        subprocess.run(['pdftoppm', '-png', '-r', '240', 'm.pdf', 'p'], cwd=tmp, check=True)
-        for i, k in enumerate(keys):
-            _, disp = COMPLEX[k]
-            f = sorted(tmp.glob('p-*.png'))[i]
-            im = Image.open(f).convert('RGB')
-            bg = Image.new('RGB', im.size, 'white')
-            from PIL import ImageChops
-            bbox = ImageChops.difference(im, bg).getbbox()
-            im = im.crop((max(bbox[0] - 3, 0), max(bbox[1] - 3, 0), bbox[2] + 3, bbox[3] + 3))
-            buf = io.BytesIO()
-            im.save(buf, 'PNG')
-            b64 = base64.b64encode(buf.getvalue()).decode()
-            h_em = im.size[1] / 240 * 72.27 / 11  # height in em at 11pt
-            alt = H.escape(re.sub(r'\s+', ' ', k)[:80], quote=True)
-            # alt text must not look like raw TeX; give a neutral description
-            MATHIMG[i] = (f'<img class="{"mathd" if disp else "mathi"}" alt="formula" '
-                          f'style="height:{h_em:.2f}em" src="data:image/png;base64,{b64}">')
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+    doc = [r'\documentclass{article}\usepackage{amsmath,amssymb}\usepackage[paperwidth=22cm,paperheight=3cm,margin=3pt]{geometry}\pagestyle{empty}\begin{document}']
+    for k in keys:
+        doc.append(r'\noindent' + (rf'\[{k}\]' if COMPLEX[k] else rf'${k}$') + r'\newpage')
+    doc.append(r'\end{document}')
+    (tmp / 'm.tex').write_text('\n'.join(doc))
+    subprocess.run(['pdflatex', '-interaction=nonstopmode', 'm.tex'], cwd=tmp, capture_output=True)
+    subprocess.run(['pdftoppm', '-png', '-r', '240', 'm.pdf', 'p'], cwd=tmp, check=True)
+    for i, k in enumerate(keys):
+        f = sorted(tmp.glob('p-*.png'))[i]
+        im = Image.open(f).convert('RGB')
+        bg = Image.new('RGB', im.size, 'white')
+        from PIL import ImageChops
+        bbox = ImageChops.difference(im, bg).getbbox()
+        im = im.crop((max(bbox[0] - 3, 0), max(bbox[1] - 3, 0), bbox[2] + 3, bbox[3] + 3))
+        buf = io.BytesIO()
+        im.save(buf, 'PNG')
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        h_em = im.size[1] / 240 * 72.27 / 11  # height in em at 11pt
+        alt = H.escape(re.sub(r'\s+', ' ', k)[:80], quote=True)
+        # alt text must not look like raw TeX; give a neutral description
+        MATHIMG[i] = (f'<img class="{"mathd" if COMPLEX[k] else "mathi"}" alt="formula" '
+                      f'style="height:{h_em:.2f}em" src="data:image/png;base64,{b64}">')
 
 
 def png_repl(m):
